@@ -1,14 +1,17 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
+import '../core/design_system/surfaces.dart';
 import '../features/generator/generator_screen.dart';
 import '../features/settings/appearance_preferences.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/vault/demo_vault_controller.dart';
 import '../features/vault/vault_screen.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'floating_dock.dart';
 
 class NevKeyShell extends StatefulWidget {
   const NevKeyShell({super.key, required this.preferences});
@@ -24,6 +27,7 @@ class _NevKeyShellState extends State<NevKeyShell>
     vsync: this,
     value: 1,
   );
+  final _vault = DemoVaultController();
   int _selected = 0;
 
   void _select(int index) {
@@ -43,6 +47,7 @@ class _NevKeyShellState extends State<NevKeyShell>
   @override
   void dispose() {
     _transition.dispose();
+    _vault.dispose();
     super.dispose();
   }
 
@@ -50,9 +55,9 @@ class _NevKeyShellState extends State<NevKeyShell>
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tabs = [
-      (strings.vault, LucideIcons.vault),
-      (strings.generator, LucideIcons.shuffle),
-      (strings.settings, LucideIcons.settings),
+      (label: strings.vault, icon: LucideIcons.vault),
+      (label: strings.generator, icon: LucideIcons.shuffle),
+      (label: strings.settings, icon: LucideIcons.settings),
     ];
     return PopScope(
       canPop: _selected == 0,
@@ -63,88 +68,98 @@ class _NevKeyShellState extends State<NevKeyShell>
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 720;
           final expanded = constraints.maxWidth >= 1060;
-          final pages = IndexedStack(
-            index: _selected,
-            sizing: StackFit.expand,
-            children: [
-              VaultScreen(onFeedback: widget.preferences.pulse),
-              GeneratorScreen(onFeedback: widget.preferences.pulse),
-              SettingsScreen(preferences: widget.preferences),
-            ],
-          );
+          final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom != 0;
           final motion = _transition.drive(
             CurveTween(curve: context.tokens.curve),
           );
-
           return Scaffold(
-            body: SafeArea(
-              bottom: wide,
-              child: Column(
-                children: [
-                  const _BrandBar(),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        if (wide) ...[
-                          NavigationRail(
-                            extended: expanded,
-                            labelType: expanded
-                                ? NavigationRailLabelType.none
-                                : NavigationRailLabelType.all,
-                            groupAlignment: -0.92,
-                            minWidth: 102,
-                            selectedIndex: _selected,
-                            onDestinationSelected: _select,
-                            destinations: [
-                              for (final (label, icon) in tabs)
-                                NavigationRailDestination(
-                                  icon: Icon(icon),
-                                  label: Text(label),
+            extendBody: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                const BlueprintBackdrop(),
+                SafeArea(
+                  bottom: wide,
+                  child: Column(
+                    children: [
+                      const _BrandBar(),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (wide)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  12,
+                                  0,
+                                  14,
                                 ),
-                            ],
-                          ),
-                          const VerticalDivider(width: 1),
-                        ],
-                        Expanded(
-                          child: FadeTransition(
-                            opacity: motion,
-                            child: SlideTransition(
-                              position: motion.drive(
-                                Tween(
-                                  begin: const Offset(0, .018),
-                                  end: Offset.zero,
+                                child: GlassSurface(
+                                  radius: context.tokens.radius,
+                                  child: NavigationRail(
+                                    extended: expanded,
+                                    labelType: expanded
+                                        ? NavigationRailLabelType.none
+                                        : NavigationRailLabelType.all,
+                                    groupAlignment: -.85,
+                                    minWidth: 96,
+                                    selectedIndex: _selected,
+                                    onDestinationSelected: _select,
+                                    destinations: [
+                                      for (final tab in tabs)
+                                        NavigationRailDestination(
+                                          icon: Icon(tab.icon),
+                                          label: Text(tab.label),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              child: pages,
+                            Expanded(
+                              key: const ValueKey('shell-content'),
+                              child: FadeTransition(
+                                opacity: motion,
+                                child: SlideTransition(
+                                  position: motion.drive(
+                                    Tween(
+                                      begin: const Offset(0, .015),
+                                      end: Offset.zero,
+                                    ),
+                                  ),
+                                  child: IndexedStack(
+                                    index: _selected,
+                                    sizing: StackFit.expand,
+                                    children: [
+                                      VaultScreen(
+                                        controller: _vault,
+                                        onFeedback: widget.preferences.pulse,
+                                      ),
+                                      GeneratorScreen(
+                                        onFeedback: widget.preferences.pulse,
+                                      ),
+                                      SettingsScreen(
+                                        preferences: widget.preferences,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            bottomNavigationBar: wide
-                ? null
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: context.tokens.line),
                       ),
-                    ),
-                    child: NavigationBar(
-                      animationDuration: context.motion,
-                      selectedIndex: _selected,
-                      onDestinationSelected: _select,
-                      destinations: [
-                        for (final (label, icon) in tabs)
-                          NavigationDestination(
-                            icon: Icon(icon, size: 22),
-                            label: label,
-                          ),
-                      ],
-                    ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            bottomNavigationBar: wide || keyboardOpen
+                ? null
+                : FloatingDock(
+                    destinations: tabs,
+                    selected: _selected,
+                    onSelected: _select,
                   ),
           );
         },
@@ -159,48 +174,62 @@ class _BrandBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final tokens = context.tokens;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 824),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 9, 20, 5),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 10,
+              spacing: 9,
               runSpacing: 5,
               children: [
                 ExcludeSemantics(
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 35,
+                    height: 35,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      color: context.palette.primary,
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomLeft,
+                        end: Alignment.topRight,
+                        colors: [tokens.hero, tokens.heroEnd],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: .18),
+                      ),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       LucideIcons.keyRound,
-                      size: 19,
-                      color: context.palette.onPrimary,
+                      size: 18,
+                      color: Colors.white,
                     ),
                   ),
                 ),
                 Text(strings.appName, style: context.type.titleLarge),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: context.tokens.line),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    strings.development,
-                    style: context.type.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: context.palette.onSurfaceVariant,
+                Tooltip(
+                  message: strings.sessionOnly,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.palette.primaryContainer,
+                      border: Border.all(color: tokens.line),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        strings.development,
+                        style: context.type.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: context.palette.onPrimaryContainer,
+                        ),
+                      ),
                     ),
                   ),
                 ),

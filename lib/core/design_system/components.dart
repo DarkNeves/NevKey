@@ -16,7 +16,7 @@ class ScreenBody extends StatelessWidget {
         constraints.maxWidth >= 700 ? 32 : 20,
         14,
         constraints.maxWidth >= 700 ? 32 : 20,
-        24,
+        24 + MediaQuery.paddingOf(context).bottom,
       ),
       child: Center(
         child: ConstrainedBox(

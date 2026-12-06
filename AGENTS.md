@@ -10,8 +10,8 @@
 
 ## Dados de desenvolvimento
 
-- Use apenas itens e notas fictícios nos fluxos da Etapa 01. Use domínios reservados `.example` nas amostras.
-- Persista somente preferências de aparência e feedback. Mantenha a busca e as amostras do gerador em memória.
+- Use apenas contas e observações fictícias na versão de desenvolvimento. Use domínios reservados `.example` nas amostras.
+- Persista somente preferências de aparência e feedback. Mantenha contas, busca e amostras do gerador em memória até que o repositório criptografado esteja pronto.
 - Identifique funcionalidades de segurança futuras como planejadas. O rótulo de desenvolvimento e a descrição das amostras devem continuar visíveis.
 - Atualize `docs/SECURITY.md` ao introduzir operações que possam ler, escrever ou transmitir dados sensíveis.
 

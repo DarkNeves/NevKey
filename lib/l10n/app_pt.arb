@@ -1,28 +1,13 @@
 {
   "@@locale": "pt",
   "appName": "NevKey",
-  "development": "Desenvolvimento",
-  "developmentNotice": "Versão de desenvolvimento. Todos os dados exibidos são fictícios.",
   "vault": "Cofre",
   "generator": "Gerador",
   "settings": "Configurações",
-  "vaultTitle": "Seu cofre",
-  "vaultSubtitle": "Explore o cofre com exemplos fictícios.",
-  "sampleItems": "Itens de exemplo",
-  "vaultHeroCaption": "Credenciais e notas de demonstração.",
-  "vaultSection": "Itens do cofre",
-  "search": "Buscar itens de exemplo",
   "clearSearch": "Limpar busca",
   "all": "Todos",
   "favorites": "Favoritos",
-  "notes": "Notas",
-  "access": "Credencial",
-  "note": "Nota",
   "favorite": "Favorito",
-  "emptyTitle": "Nenhum item encontrado",
-  "emptyBody": "Experimente outro termo ou mude o filtro.",
-  "sample": "Demonstração",
-  "sampleDetail": "Este item é fictício e serve para demonstrar o layout.",
   "close": "Fechar",
   "generatorTitle": "Gerador de senhas",
   "generatorSubtitle": "Ajuste as opções e experimente o gerador.",
@@ -68,14 +53,90 @@
   "backupTitle": "Backup e restauração",
   "backupDescription": "A exportação e a restauração serão implementadas com o cofre criptografado.",
   "unavailable": "Planejado",
-  "noteExampleTitle": "Rascunho de viagem",
-  "noteExampleSubtitle": "Nota de exemplo",
-  "vaultItemCount": "{count, plural, one {1 item} other {{count} itens}}",
   "@vaultItemCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "development": "Demonstração",
+  "developmentNotice": "Ambiente de desenvolvimento. Use apenas dados fictícios. As contas são apagadas ao encerrar o app.",
+  "vaultTitle": "Seu cofre",
+  "vaultSubtitle": "Encontre e consulte seus acessos em um só lugar.",
+  "vaultSection": "Contas salvas",
+  "search": "Buscar serviço, conta ou e-mail",
+  "emptyTitle": "Nenhuma conta encontrada",
+  "emptyBody": "Experimente outro termo ou ajuste os filtros.",
+  "category": "Categoria",
+  "allCategories": "Todas as categorias",
+  "social": "Redes sociais",
+  "emailCategory": "E-mail",
+  "finance": "Finanças",
+  "entertainment": "Entretenimento",
+  "work": "Trabalho",
+  "network": "Rede e Wi-Fi",
+  "government": "Governo",
+  "other": "Outros",
+  "addAccount": "Adicionar conta",
+  "addShort": "Adicionar",
+  "chooseService": "Escolher serviço",
+  "chooseServiceSubtitle": "Busque um serviço ou use um nome personalizado.",
+  "searchServices": "Buscar serviço",
+  "popularServices": "Serviços populares",
+  "customService": "Serviço personalizado",
+  "customServiceSubtitle": "Cadastre um serviço que não está no catálogo.",
+  "noServices": "Nenhum serviço encontrado",
+  "noServicesBody": "Use um nome personalizado para continuar.",
+  "newAccount": "Nova conta",
+  "editAccount": "Editar conta",
+  "accountName": "Nome da conta",
+  "service": "Serviço",
+  "username": "Nome de usuário",
+  "email": "E-mail",
+  "password": "Senha",
+  "accountNotes": "Observações",
+  "favoriteSubtitle": "Mostrar este acesso no filtro de favoritos.",
+  "formNotice": "Use apenas dados fictícios. Esta conta ficará em memória até o app ser encerrado.",
+  "serviceRequired": "Informe o serviço.",
+  "nameRequired": "Informe o nome da conta.",
+  "saveAccount": "Salvar conta",
+  "accountSaved": "Conta salva nesta sessão.",
+  "accountUpdated": "Conta atualizada.",
+  "edit": "Editar",
+  "delete": "Excluir",
+  "cancel": "Cancelar",
+  "deleteTitle": "Excluir esta conta?",
+  "deleteBody": "A conta será removida desta sessão.",
+  "accountDeleted": "Conta excluída.",
+  "showPassword": "Mostrar senha",
+  "hidePassword": "Ocultar senha",
+  "copyUsername": "Copiar nome de usuário",
+  "copyEmail": "Copiar e-mail",
+  "copyPassword": "Copiar senha",
+  "copied": "Copiado para a área de transferência.",
+  "copyFailed": "Não foi possível copiar. Tente novamente.",
+  "createdDate": "Criada em {date}",
+  "@createdDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedDate": "Atualizada em {date}",
+  "@updatedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noAccounts": "Você ainda não tem contas",
+  "noAccountsBody": "Adicione um acesso fictício para começar.",
+  "vaultItemCount": "{count, plural, one {1 conta} other {{count} contas}}",
+  "filters": "Filtros por categoria",
+  "sessionOnly": "Sessão de demonstração",
+  "selectCategory": "Selecionar categoria",
+  "favoriteAccount": "Conta favorita"
 }

@@ -13,6 +13,9 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
     required this.panel,
     required this.hero,
     required this.heroEnd,
+    required this.glow,
+    required this.glass,
+    required this.blur,
   });
 
   final double radius;
@@ -23,6 +26,9 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
   final Color panel;
   final Color hero;
   final Color heroEnd;
+  final Color glow;
+  final Color glass;
+  final double blur;
 
   @override
   NevKeyTokens copyWith({
@@ -34,6 +40,9 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
     Color? panel,
     Color? hero,
     Color? heroEnd,
+    Color? glow,
+    Color? glass,
+    double? blur,
   }) => NevKeyTokens(
     radius: radius ?? this.radius,
     spacing: spacing ?? this.spacing,
@@ -43,6 +52,9 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
     panel: panel ?? this.panel,
     hero: hero ?? this.hero,
     heroEnd: heroEnd ?? this.heroEnd,
+    glow: glow ?? this.glow,
+    glass: glass ?? this.glass,
+    blur: blur ?? this.blur,
   );
 
   @override
@@ -57,6 +69,9 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
       panel: Color.lerp(panel, other.panel, t)!,
       hero: Color.lerp(hero, other.hero, t)!,
       heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
+      glow: Color.lerp(glow, other.glow, t)!,
+      glass: Color.lerp(glass, other.glass, t)!,
+      blur: blur + (other.blur - blur) * t,
     );
   }
 }
@@ -78,48 +93,62 @@ abstract final class NevKeyTheme {
     final dark = brightness == Brightness.dark;
     final style = appearance.style;
     final seed = appearance.accent.color;
-    final (radius, spacing, millis, curve) = switch (style) {
-      VisualStyle.classic => (24.0, 16.0, 220, Curves.easeOutCubic),
-      VisualStyle.minimal => (13.0, 12.0, 160, Curves.easeOut),
-      VisualStyle.express => (32.0, 20.0, 320, Curves.easeOutQuart),
+    final (radius, spacing, millis, curve, blur, strength) = switch (style) {
+      VisualStyle.classic => (24.0, 16.0, 250, Curves.easeOutCubic, 20.0, .13),
+      VisualStyle.minimal => (15.0, 13.0, 160, Curves.easeOut, 14.0, .07),
+      VisualStyle.express => (32.0, 19.0, 355, Curves.easeOutQuart, 28.0, .21),
     };
+    final highlight = HSLColor.fromColor(seed)
+        .withSaturation(.86)
+        .withLightness(.48)
+        .toColor();
     final surface = amoled
         ? Colors.black
         : dark
-        ? const Color(0xFF101722)
-        : const Color(0xFFF5F7FB);
+        ? const Color(0xFF071123)
+        : const Color(0xFFF1F6FF);
     final panel = amoled
-        ? const Color(0xFF141922)
+        ? const Color(0xFF0C1525)
         : dark
-        ? const Color(0xFF1A2433)
-        : Colors.white;
-    final line = dark ? const Color(0xFF354153) : const Color(0xFFDAE2EE);
+        ? const Color(0xFF101F39)
+        : const Color(0xFFFDFEFF);
+    final line = Color.lerp(
+      dark ? const Color(0xFF26395A) : const Color(0xFFC8DAF2),
+      seed,
+      strength,
+    )!;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness)
         .copyWith(
-          primary: dark ? Color.lerp(seed, Colors.white, .55)! : seed,
-          onPrimary: dark ? const Color(0xFF0B1422) : Colors.white,
+          primary: dark ? Color.lerp(highlight, Colors.white, .62)! : seed,
+          onPrimary: dark ? const Color(0xFF081531) : Colors.white,
+          primaryContainer: Color.lerp(panel, highlight, dark ? .26 : .13)!,
+          onPrimaryContainer: dark
+              ? const Color(0xFFE3EEFF)
+              : const Color(0xFF143B75),
+          onSurface: dark ? const Color(0xFFEDF4FF) : const Color(0xFF101E39),
+          onSurfaceVariant: dark
+              ? const Color(0xFFB1C4E3)
+              : const Color(0xFF425A80),
           surface: surface,
           surfaceContainerLow: panel,
           outlineVariant: line,
         );
-    final tint = switch (style) {
-      VisualStyle.classic => .08,
-      VisualStyle.minimal => .0,
-      VisualStyle.express => .24,
-    };
     final tokens = NevKeyTokens(
       radius: radius,
       spacing: spacing,
       motion: Duration(milliseconds: millis),
       curve: curve,
       line: line,
-      panel: Color.lerp(panel, scheme.primaryContainer, tint)!,
-      hero: Color.lerp(seed, const Color(0xFF081529), dark ? .56 : .39)!,
-      heroEnd: Color.lerp(
-        seed,
-        const Color(0xFF081529),
-        style == VisualStyle.express ? .08 : .23,
-      )!,
+      panel: Color.lerp(panel, highlight, strength * (dark ? .62 : .13))!,
+      hero: Color.lerp(const Color(0xFF081B4B), highlight, .36)!,
+      heroEnd: Color.lerp(highlight, const Color(0xFF214BFF), .24)!,
+      glow: highlight.withValues(alpha: strength * (dark ? 2.8 : 1.6)),
+      glass: Color.lerp(
+        panel,
+        highlight,
+        dark ? .20 : .07,
+      )!.withValues(alpha: style == VisualStyle.minimal ? .91 : .77),
+      blur: blur,
     );
     final theme = ThemeData(
       useMaterial3: true,
@@ -129,26 +158,39 @@ abstract final class NevKeyTheme {
       extensions: [tokens],
     );
     final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(radius * .72),
+      borderRadius: BorderRadius.circular(radius * .74),
       borderSide: BorderSide(color: line),
     );
     return theme.copyWith(
       textTheme: theme.textTheme.copyWith(
         headlineLarge: theme.textTheme.headlineLarge?.copyWith(
-          fontSize: style == VisualStyle.express ? 38 : 34,
+          fontSize: style == VisualStyle.express ? 40 : 36,
           fontWeight: FontWeight.w800,
-          height: 1.14,
-          letterSpacing: -1.4,
+          height: 1.09,
+          letterSpacing: -1.65,
         ),
         titleLarge: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
-          letterSpacing: -.45,
+          letterSpacing: -.55,
         ),
         titleMedium: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w800,
         ),
         labelLarge: theme.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w800,
+        ),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius * .72),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -173,14 +215,11 @@ abstract final class NevKeyTheme {
           borderRadius: BorderRadius.circular(radius),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: tokens.panel,
-        surfaceTintColor: Colors.transparent,
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: Colors.transparent,
+        useIndicator: true,
         indicatorColor: scheme.primaryContainer,
-        height: 69,
-        labelTextStyle: WidgetStatePropertyAll(
-          theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
+        selectedIconTheme: IconThemeData(color: scheme.primary),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: tokens.panel,

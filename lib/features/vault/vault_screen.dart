@@ -1,17 +1,27 @@
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
+import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'sample_vault.dart';
-
-enum _VaultFilter { all, favorites, notes }
+import 'account_detail.dart';
+import 'account_editor.dart';
+import 'demo_vault_controller.dart';
+import 'service_picker.dart';
+import 'vault_account.dart';
+import 'vault_widgets.dart';
 
 class VaultScreen extends StatefulWidget {
-  const VaultScreen({super.key, required this.onFeedback});
+  const VaultScreen({
+    super.key,
+    required this.controller,
+    required this.onFeedback,
+  });
+  final DemoVaultController controller;
   final Future<void> Function() onFeedback;
 
   @override
@@ -20,250 +30,339 @@ class VaultScreen extends StatefulWidget {
 
 class _VaultScreenState extends State<VaultScreen> {
   final _search = TextEditingController();
-  _VaultFilter _filter = _VaultFilter.all;
+  final _scroll = ScrollController();
+  bool _favorites = false;
+  AccountCategory? _category;
 
   @override
   void dispose() {
     _search.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final query = _search.text.trim().toLowerCase();
-    final matches = sampleVault.where((item) {
-      final inFilter = switch (_filter) {
-        _VaultFilter.all => true,
-        _VaultFilter.favorites => item.favorite,
-        _VaultFilter.notes => item.kind == SampleKind.note,
-      };
-      return inFilter &&
-          (item.title.toLowerCase().contains(query) ||
-              item.subtitle.toLowerCase().contains(query));
-    }).toList();
-    final spacing = context.tokens.spacing;
-
-    return ScreenBody(
-      children: [
-        ScreenHeading(
-          title: strings.vaultTitle,
-          subtitle: strings.vaultSubtitle,
-        ),
-        SizedBox(height: spacing + 3),
-        _VaultOverview(count: sampleVault.length),
-        SizedBox(height: spacing),
-        TextField(
-          controller: _search,
-          onChanged: (_) => setState(() {}),
-          enableSuggestions: false,
-          autocorrect: false,
-          decoration: InputDecoration(
-            hintText: strings.search,
-            prefixIcon: const Icon(LucideIcons.search, size: 20),
-            suffixIcon: query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: strings.clearSearch,
-                    onPressed: () => setState(_search.clear),
-                    icon: const Icon(LucideIcons.x, size: 20),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 9),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final (filter, label) in [
-              (_VaultFilter.all, strings.all),
-              (_VaultFilter.favorites, strings.favorites),
-              (_VaultFilter.notes, strings.notes),
-            ])
-              ChoiceChip(
-                label: Text(label),
-                selected: filter == _filter,
-                showCheckmark: false,
-                onSelected: (selected) {
-                  if (!selected) return;
-                  setState(() => _filter = filter);
-                  unawaited(widget.onFeedback());
-                },
-              ),
-          ],
-        ),
-        SizedBox(height: spacing),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          children: [
-            SectionTitle(strings.vaultSection),
-            Text(
-              strings.vaultItemCount(matches.length),
-              style: context.type.labelMedium?.copyWith(
-                color: context.palette.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (matches.isEmpty)
-          Panel(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                IconTile(LucideIcons.search),
-                const SizedBox(height: 12),
-                Text(
-                  strings.emptyTitle,
-                  textAlign: TextAlign.center,
-                  style: context.type.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(strings.emptyBody, textAlign: TextAlign.center),
-              ],
-            ),
-          )
-        else
-          for (final item in matches)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: _VaultItemRow(
-                item: item,
-                onTap: () => _showItem(context, item),
-              ),
-            ),
-        SizedBox(height: spacing),
-        DemoNotice(strings.developmentNotice),
-      ],
-    );
-  }
-
-  void _showItem(BuildContext context, SampleVaultItem item) {
+  Future<void> _add() async {
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(widget.onFeedback());
+    final service = await pushNevKeyPage<ServiceSelection>(
+      context,
+      const ServicePicker(),
+    );
+    if (!mounted || service == null) return;
+    final record = await pushNevKeyPage<AccountFields>(
+      context,
+      AccountEditor(selection: service),
+    );
+    if (!mounted || record == null) return;
+    widget.controller.save(record);
+    setState(() {
+      _search.clear();
+      _favorites = false;
+      _category = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _notice(AppLocalizations.of(context).accountSaved);
+  }
+
+  Future<void> _open(VaultAccount account) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(widget.onFeedback());
+    final result = await pushNevKeyPage<AccountDetailResult>(
+      context,
+      AccountDetail(controller: widget.controller, accountId: account.id),
+    );
+    if (mounted && result == AccountDetailResult.deleted) {
+      _notice(AppLocalizations.of(context).accountDeleted);
+    }
+  }
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _filterByCategory() async {
     final strings = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
+    FocusManager.instance.primaryFocus?.unfocus();
+    final selected = await showModalBottomSheet<({AccountCategory? category})>(
       context: context,
       useSafeArea: true,
+      isScrollControlled: true,
       sheetAnimationStyle: context.motion == Duration.zero
           ? AnimationStyle.noAnimation
-          : AnimationStyle(
-              duration: context.motion,
-              reverseDuration: context.motion,
-            ),
-      builder: (context) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 2, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+          : null,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: .68,
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             children: [
-              Text(
-                strings.sample,
-                style: context.type.labelLarge?.copyWith(
-                  color: context.palette.primary,
+              SectionTitle(strings.selectCategory),
+              for (final value in [null, ...AccountCategory.values])
+                ListTile(
+                  selected: _category == value,
+                  title: Text(
+                    value == null
+                        ? strings.allCategories
+                        : strings.categoryLabel(value),
+                  ),
+                  trailing: _category == value
+                      ? const Icon(LucideIcons.check)
+                      : null,
+                  onTap: () => Navigator.pop(context, (category: value)),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(item.title, style: context.type.headlineSmall),
-              Text(item.subtitle, style: context.type.bodyMedium),
-              const SizedBox(height: 18),
-              DemoNotice(strings.sampleDetail),
-              const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(strings.close),
-              ),
             ],
           ),
         ),
       ),
     );
+    if (!mounted || selected == null) return;
+    setState(() => _category = selected.category);
+    unawaited(widget.onFeedback());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final matches = widget.controller
+            .search(
+              _search.text,
+              favoritesOnly: _favorites,
+              category: _category,
+              categoryLabel: strings.categoryLabel,
+            )
+            .toList();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final margin = math.max(18.0, (constraints.maxWidth - 760) / 2);
+            return CustomScrollView(
+              controller: _scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(margin, 10, margin, 0),
+                  sliver: SliverList.list(
+                    children: [
+                      _VaultHeader(count: widget.controller.count, onAdd: _add),
+                      const SizedBox(height: 13),
+                      TextField(
+                        key: const ValueKey('vault-search'),
+                        controller: _search,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        enableIMEPersonalizedLearning: false,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          hintText: strings.search,
+                          prefixIcon: Icon(
+                            LucideIcons.search,
+                            size: 21,
+                            color: context.palette.primary,
+                          ),
+                          suffixIcon: _search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: strings.clearSearch,
+                                  onPressed: () => setState(_search.clear),
+                                  icon: const Icon(LucideIcons.x, size: 20),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 7,
+                        children: [
+                          ChoiceChip(
+                            label: Text(strings.all),
+                            selected: !_favorites && _category == null,
+                            showCheckmark: false,
+                            onSelected: (_) {
+                              setState(() {
+                                _favorites = false;
+                                _category = null;
+                              });
+                              unawaited(widget.onFeedback());
+                            },
+                          ),
+                          FilterChip(
+                            label: Text(strings.favorites),
+                            avatar: const Icon(LucideIcons.star, size: 15),
+                            selected: _favorites,
+                            showCheckmark: false,
+                            onSelected: (selected) {
+                              setState(() => _favorites = selected);
+                              unawaited(widget.onFeedback());
+                            },
+                          ),
+                          FilterChip(
+                            label: Text(
+                              _category == null
+                                  ? strings.category
+                                  : strings.categoryLabel(_category!),
+                            ),
+                            avatar: const Icon(
+                              LucideIcons.listFilter,
+                              size: 15,
+                            ),
+                            selected: _category != null,
+                            showCheckmark: false,
+                            onSelected: (_) => _filterByCategory(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          SectionTitle(strings.vaultSection),
+                          Text(
+                            strings.vaultItemCount(matches.length),
+                            style: context.type.labelMedium?.copyWith(
+                              color: context.palette.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 9),
+                    ],
+                  ),
+                ),
+                if (matches.isEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    sliver: SliverToBoxAdapter(
+                      child: _EmptyVault(
+                        noAccounts: widget.controller.count == 0,
+                        onAdd: _add,
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    sliver: SliverList.builder(
+                      itemCount: matches.length,
+                      itemBuilder: (context, index) => Padding(
+                        key: ValueKey(matches[index].id),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _AccountTile(
+                          account: matches[index],
+                          onTap: () => _open(matches[index]),
+                        ),
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(margin, 12, margin, bottom + 20),
+                  sliver: SliverToBoxAdapter(
+                    child: DemoNotice(strings.developmentNotice),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
 
-class _VaultOverview extends StatelessWidget {
-  const _VaultOverview({required this.count});
+class _VaultHeader extends StatelessWidget {
+  const _VaultHeader({required this.count, required this.onAdd});
   final int count;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final narrow = MediaQuery.textScalerOf(context).scale(14) > 21;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.radius + 3),
+        borderRadius: BorderRadius.circular(tokens.radius + 4),
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [tokens.hero, tokens.heroEnd],
+          begin: const Alignment(-1, .42),
+          end: Alignment.topRight,
+          colors: [
+            tokens.hero,
+            Color.lerp(tokens.hero, tokens.heroEnd, .68)!,
+            tokens.heroEnd,
+          ],
+          stops: const [0, .61, 1],
         ),
+        border: Border.all(color: Colors.white.withValues(alpha: .23)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.heroEnd.withValues(alpha: .24),
+            blurRadius: 26,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Stack(
         children: [
-          const Positioned.fill(
-            child: ExcludeSemantics(child: CustomPaint(painter: _VaultDial())),
-          ),
+          if (!narrow)
+            const Positioned.fill(
+              child: ExcludeSemantics(
+                child: CustomPaint(painter: _VaultBlueprint()),
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
+            padding: EdgeInsets.fromLTRB(17, 14, narrow ? 17 : 22, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.sampleItems,
-                        style: context.type.labelLarge?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '$count',
-                        style: context.type.headlineLarge?.copyWith(
-                          color: Colors.white,
-                          height: 1.05,
-                          fontSize: 43,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        strings.vaultHeroCaption,
-                        style: context.type.bodySmall?.copyWith(
-                          color: const Color(0xFFE6F0FF),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (MediaQuery.textScalerOf(context).scale(14) <= 20) ...[
-                  const SizedBox(width: 10),
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .15),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: .22),
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          tokens.radius * .75,
-                        ),
-                      ),
-                      child: const Icon(
-                        LucideIcons.fingerprint,
-                        size: 29,
-                        color: Colors.white,
-                      ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    strings.vaultTitle,
+                    style: context.type.headlineLarge?.copyWith(
+                      color: Colors.white,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  strings.vaultSubtitle,
+                  style: context.type.bodySmall?.copyWith(
+                    color: const Color(0xFFEAF3FF),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: onAdd,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFF5F9FF),
+                        foregroundColor: const Color(0xFF15366A),
+                        minimumSize: const Size(48, 46),
+                      ),
+                      icon: const Icon(LucideIcons.plus, size: 19),
+                      label: Text(strings.addAccount),
+                    ),
+                    Text(
+                      strings.vaultItemCount(count),
+                      style: context.type.labelMedium?.copyWith(
+                        color: const Color(0xFFEAF3FF),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -273,84 +372,130 @@ class _VaultOverview extends StatelessWidget {
   }
 }
 
-class _VaultDial extends CustomPainter {
-  const _VaultDial();
+class _VaultBlueprint extends CustomPainter {
+  const _VaultBlueprint();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dial = Offset(size.width - 56, size.height / 2);
+    final origin = Offset(size.width - 43, 24);
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .13)
+      ..strokeWidth = 1.15
       ..style = PaintingStyle.stroke;
-    for (final radius in [46.0, 64.0, 82.0, 100.0]) {
-      canvas.drawCircle(dial, radius, paint);
+    for (final radius in [30.0, 51.0, 79.0, 109.0]) {
+      paint.color = Colors.white.withValues(alpha: radius < 52 ? .25 : .13);
+      canvas.drawCircle(origin, radius, paint);
     }
-    for (final offset in [
-      const Offset(-46, 0),
-      const Offset(0, -64),
-      const Offset(79, 23),
+    paint.color = Colors.white.withValues(alpha: .16);
+    canvas.drawLine(origin.translate(-107, 0), origin.translate(44, 0), paint);
+    canvas.drawLine(origin.translate(0, -18), origin.translate(0, 110), paint);
+    paint
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFF9CD7FF);
+    for (final point in [
+      const Offset(-51, 0),
+      const Offset(0, 79),
+      const Offset(-72, 34),
     ]) {
-      canvas.drawCircle(dial + offset, 3.2, paint..style = PaintingStyle.fill);
+      canvas.drawCircle(origin + point, 2.7, paint);
     }
   }
 
   @override
-  bool shouldRepaint(_VaultDial oldDelegate) => false;
+  bool shouldRepaint(_VaultBlueprint oldDelegate) => false;
 }
 
-class _VaultItemRow extends StatelessWidget {
-  const _VaultItemRow({required this.item, required this.onTap});
-  final SampleVaultItem item;
+class _AccountTile extends StatelessWidget {
+  const _AccountTile({required this.account, required this.onTap});
+  final VaultAccount account;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final fields = account.fields;
     final strings = AppLocalizations.of(context);
-    final colors = context.palette;
-    final (icon, tint) = switch (item.symbol) {
-      SampleSymbol.studio => (LucideIcons.aperture, colors.primary),
-      SampleSymbol.mail => (LucideIcons.mail, colors.tertiary),
-      SampleSymbol.note => (LucideIcons.notebookPen, colors.secondary),
-      SampleSymbol.archive => (LucideIcons.archive, colors.primary),
-    };
-
+    final primaryLine = fields.username.isEmpty
+        ? fields.email
+        : fields.username;
     return Panel(
       onTap: onTap,
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: context.tokens.spacing * .68,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          IconTile(icon, tint: tint),
-          const SizedBox(width: 12),
+          ServiceBadge(category: fields.category, serviceId: fields.serviceId),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: context.type.titleMedium),
+                Text(fields.service, style: context.type.titleMedium),
                 Text(
-                  item.subtitle,
-                  style: context.type.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
+                  fields.name,
+                  style: context.type.bodyMedium?.copyWith(
+                    color: context.palette.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (primaryLine.isNotEmpty)
+                  Text(
+                    primaryLine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.bodySmall?.copyWith(
+                      color: context.palette.onSurfaceVariant,
+                    ),
+                  ),
               ],
             ),
           ),
-          if (item.favorite)
-            Semantics(
-              label: strings.favorite,
-              child: Icon(LucideIcons.star, size: 15, color: colors.primary),
+          if (fields.favorite)
+            Tooltip(
+              message: strings.favoriteAccount,
+              child: Icon(
+                LucideIcons.star,
+                size: 16,
+                color: context.palette.primary,
+              ),
             ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 7),
           ExcludeSemantics(
             child: Icon(
               LucideIcons.chevronRight,
-              color: colors.onSurfaceVariant,
-              size: 18,
+              size: 19,
+              color: context.palette.primary,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyVault extends StatelessWidget {
+  const _EmptyVault({required this.noAccounts, required this.onAdd});
+  final bool noAccounts;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Panel(
+      padding: const EdgeInsets.all(23),
+      child: Column(
+        children: [
+          IconTile(noAccounts ? LucideIcons.vault : LucideIcons.search),
+          const SizedBox(height: 9),
+          Text(
+            noAccounts ? strings.noAccounts : strings.emptyTitle,
+            textAlign: TextAlign.center,
+            style: context.type.titleMedium,
+          ),
+          const SizedBox(height: 5),
+          Text(
+            noAccounts ? strings.noAccountsBody : strings.emptyBody,
+            textAlign: TextAlign.center,
+          ),
+          if (noAccounts)
+            TextButton(onPressed: onAdd, child: Text(strings.addShort)),
         ],
       ),
     );

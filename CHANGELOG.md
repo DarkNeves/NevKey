@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.2.0-dev.1 · 2026-12-06
+
+- Refinamento da identidade azul com gradientes, cartões de serviço, camadas translúcidas e contraste por tema.
+- Barra de navegação flutuante com desfoque e indicador animado em telas compactas, com navegação lateral em telas amplas.
+- Cofre como tela inicial, com busca por serviço, conta e identificação e filtros por categoria e favorito.
+- Catálogo de serviços offline e opção personalizada. Cadastro, edição e exclusão de contas fictícias em memória.
+- Detalhe com senha mascarada, ação de revelar e cópia explícita de usuário, e-mail ou senha.
+- Testes do fluxo de contas, temas, tamanho de fonte, navegação adaptativa e movimento reduzido.
+
 ## 0.1.0-dev.1 · 2026-12-06
 
 - Fundação Android e Dart com navegação adaptativa para Cofre, Gerador e Configurações.

@@ -2,17 +2,16 @@
 
 ## Versão de desenvolvimento
 
-O Cofre lista credenciais e notas inventadas, em leitura. As buscas e as amostras do Gerador existem somente em memória. SharedPreferences contém exclusivamente as escolhas de aparência e feedback. O aplicativo identifica Desbloqueio e Backup como planejados.
+A Etapa 02 aceita apenas dados fictícios nos fluxos de demonstração. O controller do Cofre guarda os registros exclusivamente na memória do processo. A sessão começa com exemplos, e novas contas e alterações são descartadas quando o processo é encerrado. SharedPreferences registra somente tema, estilo, cor e feedback tátil. Desbloqueio e backup aparecem como funcionalidades planejadas.
 
-O manifesto principal não solicita Internet e mantém o backup automático do Android desabilitado por padrão. Os manifestos de debug e profile do Flutter incluem a permissão de Internet para o serviço de desenvolvimento. O código do app não usa rede, telemetria ou serviços remotos. Antes da distribuição, inspecione o manifesto resultante do APK de release.
+A lista e a busca deixam a senha fora dos dados exibidos e consultados. O detalhe mascara a senha por padrão. A cópia só acontece sob ação explícita e o canal Android marca o conteúdo como sensível para evitar a prévia padrão nas versões compatíveis. O Android gerencia o ciclo de vida do conteúdo copiado. Os campos de cadastro desabilitam sugestões e aprendizado personalizado do teclado para as amostras.
+
+O manifesto principal deixa o backup automático do Android desabilitado e não pede acesso à Internet. As variantes debug e profile incluem a permissão usada pelo serviço de desenvolvimento do Flutter. O catálogo, os fluxos de conta e o gerador operam localmente.
 
 ## Próxima etapa
 
 - Especificar senha-mestra com Argon2id e chave aleatória para o cofre.
-- Definir a cifra autenticada, o formato de envelope versionado e as migrações.
-- Criar a sessão com bloqueio e descarte de dados legíveis e disponibilizar biometria opcional associada ao Keystore.
-- Documentar limites de memória, clipboard, captura, logs e transferência entre aparelhos.
-- Implementar backup cifrado e validar integridade e formato antes de restaurar.
-- Testar falhas parciais, senha incorreta, arquivos modificados, bloqueio de sessão e ausência de registros em claro antes de aceitar dados reais.
-
-O APK de desenvolvimento serve exclusivamente para testar a interface.
+- Definir cifra autenticada, formato de dados versionado e migrações.
+- Criar a sessão com desbloqueio, bloqueio automático e descarte de dados legíveis.
+- Rever clipboard, captura, logs e backup antes de habilitar credenciais reais.
+- Testar senha incorreta, interrupções de escrita, arquivos modificados e ausência de registros em claro.

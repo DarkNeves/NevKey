@@ -2,21 +2,21 @@
 
 ## Etapa 01 · Fundação
 
-- Preparar o Android SDK e validar a execução em dispositivo físico.
-- Criar o projeto local em Flutter, o design system e as três telas fictícias.
-- Validar navegação, temas, preferências, responsividade e limites da versão de desenvolvimento.
+Projeto Android local, primeiro design system e telas demonstrativas. Validação da compilação e execução no Samsung.
 
-## Etapa 02 · Cofre local e sessão
+## Etapa 02 · Experiência do Cofre
 
-- Definir e testar o formato criptográfico e o ciclo de vida das chaves.
-- Implementar criação do cofre, senha-mestra, desbloqueio e bloqueio automático.
-- Introduzir o repositório criptografado e as operações sobre credenciais e notas.
-- Validar a ausência de dados legíveis na persistência e a recuperação após falhas.
+Paleta azul revisada, navegação flutuante, catálogo de serviços offline e gestão completa de contas fictícias na sessão. Gerador e personalização continuam disponíveis em seções complementares.
 
-## Etapa 03 · Backup e uso cotidiano
+## Etapa 03 · Cofre criptografado e desbloqueio
 
-- Implementar exportação e restauração criptografadas.
-- Integrar o gerador aos formulários e adicionar fluxo explícito de uso do clipboard.
-- Validar a jornada completa em modo avião e em mais de uma versão do Android.
+- Especificar o formato criptográfico, a senha-mestra e o ciclo de vida das chaves.
+- Implementar desbloqueio, bloqueio automático e persistência criptografada na estrutura de contas.
+- Validar tratamento de falhas, descarte de dados em memória e ausência de registros legíveis.
+- Avaliar biometria associada ao Android Keystore depois da validação da senha-mestra.
 
-Autofill e anexos entram em avaliação após a validação das etapas anteriores.
+## Etapa 04 · Portabilidade e integração
+
+- Implementar backup, importação e exportação de dados com proteção adequada.
+- Validar restauração, modo avião e migração entre versões do Android.
+- Avaliar preenchimento automático e anexos.
