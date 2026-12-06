@@ -11,9 +11,6 @@
   "close": "Fechar",
   "generatorTitle": "Gerador de senhas",
   "generatorSubtitle": "Ajuste as opções e experimente o gerador.",
-  "samplePassword": "SENHA DE EXEMPLO",
-  "exampleOnly": "Amostra para demonstração. A geração de senhas para uso real faz parte de uma próxima etapa.",
-  "newExample": "Gerar exemplo",
   "length": "Comprimento",
   "characters": "{count} caracteres",
   "@characters": {
@@ -48,10 +45,6 @@
   "haptics": "Feedback tátil",
   "hapticsDescription": "Vibração leve ao selecionar controles e seções.",
   "aboutDemo": "Sobre esta versão",
-  "securityTitle": "Desbloqueio e segurança",
-  "securityDescription": "A proteção do cofre será implementada em uma próxima etapa.",
-  "backupTitle": "Backup e restauração",
-  "backupDescription": "A exportação e a restauração serão implementadas com o cofre criptografado.",
   "unavailable": "Planejado",
   "@vaultItemCount": {
     "placeholders": {
@@ -60,8 +53,6 @@
       }
     }
   },
-  "development": "Demonstração",
-  "developmentNotice": "Ambiente de desenvolvimento. Use apenas dados fictícios. As contas são apagadas ao encerrar o app.",
   "vaultTitle": "Seu cofre",
   "vaultSubtitle": "Encontre e consulte seus acessos em um só lugar.",
   "vaultSection": "Contas salvas",
@@ -97,17 +88,14 @@
   "password": "Senha",
   "accountNotes": "Observações",
   "favoriteSubtitle": "Mostrar este acesso no filtro de favoritos.",
-  "formNotice": "Use apenas dados fictícios. Esta conta ficará em memória até o app ser encerrado.",
   "serviceRequired": "Informe o serviço.",
   "nameRequired": "Informe o nome da conta.",
   "saveAccount": "Salvar conta",
-  "accountSaved": "Conta salva nesta sessão.",
   "accountUpdated": "Conta atualizada.",
   "edit": "Editar",
   "delete": "Excluir",
   "cancel": "Cancelar",
   "deleteTitle": "Excluir esta conta?",
-  "deleteBody": "A conta será removida desta sessão.",
   "accountDeleted": "Conta excluída.",
   "showPassword": "Mostrar senha",
   "hidePassword": "Ocultar senha",
@@ -133,10 +121,102 @@
     }
   },
   "noAccounts": "Você ainda não tem contas",
-  "noAccountsBody": "Adicione um acesso fictício para começar.",
   "vaultItemCount": "{count, plural, one {1 conta} other {{count} contas}}",
   "filters": "Filtros por categoria",
-  "sessionOnly": "Sessão de demonstração",
   "selectCategory": "Selecionar categoria",
-  "favoriteAccount": "Conta favorita"
+  "favoriteAccount": "Conta favorita",
+  "development": "Dev",
+  "developmentNotice": "Cofre local criptografado.",
+  "sessionOnly": "Cofre offline",
+  "accountSaved": "Conta salva no cofre.",
+  "deleteBody": "A conta será removida do cofre.",
+  "noAccountsBody": "Adicione um acesso para começar.",
+  "formNotice": "Os dados salvos neste formulário serão criptografados.",
+  "samplePassword": "SENHA GERADA",
+  "exampleOnly": "",
+  "newExample": "Gerar nova senha",
+  "lowercase": "Minúsculas",
+  "generatorCopy": "Copiar senha",
+  "generatorUse": "Usar esta senha",
+  "generatorFromEditor": "Gerar uma senha",
+  "generatorSelectGroup": "Mantenha pelo menos um grupo de caracteres ativo.",
+  "createVault": "Criar cofre",
+  "unlockVault": "Desbloquear cofre",
+  "welcomeVault": "Seu cofre pessoal e offline.",
+  "masterPassword": "Senha mestra",
+  "confirmMaster": "Confirmar senha mestra",
+  "newMaster": "Nova senha mestra",
+  "currentMaster": "Senha mestra atual",
+  "confirmPassword": "Confirmar senha",
+  "passwordMismatch": "As senhas não coincidem.",
+  "weakPassword": "Use pelo menos 12 caracteres e até 1024 bytes.",
+  "masterRecovery": "Guarde sua senha mestra em um local seguro. O NevKey não oferece recuperação por e-mail. Se você perder o aparelho ou limpar os dados, precisará de um backup e da senha dele.",
+  "unlockDescription": "Use sua senha mestra para acessar as contas.",
+  "passwordIncorrect": "Senha mestra incorreta.",
+  "vaultUnavailable": "Não foi possível acessar o cofre. Os dados existentes foram preservados.",
+  "vaultRetry": "Tentar novamente",
+  "vaultBusy": "Processando…",
+  "biometricUnlock": "Desbloquear com biometria",
+  "biometricSetup": "Configurar biometria",
+  "biometricEnable": "Ativar biometria",
+  "biometricDisable": "Desativar biometria",
+  "biometricUnavailable": "Biometria forte indisponível ou invalidada. Use a senha mestra. Em Configurações, desative e reative a biometria se necessário.",
+  "biometricSetupDeferred": "A biometria pode ser ativada posteriormente em Configurações.",
+  "biometricActive": "Biometria ativa neste dispositivo.",
+  "securityTitle": "Segurança do cofre",
+  "securityDescription": "Senha mestra, biometria, bloqueio e backup criptografado.",
+  "lockVault": "Bloquear cofre",
+  "changeMaster": "Alterar senha mestra",
+  "passwordChanged": "Senha mestra alterada.",
+  "autoLock": "Bloquear ao sair do app",
+  "clipboardTimeout": "Limpeza da área de transferência",
+  "immediate": "Imediatamente",
+  "never": "Desativada",
+  "secondsLabel": "{count} segundos",
+  "@secondsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesLabel": "{count} min",
+  "@minutesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retrySeconds": "Tente de novo em {count} s.",
+  "@retrySeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupTitle": "Backup criptografado",
+  "backupDescription": "Use uma senha própria para proteger o arquivo e guardá-lo onde preferir.",
+  "backupExport": "Exportar backup",
+  "backupImport": "Restaurar backup",
+  "backupResume": "Retomar restauração",
+  "backupPassword": "Senha do backup",
+  "backupPrivacy": "A desinstalação, a limpeza dos dados ou a perda do aparelho podem apagar o cofre. Guarde um backup recuperável e a senha dele em local seguro.",
+  "backupInvalid": "Senha do backup incorreta ou arquivo inválido. O cofre atual foi preservado.",
+  "backupSaved": "Backup exportado.",
+  "backupRestored": "Backup restaurado.",
+  "backupConfirm": "Substituir as contas do cofre?",
+  "backupReplace": "Substituir contas",
+  "backupCount": "O arquivo contém {count} conta(s). A restauração substituirá as contas atuais.",
+  "@backupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "securityApply": "Confirmar",
+  "securityPrivacy": "A busca acontece apenas com o cofre aberto. As cópias são marcadas como sensíveis, e a limpeza depende das permissões e do estado do Android.",
+  "accountWriteFailed": "Não foi possível salvar a alteração. Tente novamente."
 }

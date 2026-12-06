@@ -1,25 +1,22 @@
 # Arquitetura
 
-NevKey usa Flutter e Dart com um único aplicativo Android. `lib/main.dart` inicializa as preferências e injeta o adaptador de feedback tátil. O shell cria uma instância de `DemoVaultController` por sessão.
+O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keystore, área de transferência e seleção de documentos. O design da Etapa 02 permanece como base.
 
 | Área | Responsabilidade |
 | --- | --- |
-| `lib/app` | Composição do MaterialApp, rotas de seção e navegação adaptativa. |
-| `lib/core/design_system` | Temas, tokens, superfícies, componentes e transições. |
-| `lib/core/security` | Limites de armazenamento da versão de desenvolvimento. |
-| `lib/core/platform` | Feedback tátil e ponte com a área de transferência do Android. |
-| `lib/features/vault` | Modelo, controller em memória, catálogo local, consulta e cadastro de contas. |
-| `lib/features/generator` | Gerador complementar de amostras em memória. |
-| `lib/features/settings` | Preferências locais de aparência e interação. |
-| `lib/features/unlock` e `lib/features/backup` | Prévia informativa dos módulos planejados. |
-| `lib/l10n` | Textos em português brasileiro e recursos gerados pelo Flutter. |
+| `lib/app` | Composição, observação do ciclo de vida e pilha de navegação vinculada à sessão. |
+| `lib/core/security` | Derivação, cifragem, autenticação, sessão e orquestração de backup. |
+| `lib/core/platform` | Contratos de armazenamento e dispositivo, canal Flutter e área de transferência. |
+| `lib/features/vault` | Modelo, catálogo, codec, busca e operações de contas. |
+| `lib/features/unlock` e `settings` | Configuração inicial, desbloqueio e preferências de segurança. |
+| `android/app/src/main/kotlin/br/com/nevkey` | SQLiteOpenHelper, Android Keystore, autenticação biométrica e seletor nativo. |
 
-## Navegação e contas
+## Persistência e migrações
 
-O Cofre abre como primeira seção no ambiente demonstrativo. A pilha de seções preserva a busca e os filtros ao alternar para Gerador ou Configurações. A navegação compacta é flutuante. A partir de 720 dp, o shell usa navegação lateral, expandida a partir de 1060 dp. O botão Voltar retorna ao Cofre quando outra seção está ativa.
+`nevkey.db` fica no diretório privado de bancos de dados. A tabela `vault` guarda uma única linha com identificador constante, cabeçalho, conjunto cifrado das contas e envelope biométrico opcional. Todo o catálogo de contas, inclusive IDs, categorias, favoritos e datas, é serializado antes da cifra. O cabeçalho e o instantâneo inicial são gravados no mesmo INSERT. Atualizar o conteúdo, trocar o envelope da senha ou trocar o envelope biométrico são operações SQLite atômicas. Uma restauração válida substitui o instantâneo em uma instrução. Leituras grandes usam blocos dentro de uma transação para evitar os limites do CursorWindow.
 
-O fluxo de cadastro abre o catálogo local e, em seguida, um formulário preenchido com o serviço selecionado ou com o nome personalizado. O formulário devolve apenas os dados validados à seção do Cofre. O controller atribui identificadores por conta, mantém a data de criação durante a edição e atualiza a lista e os detalhes. Várias contas podem compartilhar o mesmo serviço.
+O SQLite está no esquema 2. O leitor migra o esquema 1 adicionando a coluna opcional de biometria e deixa os BLOBs existentes intactos. Versões desconhecidas ou bases ilegíveis falham na abertura. A rotina de corrupção do SQLite é substituída para evitar exclusão automática. Há versões independentes para o conteúdo autenticado e o arquivo de backup.
 
-A busca usa termos sem distinção de caixa e acentos e inclui serviço, conta, usuário, e-mail e categoria. A senha fica fora da busca e da lista. No detalhe, cada operação de cópia é explícita. As contas são mantidas em memória e as preferências de aparência continuam no SharedPreferences.
+O controller publica alterações após confirmação da gravação. A busca normaliza caixa e acentos e consulta somente serviço, nome, usuário, e-mail e categoria em memória. O catálogo de serviços é local. Na Etapa 02, os dados de demonstração nunca foram persistidos, portanto o primeiro cofre real nasce vazio.
 
-O próximo incremento substituirá o controller demonstrativo por uma sessão com acesso às rotas privadas e um repositório criptografado. O modelo e os formulários definem os dados que o futuro adaptador deve preservar.
+Ao bloquear, a chave e o controller são descartados e o MaterialApp monta uma pilha de navegação separada. Uma geração de sessão invalida resultados de operações criptográficas iniciadas antes do bloqueio. Uma gravação que já chegou ao SQLite pode completar a transação. Uma nova autenticação só prossegue depois que a operação em andamento termina.

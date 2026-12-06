@@ -10,7 +10,7 @@ import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_detail.dart';
 import 'account_editor.dart';
-import 'demo_vault_controller.dart';
+import 'vault_controller.dart';
 import 'service_picker.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
@@ -19,9 +19,11 @@ class VaultScreen extends StatefulWidget {
   const VaultScreen({
     super.key,
     required this.controller,
+    required this.clipboardSeconds,
     required this.onFeedback,
   });
-  final DemoVaultController controller;
+  final VaultController controller;
+  final int clipboardSeconds;
   final Future<void> Function() onFeedback;
 
   @override
@@ -54,7 +56,13 @@ class _VaultScreenState extends State<VaultScreen> {
       AccountEditor(selection: service),
     );
     if (!mounted || record == null) return;
-    widget.controller.save(record);
+    try {
+      await widget.controller.save(record);
+    } catch (_) {
+      if (mounted) _notice(AppLocalizations.of(context).accountWriteFailed);
+      return;
+    }
+    if (!mounted) return;
     setState(() {
       _search.clear();
       _favorites = false;
@@ -69,7 +77,11 @@ class _VaultScreenState extends State<VaultScreen> {
     unawaited(widget.onFeedback());
     final result = await pushNevKeyPage<AccountDetailResult>(
       context,
-      AccountDetail(controller: widget.controller, accountId: account.id),
+      AccountDetail(
+        controller: widget.controller,
+        accountId: account.id,
+        clipboardSeconds: widget.clipboardSeconds,
+      ),
     );
     if (mounted && result == AccountDetailResult.deleted) {
       _notice(AppLocalizations.of(context).accountDeleted);

@@ -2,7 +2,7 @@
 
 NevKey é um gerenciador de senhas e cofre digital offline para Android, escrito em Flutter e Dart, com interface em português brasileiro.
 
-**Etapa 02 · versão de desenvolvimento.** O Cofre abre diretamente com busca e filtros. É possível criar, consultar, editar e excluir contas fictícias durante a sessão, escolhendo um serviço do catálogo local ou um nome personalizado. Use apenas dados fictícios. Os registros ficam em memória e desaparecem quando o processo é encerrado. O Gerador é uma ferramenta complementar, e o desbloqueio e o cofre criptografado estão planejados.
+**Etapa 03 · cofre local.** Crie a senha mestra, desbloqueie o cofre vazio e adicione contas. Os dados são armazenados de forma criptografada no Android. Em Segurança do cofre, configure biometria forte, bloqueio automático e backup manual. Use dados fictícios enquanto a revisão independente estiver pendente.
 
 ## Executar no Android
 
@@ -20,7 +20,7 @@ flutter run -d <id-do-dispositivo>
 
 O APK de desenvolvimento fica em `build/app/outputs/flutter-apk/app-debug.apk`. Para instalá-lo independentemente do Flutter, use `adb -s <id-do-dispositivo> install -r build/app/outputs/flutter-apk/app-debug.apk`. O aplicativo aparece como **NevKey Dev**.
 
-A instalação das ferramentas e a resolução inicial das dependências do projeto precisam de rede. As três telas e a fonte empacotada funcionam localmente.
+A instalação das ferramentas e a resolução inicial das dependências do projeto precisam de rede. O cofre, o catálogo, o gerador e o backup em pasta local funcionam offline.
 
 O backend Android de preferências está fixado em `shared_preferences_android 2.4.28`. A versão 2.5.5 parou a inicialização no Samsung porque o APK debug não incluiu `libdartjni.so`. Valide a abertura no aparelho antes de remover essa restrição.
 
@@ -30,5 +30,6 @@ O backend Android de preferências está fixado em `shared_preferences_android 2
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Segurança](docs/SECURITY.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Validação](docs/VALIDATION.md)
 - [Histórico](CHANGELOG.md)
 - [Orientações para mudanças no código](AGENTS.md)

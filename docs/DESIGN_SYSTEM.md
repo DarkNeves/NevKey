@@ -21,3 +21,5 @@ Os estilos compartilham fluxo e conteúdo. A configuração oferece azul NevKey,
 Use `GlassSurface` para a barra flutuante e a navegação lateral. O desfoque do conteúdo ao fundo é restringido aos limites arredondados do componente. A barra compacta fica afastada das bordas e o conteúdo tem espaço para passar por baixo e continuar alcançável na rolagem. O indicador ativo desliza entre os destinos. As telas de catálogo, formulário e detalhe usam transição curta de opacidade e deslocamento.
 
 Use `Panel` para superfícies de leitura ou interação, `ServiceBadge` para símbolos locais e `ScreenHeading` e `SectionTitle` para títulos. Controles de ícone recebem rótulos semânticos e estados selecionados têm contraste. Textos e opções podem quebrar linha com fonte ampliada. As transições próprias consultam `MediaQuery.disableAnimationsOf` e o feedback tátil é opcional.
+
+A Etapa 03 reutiliza superfícies, tipografia e transições nas telas de desbloqueio, segurança e backup. Os próximos ajustes de navegação e cartões ficam no roadmap.

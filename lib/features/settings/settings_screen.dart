@@ -4,13 +4,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../backup/backup_availability.dart';
-import '../unlock/unlock_availability.dart';
+import '../../core/security/vault_session.dart';
+import '../../core/design_system/surfaces.dart';
+import 'security_screen.dart';
 import 'appearance_preferences.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.preferences});
+  const SettingsScreen({
+    super.key,
+    required this.preferences,
+    required this.session,
+  });
   final AppearancePreferences preferences;
+  final VaultSession session;
 
   @override
   Widget build(BuildContext context) {
@@ -150,13 +156,19 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         SizedBox(height: spacing + 4),
-        SectionTitle(strings.aboutDemo),
-        const SizedBox(height: 10),
-        const UnlockPreview(),
-        const SizedBox(height: 9),
-        const BackupPreview(),
-        SizedBox(height: spacing),
-        DemoNotice(strings.developmentNotice),
+        Panel(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: const Icon(LucideIcons.shield),
+            title: Text(strings.securityTitle),
+            subtitle: Text(strings.securityDescription),
+            trailing: const Icon(LucideIcons.chevronRight),
+            onTap: () => pushNevKeyPage<void>(
+              context,
+              SecurityScreen(session: session, preferences: preferences),
+            ),
+          ),
+        ),
       ],
     );
   }

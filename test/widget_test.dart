@@ -6,9 +6,14 @@ import 'package:nevkey/app/nevkey_app.dart';
 import 'package:nevkey/core/design_system/nevkey_theme.dart';
 import 'package:nevkey/core/design_system/surfaces.dart';
 import 'package:nevkey/core/platform/native_feedback.dart';
+import 'package:nevkey/core/security/vault_session.dart';
+import 'package:nevkey/features/vault/vault_controller.dart';
 import 'package:nevkey/features/settings/appearance_preferences.dart';
 import 'package:nevkey/features/vault/vault_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/memory_vault.dart';
+import 'support/sample_vault.dart';
 
 class _FeedbackRecorder extends NativeFeedback {
   int count = 0;
@@ -26,7 +31,12 @@ Future<AppearancePreferences> _launch(
     await SharedPreferences.getInstance(),
     feedback: feedback ?? _FeedbackRecorder(),
   );
-  await tester.pumpWidget(NevKeyApp(preferences: prefs));
+  final adapter = MemoryVault();
+  final session = VaultSession(adapter, adapter)
+    ..configured = true
+    ..controller = VaultController(sampleVaultAccounts(), (_) async {});
+  addTearDown(session.dispose);
+  await tester.pumpWidget(NevKeyApp(preferences: prefs, session: session));
   await tester.pumpAndSettle();
   addTearDown(prefs.dispose);
   return prefs;
@@ -47,7 +57,7 @@ void main() {
     'prioriza o cofre, pesquisa sem acentos, filtra e preserva a aba',
     (tester) async {
       await _launch(tester);
-      expect(find.text('Demonstração'), findsOneWidget);
+      expect(find.text('Dev'), findsOneWidget);
       expect(find.text('Seu cofre'), findsOneWidget);
 
       final search = find.byKey(const ValueKey('vault-search'));
@@ -97,7 +107,7 @@ void main() {
         'piloto.example',
       );
       await _tap(tester, find.text('Salvar conta'));
-      expect(find.text('Conta salva nesta sessão.'), findsOneWidget);
+      expect(find.text('Conta salva no cofre.'), findsOneWidget);
       expect(find.text('Perfil piloto'), findsOneWidget);
       expect(find.text('Perfil de ilustração'), findsOneWidget);
     },
@@ -154,7 +164,7 @@ void main() {
     final copied = <Object?>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'copy');
-      copied.add(call.arguments);
+      copied.add((call.arguments as Map)['value']);
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -261,4 +271,20 @@ void main() {
       expect(find.text('Gerador de senhas'), findsOneWidget);
     },
   );
+  testWidgets('o bloqueio por tempo remove a rota protegida do detalhe', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await _tap(tester, find.text('Perfil de ilustração'));
+    expect(find.byTooltip('Copiar nome de usuário'), findsOneWidget);
+    final session = tester.widget<NevKeyApp>(find.byType(NevKeyApp)).session;
+    session.autoLockSeconds = 30;
+    session.lifecycle(AppLifecycleState.hidden);
+    await tester.pump(const Duration(seconds: 29));
+    expect(find.byTooltip('Copiar nome de usuário'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Copiar nome de usuário'), findsNothing);
+    expect(find.text('Senha mestra'), findsOneWidget);
+  });
 }

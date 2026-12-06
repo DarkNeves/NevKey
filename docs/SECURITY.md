@@ -1,17 +1,41 @@
 # Segurança
 
-## Versão de desenvolvimento
+## Modelo de ameaças
 
-A Etapa 02 aceita apenas dados fictícios nos fluxos de demonstração. O controller do Cofre guarda os registros exclusivamente na memória do processo. A sessão começa com exemplos, e novas contas e alterações são descartadas quando o processo é encerrado. SharedPreferences registra somente tema, estilo, cor e feedback tátil. Desbloqueio e backup aparecem como funcionalidades planejadas.
+O cofre protege contra leitura casual do armazenamento do app, exposição de cópias de arquivos e adulterações detectáveis do conteúdo. Os componentes do Android e o processo do aplicativo integram a base de confiança. Um aparelho com root, instrumentação, teclado comprometido, serviço de acessibilidade malicioso ou captura externa da tela pode observar conteúdo durante o uso. O APK debug é para validação e tem superfície de depuração ampliada.
 
-A lista e a busca deixam a senha fora dos dados exibidos e consultados. O detalhe mascara a senha por padrão. A cópia só acontece sob ação explícita e o canal Android marca o conteúdo como sensível para evitar a prévia padrão nas versões compatíveis. O Android gerencia o ciclo de vida do conteúdo copiado. Os campos de cadastro desabilitam sugestões e aprendizado personalizado do teclado para as amostras.
+## Criptografia e chaves
 
-O manifesto principal deixa o backup automático do Android desabilitado e não pede acesso à Internet. As variantes debug e profile incluem a permissão usada pelo serviço de desenvolvimento do Flutter. O catálogo, os fluxos de conta e o gerador operam localmente.
+- `cryptography` 2.9.0 fornece AES-256-GCM e Argon2id. A implementação criptográfica roda em isolates. O perfil v1 usa 65.536 KiB de memória, três passes e uma lane. A criação exige uma senha mestra de pelo menos 12 caracteres. A limitação progressiva de tentativas protege a interface durante o processo atual. Um atacante com acesso ao arquivo está sujeito à derivação, não ao temporizador da interface.
+- A chave do cofre tem 32 bytes aleatórios. A senha mestra deriva uma chave de 32 bytes com um salt aleatório de 16 bytes. A derivação protege apenas o envelope da chave. A troca da senha verifica a senha atual, gera novo salt e substitui atomicamente o envelope no SQLite.
+- Cada cifragem usa nonce aleatório de 12 bytes e tag GCM de 16 bytes. Cabeçalhos de senha e backup autenticam formato, finalidade, identificador e parâmetros de derivação como AAD. O instantâneo autentica sua versão e o identificador do cofre e inclui os metadados de todas as contas. Um instantâneo de outro cofre é rejeitado. Um instantâneo antigo válido do mesmo cofre pode ser reapresentado por um atacante que controle o armazenamento. Não há contador externo resistente a rollback.
+- Android 11 ou posterior pode proteger uma cópia da chave no Android Keystore com AES-GCM e autenticação forte a cada operação. O diálogo nativo entrega o `Cipher` autorizado associado ao `CryptoObject`. Impressão digital ou face são elegíveis quando o Android as classifica como `BIOMETRIC_STRONG`. O vínculo é invalidado por mudanças de cadastro biométrico conforme o Keystore. A senha mestra é o caminho de retorno.
+- Buffers de chave e conteúdo descriptografado são limpos quando controlados pelo app. Strings em Dart, buffers do runtime e cópias intermediárias podem permanecer em memória até serem coletadas. Flutter e Dart não oferecem apagamento determinístico de toda cópia.
 
-## Próxima etapa
+## Backup e recuperação
 
-- Especificar senha-mestra com Argon2id e chave aleatória para o cofre.
-- Definir cifra autenticada, formato de dados versionado e migrações.
-- Criar a sessão com desbloqueio, bloqueio automático e descarte de dados legíveis.
-- Rever clipboard, captura, logs e backup antes de habilitar credenciais reais.
-- Testar senha incorreta, interrupções de escrita, arquivos modificados e ausência de registros em claro.
+O arquivo `.nevkey` v1 contém um cabeçalho com parâmetros e um único BLOB autenticado. Todo o conteúdo das contas está cifrado com uma chave derivada de uma senha de backup própria. Base64 serve para transporte do envelope. O backup é portátil para outra instalação e independe do Keystore e da senha mestra originais.
+
+O app usa o seletor de documentos Android. Escolha uma pasta local para trabalhar offline. O leitor aceita até 17 MiB de arquivo, 12 MiB de conteúdo em claro e 10 mil contas. Ele rejeita perfis desconhecidos antes de derivar, verifica a tag do envelope e valida todas as contas antes de solicitar confirmação. Apenas a confirmação dispara a transação de restauração. Se o seletor acionar o bloqueio imediato, o app pode manter o arquivo ainda cifrado em memória para retomar a restauração após desbloquear.
+
+Guarde um backup recuperável e a senha dele. A perda da senha mestra, a limpeza dos dados, a desinstalação ou a perda do aparelho pode impedir o acesso. Se a base falhar, preserve os arquivos existentes. Em outra instalação, crie um cofre vazio e restaure uma cópia válida pelo seletor. Uma auditoria e um processo de recuperação supervisionado são recomendados para falhas de armazenamento.
+
+## Privacidade Android
+
+O app usa `FLAG_SECURE` e desabilita as capturas da visão de recentes nas versões compatíveis. Marca cópias como sensíveis e tenta removê-las no prazo escolhido se um marcador confirmar que o conteúdo ainda é do NevKey. Quando o Android bloqueia leitura da área de transferência em segundo plano, a tentativa é retomada ao obter foco. Encerrar o processo, a política do aparelho ou um gerenciador de clipboard podem impedir a limpeza.
+
+As contas ficam fora de SharedPreferences e de índices persistentes de pesquisa. A base e os arquivos privados são excluídos do backup em nuvem e da transferência do Android. O manifesto principal pede biometria, e debug/profile incluem a permissão do serviço de desenvolvimento. A versão de distribuição dispensa Internet.
+
+## Revisão técnica
+
+| Referência | Verificação e limites |
+| --- | --- |
+| MASVS-STORAGE e MASTG | SQLite privado, conteúdo cifrado e busca apenas em sessão. Inspeção amostral de banco, journal quando presente e logs com dados fictícios. A proteção depende do isolamento Android. |
+| MASVS-CRYPTO | Primitivas mantidas em biblioteca, nonce/salt aleatórios, AAD e testes de adulteração e senha incorreta. Cabe uma revisão independente do protocolo e dos parâmetros no conjunto de aparelhos suportados. |
+| MASVS-AUTH | Senha mestra, limitação de interface, bloqueio de sessão e chave Android por uso biométrico. O caminho de sucesso da biometria física requer confirmação do proprietário. |
+| MASVS-PLATFORM e PRIVACY | Seletor oficial, captura protegida, cópia sensível, exclusão de backup automático e regras de acesso Android. Permanecem limites para dispositivos comprometidos e extensões invasivas. |
+| MASVS-CODE | SDK e dependências fixados no lockfile, análise estática e testes. Consulta OSV aos três pacotes destacados abaixo. Desempenho e correção dos limites de migração devem ser reavaliados quando o esquema evoluir. |
+
+Cryptography 2.9.0 usa Apache-2.0. A consulta OSV de 06/12/2026 retornou zero avisos para `cryptography 2.9.0`, `typed_data 1.4.0` e `shared_preferences_android 2.4.28`. O SQLite e o Keystore são APIs da plataforma. A versão do backend de preferências foi preservada por compatibilidade com o APK Android validado. A consulta cobre os pacotes indicados e complementa a revisão de dependências. Ela não substitui uma auditoria.
+
+[OWASP MASVS](https://mas.owasp.org/MASVS/) · [OWASP MASTG](https://mas.owasp.org/MASTG/) · [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html) · [Biometria Android](https://developer.android.com/identity/sign-in/biometric-auth) · [SQLite Atomic Commit](https://www.sqlite.org/atomiccommit.html)

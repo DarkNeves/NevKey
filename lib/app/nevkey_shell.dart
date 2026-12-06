@@ -8,14 +8,19 @@ import '../core/design_system/surfaces.dart';
 import '../features/generator/generator_screen.dart';
 import '../features/settings/appearance_preferences.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/vault/demo_vault_controller.dart';
+import '../core/security/vault_session.dart';
 import '../features/vault/vault_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'floating_dock.dart';
 
 class NevKeyShell extends StatefulWidget {
-  const NevKeyShell({super.key, required this.preferences});
+  const NevKeyShell({
+    super.key,
+    required this.preferences,
+    required this.session,
+  });
   final AppearancePreferences preferences;
+  final VaultSession session;
 
   @override
   State<NevKeyShell> createState() => _NevKeyShellState();
@@ -27,7 +32,6 @@ class _NevKeyShellState extends State<NevKeyShell>
     vsync: this,
     value: 1,
   );
-  final _vault = DemoVaultController();
   int _selected = 0;
 
   void _select(int index) {
@@ -47,7 +51,6 @@ class _NevKeyShellState extends State<NevKeyShell>
   @override
   void dispose() {
     _transition.dispose();
-    _vault.dispose();
     super.dispose();
   }
 
@@ -132,13 +135,18 @@ class _NevKeyShellState extends State<NevKeyShell>
                                     sizing: StackFit.expand,
                                     children: [
                                       VaultScreen(
-                                        controller: _vault,
+                                        controller: widget.session.controller!,
+                                        clipboardSeconds:
+                                            widget.preferences.clipboardSeconds,
                                         onFeedback: widget.preferences.pulse,
                                       ),
                                       GeneratorScreen(
+                                        clipboardSeconds:
+                                            widget.preferences.clipboardSeconds,
                                         onFeedback: widget.preferences.pulse,
                                       ),
                                       SettingsScreen(
+                                        session: widget.session,
                                         preferences: widget.preferences,
                                       ),
                                     ],

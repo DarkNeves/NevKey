@@ -1,0 +1,282 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nevkey/core/security/vault_crypto.dart';
+import 'package:nevkey/core/security/vault_session.dart';
+import 'package:nevkey/features/vault/vault_account.dart';
+
+import 'support/memory_vault.dart';
+import 'support/sample_vault.dart';
+
+const _master = 'Senha-Teste-Offline-03';
+const _replacement = 'Outra-Senha-Ficticia-03';
+const _backup = 'Backup-Teste-Offline-03';
+const _crypto = VaultCrypto(memoryKiB: 1024, iterations: 2);
+
+VaultSession start(MemoryVault store, {int autoLock = 60}) {
+  final session = VaultSession(
+    store,
+    store,
+    crypto: _crypto,
+    autoLockSeconds: autoLock,
+  );
+  addTearDown(session.dispose);
+  return session;
+}
+
+void main() {
+  test(
+    'cria vazio, cifra todos os campos e reencontra dados ao desbloquear',
+    () async {
+      final store = MemoryVault();
+      final session = start(store);
+      await session.load();
+      expect(session.configured, false);
+      await session.create(_master);
+      expect(session.controller!.count, 0);
+      final fields = sampleVaultAccounts().first.fields;
+      await session.controller!.save(fields);
+      final before = store.row!;
+      final dump = latin1.decode([...before.header, ...before.snapshot]);
+      for (final value in [
+        _master,
+        fields.service,
+        fields.name,
+        fields.username,
+        fields.email,
+        fields.password,
+        fields.notes,
+      ]) {
+        expect(dump, isNot(contains(value)));
+      }
+      await session.controller!.save(fields, id: 0);
+      expect(
+        store.row!.snapshot.take(12),
+        isNot(equals(before.snapshot.take(12))),
+      );
+      session.lock();
+      expect(session.controller, isNull);
+      final reopened = start(store);
+      await reopened.load();
+      await expectLater(
+        reopened.unlock('Senha errada de teste'),
+        throwsA(isA<VaultException>()),
+      );
+      await reopened.unlock(_master);
+      expect(reopened.controller!.accounts.single.fields, fields);
+      await reopened.controller!.delete(0);
+      expect(reopened.controller!.count, 0);
+    },
+  );
+
+  test(
+    'rejeita adulteração e impede transplantar snapshot entre cofres',
+    () async {
+      final store = MemoryVault();
+      final session = start(store);
+      await session.load();
+      await session.create(_master);
+      final baseline = store.row!;
+      session.lock();
+      final edited = Uint8List.fromList(baseline.snapshot);
+      edited[edited.length - 1] ^= 1;
+      store.row = (header: baseline.header, snapshot: edited, biometrics: null);
+      await expectLater(
+        session.unlock(_master),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+      expect(store.row!.snapshot, same(edited));
+      expect(session.controller, isNull);
+      final other = MemoryVault();
+      final foreign = start(other);
+      await foreign.load();
+      await foreign.create(_master);
+      store.row = (
+        header: baseline.header,
+        snapshot: other.row!.snapshot,
+        biometrics: null,
+      );
+      await expectLater(
+        session.unlock(_master),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+    },
+  );
+
+  test(
+    'altera senha de forma atômica e aplica limitação progressiva',
+    () async {
+      final store = MemoryVault();
+      final session = start(store);
+      await session.load();
+      await session.create(_master);
+      await session.controller!.save(sampleVaultAccounts().first.fields);
+      store.failWrite = true;
+      await expectLater(
+        session.changePassword(_master, _replacement),
+        throwsStateError,
+      );
+      store.failWrite = false;
+      session.lock();
+      await session.unlock(_master);
+      await session.changePassword(_master, _replacement);
+      session.lock();
+      for (var i = 0; i < 3; i++) {
+        await expectLater(
+          session.unlock(_master),
+          throwsA(
+            isA<VaultException>().having(
+              (error) => error.problem,
+              'problem',
+              VaultProblem.incorrectPassword,
+            ),
+          ),
+        );
+      }
+      expect(session.retrySeconds, greaterThan(0));
+      await expectLater(
+        session.unlock(_replacement),
+        throwsA(
+          isA<VaultException>().having(
+            (error) => error.problem,
+            'problem',
+            VaultProblem.timeout,
+          ),
+        ),
+      );
+      final reopened = start(store);
+      await reopened.load();
+      await reopened.unlock(_replacement);
+      expect(reopened.controller!.count, 1);
+    },
+  );
+
+  test('restaura em outro cofre e preserva dados com senha, corrupção ou escrita inválida', () async {
+    final source = MemoryVault();
+    final session = start(source);
+    await session.load();
+    await session.create(_master);
+    for (final sample in sampleVaultAccounts()) {
+      await session.controller!.save(sample.fields);
+    }
+    expect(await session.export(_backup), true);
+    final bytes = source.backup!;
+    expect(latin1.decode(bytes), isNot(contains(_backup)));
+    expect(
+      latin1.decode(bytes),
+      isNot(contains(sampleVaultAccounts().first.fields.email)),
+    );
+
+    final target = MemoryVault();
+    final receiver = start(target);
+    await receiver.load();
+    await receiver.create(_replacement);
+    await receiver.controller!.save(sampleVaultAccounts().last.fields);
+    final before = target.row!.snapshot;
+    final corrupt = Uint8List.fromList(bytes)..[0] = 0;
+    for (final (body, password) in [
+      (corrupt, _backup),
+      (bytes, 'Senha errada'),
+    ]) {
+      await expectLater(
+        receiver.validateBackup(body, password),
+        throwsA(isA<VaultException>()),
+      );
+      expect(target.row!.snapshot, same(before));
+    }
+    final valid = await receiver.validateBackup(bytes, _backup);
+    target.failWrite = true;
+    await expectLater(receiver.restore(valid), throwsStateError);
+    expect(target.row!.snapshot, same(before));
+    expect(receiver.controller!.count, 1);
+    target.failWrite = false;
+    await receiver.restore(valid);
+    receiver.lock();
+    await receiver.unlock(_replacement);
+    expect(
+      receiver.controller!.accounts.map((account) => account.fields),
+      session.controller!.accounts.map((account) => account.fields),
+    );
+  });
+
+  test(
+    'bloqueia no fundo e descarta o controller durante gravação pendente',
+    () async {
+      final store = MemoryVault();
+      final session = start(store, autoLock: 0);
+      await session.load();
+      await session.create(_master);
+      final old = session.controller!;
+      store.holdWrite = Completer<void>();
+      final saving = old.save(sampleVaultAccounts().first.fields);
+      final result = expectLater(saving, throwsA(isA<VaultException>()));
+      await store.writing.future;
+      session.lifecycle(AppLifecycleState.hidden);
+      expect(session.controller, isNull);
+      expect(old.accounts, isEmpty);
+      store.holdWrite!.complete();
+      await result;
+      session.lifecycle(AppLifecycleState.resumed);
+      await session.unlock(_master);
+      expect(session.controller!.count, 1);
+    },
+  );
+
+  test(
+    'biometria de teste só abre com a chave e tem retorno à senha',
+    () async {
+      final store = MemoryVault();
+      final session = start(store);
+      await session.load();
+      await session.create(_master, enrollBiometrics: true);
+      expect(session.biometricEnabled, true);
+      session.lock();
+      await session.unlockBiometrically();
+      session.lock();
+      store.key = null;
+      await expectLater(session.unlockBiometrically(), throwsStateError);
+      expect(session.controller, isNull);
+      await session.unlock(_master);
+      await session.disableBiometrics();
+      expect(store.row!.biometrics, isNull);
+    },
+  );
+
+  test('busca em memória com 100, 500 e 1000 registros', () async {
+    final platform = MemoryVault();
+    final session = start(platform);
+    await session.load();
+    await session.create(_master);
+    final base = sampleVaultAccounts().first;
+    for (final size in [100, 500, 1000]) {
+      final accounts = List.generate(
+        size,
+        (id) => VaultAccount(
+          id: id,
+          fields: base.fields,
+          createdAt: base.createdAt,
+          updatedAt: base.updatedAt,
+        ),
+      );
+      await session.restore(accounts);
+      final watch = Stopwatch()..start();
+      for (var i = 0; i < 20; i++) {
+        expect(
+          session.controller!.search(
+            'insta ilustraçao',
+            categoryLabel: (value) => value.name,
+          ),
+          hasLength(size),
+        );
+      }
+      stdout.writeln(
+        'Busca: $size registros, média do lote: ${watch.elapsedMicroseconds ~/ 20} us/consulta.',
+      );
+    }
+  });
+}

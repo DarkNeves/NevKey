@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.3.0-dev.1 · 2026-12-06
+
+- Cofre SQLite privado e criptografado, com persistência e migração de esquema.
+- Criação de senha mestra, desbloqueio, biometria forte vinculada ao Keystore e bloqueio de sessão.
+- Cadastro permanente, pesquisa em memória, gerador integrado e alteração da senha mestra.
+- Área de transferência sensível, proteção de captura e exclusão de cópias automáticas Android.
+- Backup versionado e restauração transacional por seletor de arquivos.
+- Revisão interna de segurança e testes de regressão.
+
 ## 0.2.0-dev.1 · 2026-12-06
 
 - Refinamento da identidade azul com gradientes, cartões de serviço, camadas translúcidas e contraste por tema.

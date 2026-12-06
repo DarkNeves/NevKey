@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design_system/components.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../generator/generator_screen.dart';
 import 'service_picker.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
@@ -122,6 +123,26 @@ class _AccountEditorState extends State<AccountEditor> {
                 ),
               ),
             ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(LucideIcons.shuffle, size: 18),
+                label: Text(strings.generatorFromEditor),
+                onPressed: () async {
+                  final password = await pushNevKeyPage<String>(
+                    context,
+                    FeaturePage(
+                      title: strings.generator,
+                      child: GeneratorScreen(
+                        select: true,
+                        onFeedback: () async {},
+                      ),
+                    ),
+                  );
+                  if (mounted && password != null) _password.text = password;
+                },
+              ),
+            ),
             _field(_notes, strings.accountNotes, id: 'account-notes', lines: 3),
             DropdownButtonFormField<AccountCategory>(
               initialValue: _category,
@@ -170,6 +191,11 @@ class _AccountEditorState extends State<AccountEditor> {
       controller: controller,
       keyboardType: keyboardType,
       maxLines: lines,
+      maxLength: id == 'account-notes'
+          ? 8192
+          : id == 'account-password'
+          ? 2048
+          : 512,
       textInputAction: lines == 1
           ? TextInputAction.next
           : TextInputAction.newline,
@@ -177,7 +203,11 @@ class _AccountEditorState extends State<AccountEditor> {
       autocorrect: false,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
-      decoration: InputDecoration(labelText: label, suffixIcon: suffix),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: suffix,
+        counterText: '',
+      ),
       validator: requiredMessage == null
           ? null
           : (value) => (value ?? '').trim().isEmpty ? requiredMessage : null,

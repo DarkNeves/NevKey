@@ -2,21 +2,20 @@
 
 ## Etapa 01 · Fundação
 
-Projeto Android local, primeiro design system e telas demonstrativas. Validação da compilação e execução no Samsung.
+Projeto Android local, design system inicial e telas demonstrativas.
 
 ## Etapa 02 · Experiência do Cofre
 
-Paleta azul revisada, navegação flutuante, catálogo de serviços offline e gestão completa de contas fictícias na sessão. Gerador e personalização continuam disponíveis em seções complementares.
+Paleta azul, navegação flutuante, catálogo local e gestão temporária de contas de demonstração.
 
-## Etapa 03 · Cofre criptografado e desbloqueio
+## Etapa 03 · Cofre criptografado e recuperação
 
-- Especificar o formato criptográfico, a senha-mestra e o ciclo de vida das chaves.
-- Implementar desbloqueio, bloqueio automático e persistência criptografada na estrutura de contas.
-- Validar tratamento de falhas, descarte de dados em memória e ausência de registros legíveis.
-- Avaliar biometria associada ao Android Keystore depois da validação da senha-mestra.
+Persistência local real, desbloqueio, sessão, proteção de tela e clipboard, gerador, backup e restauração criptografados. Consulte as evidências e limitações da Etapa 03 antes de armazenar dados reais.
 
-## Etapa 04 · Portabilidade e integração
+## Próxima revisão · Qualidade e evolução
 
-- Implementar backup, importação e exportação de dados com proteção adequada.
-- Validar restauração, modo avião e migração entre versões do Android.
-- Avaliar preenchimento automático e anexos.
+- Completar as verificações físicas que exigem o proprietário do aparelho e realizar auditoria independente de segurança.
+- Aproximar as proporções da barra flutuante das referências do Streak, preservando a identidade do NevKey.
+- Reduzir a saturação dos cartões de contas, adotar superfícies mais neutras e concentrar as cores nos ícones e detalhes.
+- Preservar o fundo colorido e o desfoque.
+- Avaliar preenchimento automático, anexos e formatos adicionais depois da revisão de segurança.

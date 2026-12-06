@@ -11,8 +11,8 @@
 ## Dados de desenvolvimento
 
 - Use apenas contas e observações fictícias na versão de desenvolvimento. Use domínios reservados `.example` nas amostras.
-- Persista somente preferências de aparência e feedback. Mantenha contas, busca e amostras do gerador em memória até que o repositório criptografado esteja pronto.
-- Identifique funcionalidades de segurança futuras como planejadas. O rótulo de desenvolvimento e a descrição das amostras devem continuar visíveis.
+- Persista credenciais somente por meio do repositório cifrado. SharedPreferences deve conter exclusivamente preferências. Faça a busca em memória e não acrescente cópias em claro ao armazenamento.
+- Mantenha o cofre vazio no primeiro acesso. Restrinja contas fictícias ao ambiente de teste. Preserve migrações e dados existentes em toda falha de leitura ou gravação.
 - Atualize `docs/SECURITY.md` ao introduzir operações que possam ler, escrever ou transmitir dados sensíveis.
 
 ## Validação e documentação

@@ -1,4 +1,4 @@
-import 'vault_account.dart';
+import 'package:nevkey/features/vault/vault_account.dart';
 
 List<VaultAccount> sampleVaultAccounts() {
   final fixtureDate = DateTime(2026, 10, 20);

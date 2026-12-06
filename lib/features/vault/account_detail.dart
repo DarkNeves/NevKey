@@ -8,7 +8,7 @@ import '../../core/design_system/surfaces.dart';
 import '../../core/platform/vault_clipboard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_editor.dart';
-import 'demo_vault_controller.dart';
+import 'vault_controller.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
 
@@ -19,8 +19,10 @@ class AccountDetail extends StatefulWidget {
     super.key,
     required this.controller,
     required this.accountId,
+    required this.clipboardSeconds,
   });
-  final DemoVaultController controller;
+  final VaultController controller;
+  final int clipboardSeconds;
   final int accountId;
 
   @override
@@ -33,7 +35,7 @@ class _AccountDetailState extends State<AccountDetail> {
   Future<void> _copy(String value) async {
     final strings = AppLocalizations.of(context);
     try {
-      await const VaultClipboard().copy(value);
+      await VaultClipboard(seconds: widget.clipboardSeconds).copy(value);
       if (mounted) _notice(strings.copied);
     } on PlatformException {
       if (mounted) _notice(strings.copyFailed);
@@ -53,8 +55,12 @@ class _AccountDetailState extends State<AccountDetail> {
       AccountEditor(initial: account.fields),
     );
     if (!mounted || updated == null) return;
-    widget.controller.save(updated, id: account.id);
-    _notice(AppLocalizations.of(context).accountUpdated);
+    try {
+      await widget.controller.save(updated, id: account.id);
+      if (mounted) _notice(AppLocalizations.of(context).accountUpdated);
+    } catch (_) {
+      if (mounted) _notice(AppLocalizations.of(context).accountWriteFailed);
+    }
   }
 
   Future<void> _delete(VaultAccount account) async {
@@ -84,8 +90,12 @@ class _AccountDetailState extends State<AccountDetail> {
       ),
     );
     if (!mounted || confirmed != true) return;
-    Navigator.of(context).pop(AccountDetailResult.deleted);
-    widget.controller.delete(account.id);
+    try {
+      await widget.controller.delete(account.id);
+      if (mounted) Navigator.of(context).pop(AccountDetailResult.deleted);
+    } catch (_) {
+      if (mounted) _notice(AppLocalizations.of(context).accountWriteFailed);
+    }
   }
 
   @override

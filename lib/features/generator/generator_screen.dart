@@ -6,10 +6,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'sample_generator.dart';
+import '../../core/platform/vault_clipboard.dart';
+import 'password_generator.dart';
 
 class GeneratorScreen extends StatefulWidget {
-  const GeneratorScreen({super.key, required this.onFeedback});
+  const GeneratorScreen({
+    super.key,
+    required this.onFeedback,
+    this.clipboardSeconds = 30,
+    this.select = false,
+  });
+  final int clipboardSeconds;
+  final bool select;
   final Future<void> Function() onFeedback;
 
   @override
@@ -17,8 +25,10 @@ class GeneratorScreen extends StatefulWidget {
 }
 
 class _GeneratorScreenState extends State<GeneratorScreen> {
-  final _generator = SampleGenerator();
+  final _generator = PasswordGenerator();
   int _length = 16;
+  int _revision = 0;
+  bool _lowercase = true;
   bool _uppercase = true;
   bool _numbers = true;
   bool _symbols = true;
@@ -26,6 +36,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
 
   String _newExample() => _generator.generate(
     _length,
+    lowercase: _lowercase,
     uppercase: _uppercase,
     numbers: _numbers,
     symbols: _symbols,
@@ -35,8 +46,24 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     setState(() {
       update();
       _example = _newExample();
+      _revision++;
     });
     if (feedback) unawaited(widget.onFeedback());
+  }
+
+  Future<void> _copy() async {
+    final strings = AppLocalizations.of(context);
+    String message;
+    try {
+      await VaultClipboard(seconds: widget.clipboardSeconds).copy(_example);
+      message = strings.copied;
+    } catch (_) {
+      message = strings.copyFailed;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
@@ -67,9 +94,8 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
               ),
               const SizedBox(height: 8),
               Semantics(
-                liveRegion: true,
                 child: TweenAnimationBuilder<double>(
-                  key: ValueKey(_example),
+                  key: ValueKey(_revision),
                   tween: Tween(begin: .5, end: 1),
                   duration: context.motion,
                   curve: context.tokens.curve,
@@ -88,7 +114,17 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              DemoNotice(strings.exampleOnly),
+              if (widget.select)
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, _example),
+                  child: Text(strings.generatorUse),
+                )
+              else
+                OutlinedButton.icon(
+                  onPressed: _copy,
+                  icon: const Icon(LucideIcons.copy, size: 18),
+                  label: Text(strings.generatorCopy),
+                ),
             ],
           ),
         ),
@@ -117,10 +153,10 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
               ),
               Slider(
                 value: _length.toDouble(),
-                min: SampleGenerator.minLength.toDouble(),
-                max: SampleGenerator.maxLength.toDouble(),
+                min: PasswordGenerator.minLength.toDouble(),
+                max: PasswordGenerator.maxLength.toDouble(),
                 divisions:
-                    SampleGenerator.maxLength - SampleGenerator.minLength,
+                    PasswordGenerator.maxLength - PasswordGenerator.minLength,
                 label: strings.characters(_length),
                 semanticFormatterCallback: (value) =>
                     strings.characters(value.round()),
@@ -130,6 +166,11 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
               ),
               for (final (label, enabled, setter)
                   in <(String, bool, ValueChanged<bool>)>[
+                    (
+                      strings.lowercase,
+                      _lowercase,
+                      (value) => _lowercase = value,
+                    ),
                     (
                       strings.uppercase,
                       _uppercase,
@@ -142,7 +183,17 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   title: Text(label),
                   value: enabled,
-                  onChanged: (value) => _change(() => setter(value)),
+                  onChanged:
+                      enabled &&
+                          [
+                                _lowercase,
+                                _uppercase,
+                                _numbers,
+                                _symbols,
+                              ].where((active) => active).length ==
+                              1
+                      ? null
+                      : (value) => _change(() => setter(value)),
                 ),
             ],
           ),

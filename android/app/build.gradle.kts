@@ -6,12 +6,16 @@ plugins {
 android {
     namespace = "br.com.nevkey"
     compileSdk = flutter.compileSdkVersion
+    val validationSuffix = providers.environmentVariable("NEVKEY_VALIDATION_SUFFIX").orNull
+    require(validationSuffix == null || validationSuffix in setOf(".validation", ".restore"))
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    buildTypes { getByName("debug") { applicationIdSuffix = validationSuffix } }
 
     defaultConfig {
         applicationId = "br.com.nevkey"

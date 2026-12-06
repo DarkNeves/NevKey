@@ -1,25 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nevkey/features/generator/sample_generator.dart';
+import 'package:nevkey/features/generator/password_generator.dart';
 
 void main() {
   test('respeita comprimento e inclui os grupos escolhidos', () {
-    final generator = SampleGenerator();
+    final generator = PasswordGenerator();
     final example = generator.generate(
-      SampleGenerator.maxLength,
+      PasswordGenerator.maxLength,
       uppercase: true,
       numbers: true,
       symbols: true,
     );
-    expect(example, hasLength(SampleGenerator.maxLength));
+    expect(example, hasLength(PasswordGenerator.maxLength));
     expect(example, matches(RegExp('[a-z]')));
     expect(example, matches(RegExp('[A-Z]')));
-    expect(example, matches(RegExp('[2-9]')));
-    expect(example, matches(RegExp(r'[!@#%+?*\-]')));
+    expect(example, matches(RegExp('[0-9]')));
+    expect(example, matches(RegExp(r'[!@#%+?*_=.:;,\-]')));
   });
 
   test('gera somente minúsculas quando os demais grupos estão desativados', () {
-    final example = SampleGenerator().generate(
-      SampleGenerator.minLength,
+    final example = PasswordGenerator().generate(
+      PasswordGenerator.minLength,
       uppercase: false,
       numbers: false,
       symbols: false,
@@ -29,13 +29,34 @@ void main() {
 
   test('rejeita comprimentos fora da faixa', () {
     expect(
-      () => SampleGenerator().generate(
+      () => PasswordGenerator().generate(
         3,
         uppercase: false,
         numbers: false,
         symbols: false,
       ),
       throwsRangeError,
+    );
+  });
+  test('respeita minúsculas desativadas e rejeita seleção vazia', () {
+    final generator = PasswordGenerator();
+    final result = generator.generate(
+      18,
+      lowercase: false,
+      uppercase: false,
+      numbers: true,
+      symbols: false,
+    );
+    expect(result, matches(RegExp(r'^[0-9]{18}$')));
+    expect(
+      () => generator.generate(
+        18,
+        lowercase: false,
+        uppercase: false,
+        numbers: false,
+        symbols: false,
+      ),
+      throwsArgumentError,
     );
   });
 }

@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">NevKey Dev</string>
     <color name="nevkey_launcher_background">#2C67C5</color>
+    <string name="vault_biometric_title">Desbloquear NevKey</string>
+    <string name="vault_biometric_cancel">Usar senha mestra</string>
 </resources>

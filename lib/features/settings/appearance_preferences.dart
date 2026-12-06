@@ -31,7 +31,30 @@ class AppearancePreferences extends ChangeNotifier {
   static const accentKey = 'appearance.accent';
   static const hapticsKey = 'appearance.haptics';
 
+  static const autoLockKey = 'security.autoLockSeconds';
+  static const clipboardKey = 'security.clipboardSeconds';
   final SharedPreferences _store;
+
+  int get autoLockSeconds {
+    final value = _store.getInt(autoLockKey);
+    return const [0, 30, 60, 300, 900].contains(value) ? value! : 60;
+  }
+
+  int get clipboardSeconds {
+    final value = _store.getInt(clipboardKey);
+    return const [0, 15, 30, 60].contains(value) ? value! : 30;
+  }
+
+  Future<void> setAutoLockSeconds(int value) =>
+      _setDuration(autoLockKey, value);
+  Future<void> setClipboardSeconds(int value) =>
+      _setDuration(clipboardKey, value);
+
+  Future<void> _setDuration(String key, int value) async {
+    await _store.setInt(key, value);
+    notifyListeners();
+  }
+
   final NativeFeedback _feedback;
 
   Appearance get value => (
