@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nevkey/core/security/vault_crypto.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/vault/vault_account.dart';
+import 'package:nevkey/features/vault/vault_codec.dart';
+import 'package:nevkey/features/vault/service_templates.dart';
 
 import 'support/memory_vault.dart';
 import 'support/sample_vault.dart';
@@ -30,6 +32,104 @@ VaultSession start(MemoryVault store, {int autoLock = 60}) {
 }
 
 void main() {
+  test('lê cofre e backup v1 e só grava o payload v2 após salvar', () async {
+    final store = MemoryVault();
+    final session = start(store);
+    await session.load();
+    await session.create(_master);
+    final old = sampleVaultAccounts().first;
+    final fields = old.fields;
+    final payload = Uint8List.fromList(
+      utf8.encode(
+        jsonEncode({
+          'v': 1,
+          'accounts': [
+            {
+              'id': old.id,
+              'service': fields.service,
+              'serviceId': fields.serviceId,
+              'name': fields.name,
+              'username': fields.username,
+              'email': fields.email,
+              'password': fields.password,
+              'notes': fields.notes,
+              'category': fields.category.name,
+              'favorite': fields.favorite,
+              'created': old.createdAt.toIso8601String(),
+              'updated': old.updatedAt.toIso8601String(),
+            },
+          ],
+        }),
+      ),
+    );
+    final header = store.row!.header;
+    final vaultId = _crypto.inspect(header, 'vault').id;
+    final key = await _crypto.unprotect(header, _master, 'vault');
+    addTearDown(() => wipeBytes(key));
+    final oldSnapshot = await _crypto.seal(
+      payload,
+      key,
+      'NevKey/snapshot/v1/$vaultId',
+    );
+    final oldBackup = await _crypto.protect(
+      payload,
+      _backup,
+      purpose: 'backup',
+      vaultId: base64Encode(_crypto.randomBytes(16)),
+    );
+    session.lock();
+    store.row = (header: header, snapshot: oldSnapshot, biometrics: null);
+    await session.unlock(_master);
+    expect(store.row!.snapshot, same(oldSnapshot));
+    expect(session.controller!.accounts.single.fields, fields);
+    expect(session.controller!.accounts.single.profile, isNull);
+    expect(
+      (await session.validateBackup(oldBackup, _backup)).single.fields,
+      fields,
+    );
+
+    final profile = AccountProfile(
+      method: SignInMethod.other,
+      keepLegacyLabel: true,
+      extra: {
+        VaultField.twoStep: 'Ficticia-Validacao-04',
+        VaultField.phone: '+5500000000000',
+      },
+    );
+    await session.controller!.save(fields, id: old.id, profile: profile);
+    expect(store.row!.header, same(header));
+    expect(
+      latin1.decode(store.row!.snapshot),
+      isNot(contains(profile.extra[VaultField.twoStep]!)),
+    );
+    final plain = await _crypto.open(
+      store.row!.snapshot,
+      key,
+      'NevKey/snapshot/v1/$vaultId',
+    );
+    expect((jsonDecode(utf8.decode(plain)) as Map)['v'], 2);
+    expect((await decodeAccounts(plain)).single.profile!.extra, profile.extra);
+    await session.export(_backup);
+    final restored = (await session.validateBackup(
+      store.backup!,
+      _backup,
+    )).single;
+    expect(restored.fields, fields);
+    expect(restored.profile!.extra, profile.extra);
+    expect(restored.profile!.keepLegacyLabel, isTrue);
+    session.lock();
+    await session.unlock(_master);
+    expect(session.controller!.accounts.single.fields, fields);
+    expect(
+      session.controller!.accounts.single.profile!.method,
+      SignInMethod.other,
+    );
+    await expectLater(
+      decodeAccounts(Uint8List.fromList(utf8.encode('{"v":3,"accounts":[]}'))),
+      throwsFormatException,
+    );
+  });
+
   test(
     'cria vazio, cifra todos os campos e reencontra dados ao desbloquear',
     () async {

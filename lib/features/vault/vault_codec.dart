@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../core/security/vault_crypto.dart';
+import 'service_templates.dart';
 import 'vault_account.dart';
 
 Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
@@ -24,13 +25,22 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
             'favorite': account.fields.favorite,
             'created': account.createdAt.toUtc().toIso8601String(),
             'updated': account.updatedAt.toUtc().toIso8601String(),
+            if (account.profile case final profile?)
+              'access': {
+                'method': profile.method.name,
+                'keepLegacyLabel': profile.keepLegacyLabel,
+                if (profile.bankCpf) 'bankCpf': true,
+                'extra': profile.extra.map(
+                  (field, value) => MapEntry(field.name, value),
+                ),
+              },
           },
       ];
       for (final row in rows) {
         _readAccount(row, ids);
       }
       final bytes = Uint8List.fromList(
-        utf8.encode(jsonEncode({'v': 1, 'accounts': rows})),
+        utf8.encode(jsonEncode({'v': 2, 'accounts': rows})),
       );
       if (bytes.length > VaultCrypto.maxPayloadBytes) {
         wipeBytes(bytes);
@@ -45,7 +55,7 @@ Future<List<VaultAccount>> decodeAccounts(Uint8List source) => Isolate.run(() {
   }
   final data = jsonDecode(utf8.decode(source));
   if (data is! Map<String, dynamic> ||
-      data['v'] != 1 ||
+      (data['v'] != 1 && data['v'] != 2) ||
       data['accounts'] is! List ||
       (data['accounts'] as List).length > 10000) {
     throw const FormatException();
@@ -88,6 +98,7 @@ VaultAccount _readAccount(Object? raw, Set<int> ids) {
     id: id,
     createdAt: created.toLocal(),
     updatedAt: updated.toLocal(),
+    profile: _readProfile(raw['access']),
     fields: (
       service: service,
       serviceId: raw['serviceId'] == null ? null : text('serviceId', 160),
@@ -99,5 +110,40 @@ VaultAccount _readAccount(Object? raw, Set<int> ids) {
       category: category,
       favorite: favorite,
     ),
+  );
+}
+
+AccountProfile? _readProfile(Object? raw) {
+  if (raw == null) return null;
+  if (raw is! Map<String, dynamic> || raw['extra'] is! Map<String, dynamic>) {
+    throw const FormatException();
+  }
+  final method = SignInMethod.values.asNameMap()[raw['method']];
+  final keep = raw['keepLegacyLabel'];
+  final bankCpf = raw['bankCpf'] ?? false;
+  if (method == null || keep is! bool || bankCpf is! bool) {
+    throw const FormatException();
+  }
+  final extra = <VaultField, String>{};
+  for (final entry in (raw['extra'] as Map<String, dynamic>).entries) {
+    final field = VaultField.values.asNameMap()[entry.key];
+    final value = entry.value;
+    if (field == null ||
+        value is! String ||
+        value.length > 4096 ||
+        [
+          VaultField.username,
+          VaultField.email,
+          VaultField.password,
+        ].contains(field)) {
+      throw const FormatException();
+    }
+    extra[field] = value;
+  }
+  return AccountProfile(
+    method: method,
+    extra: extra,
+    keepLegacyLabel: keep,
+    bankCpf: bankCpf,
   );
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
@@ -58,9 +58,9 @@ class _NevKeyShellState extends State<NevKeyShell>
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final tabs = [
-      (label: strings.vault, icon: LucideIcons.vault),
-      (label: strings.generator, icon: LucideIcons.shuffle),
-      (label: strings.settings, icon: LucideIcons.settings),
+      (label: strings.vault, icon: NevIcons.vault),
+      (label: strings.generator, icon: NevIcons.shuffle),
+      (label: strings.settings, icon: NevIcons.settings),
     ];
     return PopScope(
       canPop: _selected == 0,
@@ -85,7 +85,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                   bottom: wide,
                   child: Column(
                     children: [
-                      const _BrandBar(),
+                      if (_selected != 0) const _BrandBar(),
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,7 +112,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                                     destinations: [
                                       for (final tab in tabs)
                                         NavigationRailDestination(
-                                          icon: Icon(tab.icon),
+                                          icon: NevIcon(tab.icon),
                                           label: Text(tab.label),
                                         ),
                                     ],
@@ -136,6 +136,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                                     children: [
                                       VaultScreen(
                                         controller: widget.session.controller!,
+                                        showAddButton: !keyboardOpen,
                                         clipboardSeconds:
                                             widget.preferences.clipboardSeconds,
                                         onFeedback: widget.preferences.pulse,
@@ -210,8 +211,8 @@ class _BrandBar extends StatelessWidget {
                         color: Colors.white.withValues(alpha: .18),
                       ),
                     ),
-                    child: const Icon(
-                      LucideIcons.keyRound,
+                    child: const NevIcon(
+                      NevIcons.keyRound,
                       size: 18,
                       color: Colors.white,
                     ),

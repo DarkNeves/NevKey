@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'nevkey_theme.dart';
+import 'nev_icons.dart';
 
 class BlueprintBackdrop extends StatelessWidget {
   const BlueprintBackdrop({super.key});
@@ -89,6 +90,33 @@ Future<T?> pushNevKeyPage<T>(BuildContext context, Widget page) {
   );
 }
 
+class NevEntrance extends StatelessWidget {
+  const NevEntrance({super.key, required this.child, this.scale = false});
+
+  final Widget child;
+  final bool scale;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.motion == Duration.zero) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: context.motion,
+      curve: context.tokens.curve,
+      builder: (context, value, child) => Opacity(
+        opacity: .64 + .36 * value,
+        child: Transform.translate(
+          offset: Offset(0, (1 - value) * 7),
+          child: scale
+              ? Transform.scale(scale: .94 + .06 * value, child: child)
+              : child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 class FeaturePage extends StatelessWidget {
   const FeaturePage({
     super.key,
@@ -102,7 +130,17 @@ class FeaturePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(
+      title: Text(title),
+      automaticallyImplyLeading: false,
+      leading: Navigator.canPop(context)
+          ? IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.maybePop(context),
+              icon: const NevIcon(NevIcons.chevronLeft, size: 24),
+            )
+          : null,
+    ),
     body: Stack(
       fit: StackFit.expand,
       children: [

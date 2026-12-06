@@ -1,3 +1,5 @@
+import 'service_templates.dart';
+
 enum AccountCategory {
   social,
   email,
@@ -27,12 +29,16 @@ class VaultAccount {
     required this.fields,
     required this.createdAt,
     required this.updatedAt,
+    this.profile,
   });
 
   final int id;
   final AccountFields fields;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final AccountProfile? profile;
+
+  String get identifier => accountIdentifier(fields, profile);
 }
 
 String normalizeVaultQuery(String query) {
@@ -59,4 +65,27 @@ String normalizeVaultQuery(String query) {
     RegExp('[áàãâäéêëíïóôõöúüç]'),
     (match) => accents[match[0]]!,
   );
+}
+
+String accountIdentifier(
+  AccountFields fields,
+  AccountProfile? profile, {
+  bool maskCpf = true,
+}) {
+  final extra = profile?.extra;
+  final cpf = extra?[VaultField.cpf];
+  final maskedCpf = !maskCpf || cpf == null || cpf.length < 2
+      ? cpf
+      : '••• ${cpf.substring(cpf.length - 2)}';
+  return [
+        extra?[VaultField.networkName],
+        extra?[VaultField.login],
+        if (profile?.bankCpf != true) extra?[VaultField.accountNumber],
+        maskedCpf,
+        extra?[VaultField.accountNumber],
+        extra?[VaultField.phone],
+        fields.username,
+        fields.email,
+      ].whereType<String>().where((value) => value.isNotEmpty).firstOrNull ??
+      '';
 }

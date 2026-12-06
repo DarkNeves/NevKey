@@ -10,7 +10,18 @@ enum VisualStyle { classic, minimal, express }
 enum AccentColor {
   blue(Color(0xFF2C67C5)),
   teal(Color(0xFF087B74)),
-  violet(Color(0xFF6F4BC6));
+  violet(Color(0xFF6F4BC6)),
+  ocean(Color(0xFF3987D4)),
+  indigo(Color(0xFF5965D8)),
+  purple(Color(0xFF9565D6)),
+  lavender(Color(0xFFA187D9)),
+  emerald(Color(0xFF319B75)),
+  petroleum(Color(0xFF279C9B)),
+  turquoise(Color(0xFF36A9BC)),
+  pink(Color(0xFFCF709D)),
+  coral(Color(0xFFD77D70)),
+  red(Color(0xFFC95059)),
+  amber(Color(0xFFCF9A43));
 
   const AccentColor(this.color);
   final Color color;
@@ -20,6 +31,7 @@ typedef Appearance = ({
   AppearanceTheme theme,
   VisualStyle style,
   AccentColor accent,
+  Color? customAccent,
   bool haptics,
 });
 
@@ -61,6 +73,7 @@ class AppearancePreferences extends ChangeNotifier {
     theme: _read(themeKey, AppearanceTheme.values),
     style: _read(styleKey, VisualStyle.values),
     accent: _read(accentKey, AccentColor.values),
+    customAccent: _customAccent(),
     haptics: _store.getBool(hapticsKey) ?? true,
   );
 
@@ -75,6 +88,24 @@ class AppearancePreferences extends ChangeNotifier {
   Future<void> setTheme(AppearanceTheme theme) => _select(themeKey, theme);
   Future<void> setStyle(VisualStyle style) => _select(styleKey, style);
   Future<void> setAccent(AccentColor accent) => _select(accentKey, accent);
+
+  Color? _customAccent() {
+    final saved = _store.getString(accentKey);
+    if (saved == null || !saved.startsWith('custom:')) return null;
+    final rgb = saved.substring(7);
+    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(rgb)) return null;
+    return Color(0xFF000000 | int.parse(rgb, radix: 16));
+  }
+
+  Future<void> setCustomAccent(Color accent) async {
+    final rgb = (accent.toARGB32() & 0xFFFFFF)
+        .toRadixString(16)
+        .padLeft(6, '0');
+    if (_store.getString(accentKey) == 'custom:$rgb') return;
+    await _store.setString(accentKey, 'custom:$rgb');
+    notifyListeners();
+    await pulse();
+  }
 
   Future<void> setHaptics(bool enabled) async {
     if (value.haptics == enabled) return;

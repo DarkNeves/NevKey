@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
+import '../core/design_system/nev_overlays.dart';
+import '../core/design_system/surfaces.dart';
 import '../features/settings/appearance_preferences.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../core/security/vault_session.dart';
@@ -12,9 +16,11 @@ class NevKeyApp extends StatefulWidget {
     super.key,
     required this.preferences,
     required this.session,
+    this.loadOnStart = false,
   });
   final AppearancePreferences preferences;
   final VaultSession session;
+  final bool loadOnStart;
 
   @override
   State<NevKeyApp> createState() => _NevKeyAppState();
@@ -22,11 +28,27 @@ class NevKeyApp extends StatefulWidget {
 
 class _NevKeyAppState extends State<NevKeyApp> {
   late final AppLifecycleListener _lifecycle;
+  late bool _booting = widget.loadOnStart;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onStateChange: widget.session.lifecycle);
+    if (_booting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_load());
+      });
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      await widget.session.load();
+    } catch (_) {
+      // Unavailable storage leads to the retry screen.
+    } finally {
+      if (mounted) setState(() => _booting = false);
+    }
   }
 
   @override
@@ -45,6 +67,8 @@ class _NevKeyAppState extends State<NevKeyApp> {
       return MaterialApp(
         key: ObjectKey(session.controller ?? session),
         debugShowCheckedModeBanner: false,
+        builder: (context, child) =>
+            NevNoticeHost(child: child ?? const SizedBox.shrink()),
         onGenerateTitle: (context) => AppLocalizations.of(context).appName,
         locale: const Locale('pt', 'BR'),
         supportedLocales: const [Locale('pt', 'BR')],
@@ -67,8 +91,10 @@ class _NevKeyAppState extends State<NevKeyApp> {
             ? Duration.zero
             : const Duration(milliseconds: 200),
         home: session.controller == null
-            ? UnlockScreen(session: session)
-            : NevKeyShell(preferences: preferences, session: session),
+            ? UnlockScreen(session: session, booting: _booting)
+            : NevEntrance(
+                child: NevKeyShell(preferences: preferences, session: session),
+              ),
       );
     },
   );

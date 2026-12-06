@@ -15,7 +15,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildTypes { getByName("debug") { applicationIdSuffix = validationSuffix } }
+    buildTypes.matching { it.name in setOf("debug", "profile") }.configureEach {
+        applicationIdSuffix = validationSuffix
+    }
 
     defaultConfig {
         applicationId = "br.com.nevkey"

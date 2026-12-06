@@ -1,19 +1,33 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_choice.dart';
+import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../generator/generator_screen.dart';
+import '../generator/password_generator.dart';
 import 'service_picker.dart';
+import 'service_templates.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
 
 class AccountEditor extends StatefulWidget {
-  const AccountEditor({super.key, this.initial, this.selection});
+  const AccountEditor({
+    super.key,
+    this.initial,
+    this.selection,
+    required this.persist,
+    required this.onFeedback,
+  });
 
-  final AccountFields? initial;
+  final VaultAccount? initial;
   final ServiceSelection? selection;
+  final Future<void> Function(AccountFields fields, AccountProfile profile)
+  persist;
+  final Future<void> Function() onFeedback;
 
   @override
   State<AccountEditor> createState() => _AccountEditorState();
@@ -21,153 +35,340 @@ class AccountEditor extends StatefulWidget {
 
 class _AccountEditorState extends State<AccountEditor> {
   final _form = GlobalKey<FormState>();
-  late final _originalService =
-      widget.initial?.service ??
-      widget.selection?.service?.name ??
-      widget.selection?.customName ??
-      '';
-  late final _originalId =
-      widget.initial?.serviceId ?? widget.selection?.service?.id;
-  late final _service = TextEditingController(text: _originalService);
-  late final _name = TextEditingController(text: widget.initial?.name);
-  late final _username = TextEditingController(text: widget.initial?.username);
-  late final _email = TextEditingController(text: widget.initial?.email);
-  late final _password = TextEditingController(text: widget.initial?.password);
-  late final _notes = TextEditingController(text: widget.initial?.notes);
+  late final _initial = widget.initial?.fields;
+  late final _id = _initial?.serviceId ?? widget.selection?.service?.id;
+  late final _template = ServiceTemplates.forService(_id);
+  late final _service = TextEditingController(
+    text:
+        _initial?.service ??
+        widget.selection?.service?.name ??
+        widget.selection?.customName ??
+        '',
+  );
+  late final _label = TextEditingController(text: _initial?.name);
+  late final bool _legacyLabel =
+      widget.initial != null &&
+      (widget.initial!.profile?.keepLegacyLabel ?? true);
+  late final _fields = {
+    for (final field in VaultField.values)
+      field: TextEditingController(text: _initialValue(field)),
+  };
+  late var _method = widget.initial?.profile?.method ?? _template.initialMethod;
   late var _category =
-      widget.initial?.category ??
+      _initial?.category ??
       widget.selection?.service?.category ??
       AccountCategory.other;
-  late var _favorite = widget.initial?.favorite ?? false;
+  late var _favorite = _initial?.favorite ?? false;
+  late var _bbCpf = widget.initial?.profile?.bankCpf ?? false;
   bool _showPassword = false;
+  bool _generated = false;
+  bool _saving = false;
+  Timer? _feedback;
+
+  String _initialValue(VaultField field) => switch (field) {
+    VaultField.username => _initial?.username ?? '',
+    VaultField.email => _initial?.email ?? '',
+    VaultField.password => _initial?.password ?? '',
+    VaultField.login =>
+      widget.initial?.profile?.extra[field] ??
+          (_initial?.email.isNotEmpty == true
+              ? _initial!.email
+              : _initial?.username ?? ''),
+    VaultField.networkName =>
+      widget.initial?.profile?.extra[field] ??
+          (_id == 'wifi' ? _initial?.username ?? '' : ''),
+    _ => widget.initial?.profile?.extra[field] ?? '',
+  };
+
+  Iterable<VaultField> get _visible sync* {
+    if (_id == 'bb' && _bbCpf) {
+      yield VaultField.cpf;
+      yield* _template
+          .fieldsFor(_method)
+          .where(
+            (field) =>
+                field != VaultField.cpf &&
+                field != VaultField.agency &&
+                field != VaultField.accountNumber,
+          );
+    } else {
+      yield* _template.fieldsFor(_method);
+    }
+  }
+
+  bool _required(VaultField field) {
+    if (widget.initial != null &&
+        widget.initial!.profile == null &&
+        _initialValue(field).isEmpty) {
+      return false;
+    }
+    return (_id == 'bb' &&
+            _bbCpf &&
+            field == VaultField.cpf &&
+            _method == SignInMethod.password) ||
+        _template.requires(field, _method);
+  }
 
   @override
   void dispose() {
-    for (final controller in [
-      _service,
-      _name,
-      _username,
-      _email,
-      _password,
-      _notes,
-    ]) {
+    _feedback?.cancel();
+    for (final controller in [_service, _label, ..._fields.values]) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  void _save() {
-    if (!_form.currentState!.validate()) return;
+  String _entered(VaultField field, Set<VaultField> visible) {
+    if (!visible.contains(field)) {
+      return switch (field) {
+        VaultField.username => _initial?.username ?? '',
+        VaultField.email => _initial?.email ?? '',
+        VaultField.password => _initial?.password ?? '',
+        _ => widget.initial?.profile?.extra[field] ?? '',
+      };
+    }
+    final raw = _fields[field]!.text;
+    if (field.secret) return raw;
+    if (field == VaultField.cpf && RegExp(r'^\d{11}$').hasMatch(raw.trim())) {
+      final digits = raw.trim();
+      return '${digits.substring(0, 3)}.${digits.substring(3, 6)}.'
+          '${digits.substring(6, 9)}-${digits.substring(9)}';
+    }
+    return raw.trim();
+  }
+
+  Future<void> _save() async {
+    if (_saving || !_form.currentState!.validate()) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final visible = _visible.toSet();
     final service = _service.text.trim();
-    Navigator.of(context).pop<AccountFields>((
+    final extras = {
+      for (final field in VaultField.values)
+        if (![
+              VaultField.username,
+              VaultField.email,
+              VaultField.password,
+            ].contains(field) &&
+            _entered(field, visible).isNotEmpty)
+          field: _entered(field, visible),
+    };
+    final profile = AccountProfile(
+      method: _method,
+      extra: extras,
+      keepLegacyLabel: _legacyLabel && _label.text.trim().isNotEmpty,
+      bankCpf: _id == 'bb' && _bbCpf,
+    );
+    final AccountFields draft = (
       service: service,
-      serviceId: service == _originalService ? _originalId : null,
-      name: _name.text.trim(),
-      username: _username.text.trim(),
-      email: _email.text.trim(),
-      password: _password.text,
-      notes: _notes.text.trim(),
+      serviceId: _id,
+      name: profile.keepLegacyLabel ? _label.text.trim() : service,
+      username: _entered(VaultField.username, visible),
+      email: _entered(VaultField.email, visible),
+      password: _entered(VaultField.password, visible),
+      notes: _initial?.notes ?? '',
       category: _category,
       favorite: _favorite,
-    ));
+    );
+    final identity = accountIdentifier(draft, profile, maskCpf: false);
+    setState(() => _saving = true);
+    try {
+      await widget.persist((
+        service: draft.service,
+        serviceId: draft.serviceId,
+        name: !profile.keepLegacyLabel && identity.isNotEmpty
+            ? identity
+            : draft.name,
+        username: draft.username,
+        email: draft.email,
+        password: draft.password,
+        notes: draft.notes,
+        category: draft.category,
+        favorite: draft.favorite,
+      ), profile);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showNevNotice(
+        context,
+        AppLocalizations.of(context).accountWriteFailed,
+        kind: NevNoticeKind.error,
+      );
+    }
+  }
+
+  void _generate() {
+    _fields[VaultField.password]!.text = PasswordGenerator().generate(
+      20,
+      uppercase: true,
+      numbers: true,
+      symbols: true,
+    );
+    unawaited(widget.onFeedback());
+    _feedback?.cancel();
+    setState(() => _generated = true);
+    _feedback = Timer(const Duration(milliseconds: 750), () {
+      if (mounted) setState(() => _generated = false);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final listed = _visible.toList();
     return FeaturePage(
       title: widget.initial == null ? strings.newAccount : strings.editAccount,
       footer: FilledButton.icon(
-        onPressed: _save,
-        icon: const Icon(LucideIcons.check, size: 19),
-        label: Text(strings.saveAccount),
+        onPressed: _saving ? null : _save,
+        icon: const NevIcon(NevIcons.check, size: 19),
+        label: Text(_saving ? strings.vaultBusy : strings.saveAccount),
       ),
       child: Form(
         key: _form,
         child: ScreenBody(
           children: [
-            Panel(child: DemoNotice(strings.formNotice)),
-            const SizedBox(height: 14),
-            _field(
-              _service,
-              strings.service,
-              id: 'account-service',
-              requiredMessage: strings.serviceRequired,
-            ),
-            _field(
-              _name,
-              strings.accountName,
-              id: 'account-name',
-              requiredMessage: strings.nameRequired,
-            ),
-            _field(_username, strings.username, id: 'account-username'),
-            _field(
-              _email,
-              strings.email,
-              id: 'account-email',
-              keyboardType: TextInputType.emailAddress,
-            ),
-            _field(
-              _password,
-              strings.password,
-              id: 'account-password',
-              obscure: !_showPassword,
-              suffix: IconButton(
-                tooltip: _showPassword
-                    ? strings.hidePassword
-                    : strings.showPassword,
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-                icon: Icon(
-                  _showPassword ? LucideIcons.eyeOff : LucideIcons.eye,
-                  size: 20,
+            if (_id == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TextFormField(
+                  controller: _service,
+                  key: const ValueKey('account-service'),
+                  maxLength: 512,
+                  decoration: InputDecoration(
+                    labelText: strings.service,
+                    counterText: '',
+                  ),
+                  validator: (value) => (value ?? '').trim().isEmpty
+                      ? strings.serviceRequired
+                      : null,
                 ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                icon: const Icon(LucideIcons.shuffle, size: 18),
-                label: Text(strings.generatorFromEditor),
-                onPressed: () async {
-                  final password = await pushNevKeyPage<String>(
-                    context,
-                    FeaturePage(
-                      title: strings.generator,
-                      child: GeneratorScreen(
-                        select: true,
-                        onFeedback: () async {},
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  children: [
+                    ServiceBadge(category: _category, serviceId: _id, size: 43),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _service.text,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
+                  ],
+                ),
+              ),
+            if (_legacyLabel)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TextFormField(
+                  key: const ValueKey('account-name'),
+                  controller: _label,
+                  maxLength: 512,
+                  enableIMEPersonalizedLearning: false,
+                  decoration: InputDecoration(
+                    labelText: strings.accountName,
+                    counterText: '',
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: NevSelector(
+                label: strings.accessMethod,
+                value: strings.signInLabel(_method),
+                onTap: () async {
+                  final result = await pickNevOption(
+                    context,
+                    title: strings.accessMethod,
+                    selected: _method,
+                    options: [
+                      for (final method
+                          in _template.methods.toSet()..add(_method))
+                        (value: method, label: strings.signInLabel(method)),
+                    ],
                   );
-                  if (mounted && password != null) _password.text = password;
+                  if (mounted && result != null) {
+                    setState(() => _method = result);
+                  }
                 },
               ),
             ),
-            _field(_notes, strings.accountNotes, id: 'account-notes', lines: 3),
-            DropdownButtonFormField<AccountCategory>(
-              initialValue: _category,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: strings.category),
-              items: [
-                for (final category in AccountCategory.values)
-                  DropdownMenuItem(
-                    value: category,
-                    child: Text(strings.categoryLabel(category)),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) setState(() => _category = value);
-              },
-            ),
-            const SizedBox(height: 10),
-            Panel(
-              padding: EdgeInsets.zero,
-              child: SwitchListTile(
-                title: Text(strings.favorite),
-                subtitle: Text(strings.favoriteSubtitle),
-                value: _favorite,
-                onChanged: (value) => setState(() => _favorite = value),
+            if (_id == 'bb')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: NevSelector(
+                  label: strings.bankIdKind,
+                  value: _bbCpf ? strings.cpfField : strings.branchAndAccount,
+                  onTap: () async {
+                    final result = await pickNevOption(
+                      context,
+                      title: strings.bankIdKind,
+                      selected: _bbCpf,
+                      options: [
+                        (value: false, label: strings.branchAndAccount),
+                        (value: true, label: strings.cpfField),
+                      ],
+                    );
+                    if (mounted && result != null) {
+                      setState(() => _bbCpf = result);
+                    }
+                  },
+                ),
               ),
+            for (final field in listed) _field(strings, field),
+            const SizedBox(height: 2),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (listed.contains(VaultField.password)) ...[
+                    Expanded(
+                      child: NevChoice(
+                        key: const ValueKey('generate-password'),
+                        label: _generated
+                            ? strings.generatedFeedback
+                            : strings.generateQuick,
+                        icon: _generated ? NevIcons.check : NevIcons.shuffle,
+                        selected: _generated,
+                        onTap: _generate,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: NevChoice(
+                      label: _favorite
+                          ? strings.accountFavoriteOn
+                          : strings.favorite,
+                      icon: NevIcons.star,
+                      selected: _favorite,
+                      onTap: () {
+                        unawaited(widget.onFeedback());
+                        setState(() => _favorite = !_favorite);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            NevSelector(
+              label: strings.category,
+              value: strings.categoryLabel(_category),
+              onTap: () async {
+                final value = await pickNevOption(
+                  context,
+                  title: strings.selectCategory,
+                  selected: _category,
+                  options: [
+                    for (final category in AccountCategory.values)
+                      (value: category, label: strings.categoryLabel(category)),
+                  ],
+                );
+                if (mounted && value != null) setState(() => _category = value);
+              },
             ),
           ],
         ),
@@ -175,42 +376,62 @@ class _AccountEditorState extends State<AccountEditor> {
     );
   }
 
-  Widget _field(
-    TextEditingController controller,
-    String label, {
-    required String id,
-    String? requiredMessage,
-    bool obscure = false,
-    Widget? suffix,
-    TextInputType? keyboardType,
-    int lines = 1,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TextFormField(
-      key: ValueKey(id),
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: lines,
-      maxLength: id == 'account-notes'
-          ? 8192
-          : id == 'account-password'
-          ? 2048
-          : 512,
-      textInputAction: lines == 1
-          ? TextInputAction.next
-          : TextInputAction.newline,
-      obscureText: obscure,
-      autocorrect: false,
-      enableSuggestions: false,
-      enableIMEPersonalizedLearning: false,
-      decoration: InputDecoration(
-        labelText: label,
-        suffixIcon: suffix,
-        counterText: '',
+  Widget _field(AppLocalizations strings, VaultField field) {
+    final bankPassword =
+        field == VaultField.password && (_id == 'bb' || _id == 'nubank');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextFormField(
+        key: ValueKey('account-${field.name}'),
+        controller: _fields[field],
+        keyboardType: switch (field) {
+          VaultField.email ||
+          VaultField.recoveryEmail => TextInputType.emailAddress,
+          VaultField.phone => TextInputType.phone,
+          VaultField.cpf ||
+          VaultField.agency ||
+          VaultField.accountNumber => TextInputType.number,
+          VaultField.password ||
+          VaultField.twoStep => TextInputType.visiblePassword,
+          _ => TextInputType.text,
+        },
+        maxLength: field.secret ? 2048 : 512,
+        textInputAction: TextInputAction.next,
+        obscureText:
+            field.secret && (field != VaultField.password || !_showPassword),
+        enableInteractiveSelection:
+            !field.secret || (field == VaultField.password && !_showPassword),
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
+        decoration: InputDecoration(
+          labelText: bankPassword
+              ? strings.bankPassword
+              : strings.fieldLabel(field, serviceId: _id),
+          counterText: '',
+          suffixIcon: field == VaultField.password
+              ? IconButton(
+                  tooltip: _showPassword
+                      ? strings.hidePassword
+                      : strings.showPassword,
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: NevIcon(
+                    _showPassword ? NevIcons.eyeOff : NevIcons.eye,
+                    size: 20,
+                  ),
+                )
+              : null,
+        ),
+        validator: _required(field)
+            ? (value) {
+                final empty = field.secret
+                    ? (value ?? '').isEmpty
+                    : (value ?? '').trim().isEmpty;
+                return empty ? strings.requiredField : null;
+              }
+            : null,
       ),
-      validator: requiredMessage == null
-          ? null
-          : (value) => (value ?? '').trim().isEmpty ? requiredMessage : null,
-    ),
-  );
+    );
+  }
 }

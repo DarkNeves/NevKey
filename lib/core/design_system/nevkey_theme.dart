@@ -92,11 +92,11 @@ abstract final class NevKeyTheme {
   }) {
     final dark = brightness == Brightness.dark;
     final style = appearance.style;
-    final seed = appearance.accent.color;
+    final seed = appearance.customAccent ?? appearance.accent.color;
     final (radius, spacing, millis, curve, blur, strength) = switch (style) {
-      VisualStyle.classic => (24.0, 16.0, 250, Curves.easeOutCubic, 20.0, .13),
+      VisualStyle.classic => (24.0, 16.0, 225, Curves.easeOutCubic, 17.0, .13),
       VisualStyle.minimal => (15.0, 13.0, 160, Curves.easeOut, 14.0, .07),
-      VisualStyle.express => (32.0, 19.0, 355, Curves.easeOutQuart, 28.0, .21),
+      VisualStyle.express => (32.0, 19.0, 275, Curves.easeOutQuart, 21.0, .21),
     };
     final highlight = HSLColor.fromColor(seed)
         .withSaturation(.86)
@@ -108,20 +108,20 @@ abstract final class NevKeyTheme {
         ? const Color(0xFF071123)
         : const Color(0xFFF1F6FF);
     final panel = amoled
-        ? const Color(0xFF0C1525)
+        ? const Color(0xFF10151E)
         : dark
-        ? const Color(0xFF101F39)
+        ? const Color(0xFF151E2D)
         : const Color(0xFFFDFEFF);
     final line = Color.lerp(
-      dark ? const Color(0xFF26395A) : const Color(0xFFC8DAF2),
+      dark ? const Color(0xFF334050) : const Color(0xFFD8E1ED),
       seed,
-      strength,
+      .035,
     )!;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness)
         .copyWith(
-          primary: dark ? Color.lerp(highlight, Colors.white, .62)! : seed,
+          primary: _accessibleAccent(seed, dark),
           onPrimary: dark ? const Color(0xFF081531) : Colors.white,
-          primaryContainer: Color.lerp(panel, highlight, dark ? .26 : .13)!,
+          primaryContainer: Color.lerp(panel, highlight, dark ? .21 : .12)!,
           onPrimaryContainer: dark
               ? const Color(0xFFE3EEFF)
               : const Color(0xFF143B75),
@@ -139,15 +139,15 @@ abstract final class NevKeyTheme {
       motion: Duration(milliseconds: millis),
       curve: curve,
       line: line,
-      panel: Color.lerp(panel, highlight, strength * (dark ? .62 : .13))!,
+      panel: Color.lerp(panel, highlight, dark ? .035 : .012)!,
       hero: Color.lerp(const Color(0xFF081B4B), highlight, .36)!,
       heroEnd: Color.lerp(highlight, const Color(0xFF214BFF), .24)!,
       glow: highlight.withValues(alpha: strength * (dark ? 2.8 : 1.6)),
       glass: Color.lerp(
         panel,
         highlight,
-        dark ? .20 : .07,
-      )!.withValues(alpha: style == VisualStyle.minimal ? .91 : .77),
+        dark ? .07 : .025,
+      )!.withValues(alpha: style == VisualStyle.minimal ? .91 : .83),
       blur: blur,
     );
     final theme = ThemeData(
@@ -215,6 +215,26 @@ abstract final class NevKeyTheme {
           borderRadius: BorderRadius.circular(radius),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? null
+              : states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.onSurfaceVariant,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? null
+              : states.contains(WidgetState.selected)
+              ? scheme.primary
+              : tokens.panel,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.transparent : line,
+        ),
+      ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.transparent,
         useIndicator: true,
@@ -230,4 +250,18 @@ abstract final class NevKeyTheme {
       ),
     );
   }
+}
+
+Color _accessibleAccent(Color seed, bool dark) {
+  final target = dark ? Colors.white : Colors.black;
+  final background = dark ? const Color(0xFF081531) : Colors.white;
+  var value = seed;
+  for (var step = 0; step < 14; step++) {
+    final a = value.computeLuminance();
+    final b = background.computeLuminance();
+    final contrast = (a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05));
+    if (contrast >= 4.8) return value;
+    value = Color.lerp(value, target, .12)!;
+  }
+  return value;
 }

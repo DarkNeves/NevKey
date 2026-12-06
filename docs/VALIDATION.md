@@ -1,4 +1,39 @@
-# Validação da Etapa 03
+# Validação
+
+## Etapa 04 · 0.4.0-dev.1+5
+
+### Análise, testes e APK
+
+- `flutter analyze` passou sem problemas. `flutter test` aprovou 26 testes. Não há uma suíte `integration_test` no repositório. Os fluxos Android foram exercitados no Samsung por ADB e UIAutomator, apenas com contas e backups fictícios.
+- A suíte cobre catálogo com 20 modelos, cadastro Instagram, mensageria, acesso corporativo e serviço personalizado, busca, favoritos, exclusão, geração segura, cópia, cancelamento da biometria, fechamento de modais, aviso persistente, temas, estilos, cores e movimento reduzido. Foi exercitado o layout com 320 dp e texto ampliado a 200%, além da navegação lateral em largura de 1.100 dp.
+- Foram compilados APK debug para ARM64, APK profile da instalação isolada de teste e APK release local para inspeção. O pacote de distribuição tem `USE_BIOMETRIC`, `allowBackup=false` e as regras de extração Android, sem permissão `INTERNET`. Debug e profile mantêm a permissão da ferramenta Flutter para depuração.
+
+A instalação principal `br.com.nevkey` passou do código 4 para o 5 com `adb install -r`. O Android aceitou a assinatura, preservou a data da primeira instalação e mostrou a nova versão em primeiro plano no Samsung. A verificação dos registros foi feita na instalação fictícia. O APK debug final tem SHA-256 `FB32B6AB365BF7A09C429D04F72967EE053B7B88EBB7EBA5EF38A72E871C2E1F`.
+
+### Preservação, segurança e funcionamento offline
+
+A instalação de validação começou com uma conta criada na Etapa 03. O Android aceitou `adb install -r`, preservou a data da primeira instalação e atualizou o código de versão 4 para 5. Com o Samsung em modo avião, o app reabriu o registro v1 com rótulo, usuário, e-mail e senha. O mesmo registro foi conferido após edição, gravação v2 e encerramento forçado. O app exportou um backup v2 pelo seletor nativo. Após o bloqueio no tempo configurado enquanto o seletor estava aberto, a restauração pôde ser retomada com a senha mestra. Os campos fictícios permaneceram íntegros após restaurar e reabrir o processo. A automação restaurou o estado anterior do modo avião.
+
+A inspeção da instalação fictícia encontrou SQLite v2, cabeçalho e instantâneo em BLOB e ausência dos marcadores fictícios nos arquivos de banco, journal encontrado e amostra de logs. Os testes automatizados cobrem leitura de backup v1, restauração em outro cofre, compatibilidade do codec e falhas de senha, corrupção ou gravação. As imagens de evidência foram renderizadas por widgets com contas fictícias e segredo oculto. A proteção `FLAG_SECURE` foi conferida nos atributos da janela principal no Android.
+
+### Medição no Samsung
+
+A compilação profile final percorreu abas, filtros, detalhe, FAB e formulário Instagram. O Android registrou 463 ms na abertura a frio. A ação de desbloqueio até a observação do Cofre levou 3,08 s, incluindo a espera do UIAutomator.
+
+| Medição Flutter | Eventos | p50 | p95 | Máximo |
+| --- | ---: | ---: | ---: | ---: |
+| `Animator::BeginFrame` | 232 | 0,74 ms | 3,10 ms | 15,02 ms |
+| `GPURasterizer::Draw` | 206 | 3,61 ms | 11,84 ms | 147,89 ms |
+
+O Android registrou 1 de 20 quadros atrasados na sua amostra da janela. Os eventos Flutter e Android têm amostras diferentes. O pico de rasterização ocorreu neste percurso automatizado e fica registrado como limitação. As medidas descrevem uma execução física específica.
+
+Na instalação fictícia, o sensor forte do Samsung autorizou o envelope do Android Keystore, e a abertura seguinte, após encerramento forçado, autenticou pela biometria e mostrou o Cofre sem entrada de senha. Uma segunda abertura exibiu o pedido automático. A opção nativa **Usar senha mestra** encerrou o pedido sem reabri-lo, e a senha mestra desbloqueou o cofre fictício. A suíte também cobriu a tentativa manual e um novo pedido ao retornar ao app.
+
+As imagens de validação mostram o Cofre, o detalhe, o formulário Instagram, a paleta clara e a tela de desbloqueio. O ponto de restauração local é `nevkey-pre-etapa-04`, que aponta para o commit `1f10970`.
+
+A revisão independente de segurança segue pendente.
+
+## Histórico · Etapa 03
 
 A versão do projeto é `0.3.0-dev.1+4`. A aplicação principal usa `br.com.nevkey`. As instalações de validação usam os sufixos `.validation` e `.restore`. O nome público do pacote e o banco de dados da instalação principal permanecem independentes das amostras.
 

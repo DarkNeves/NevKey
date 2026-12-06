@@ -12,6 +12,8 @@ O cofre protege contra leitura casual do armazenamento do app, exposição de c�
 - Android 11 ou posterior pode proteger uma cópia da chave no Android Keystore com AES-GCM e autenticação forte a cada operação. O diálogo nativo entrega o `Cipher` autorizado associado ao `CryptoObject`. Impressão digital ou face são elegíveis quando o Android as classifica como `BIOMETRIC_STRONG`. O vínculo é invalidado por mudanças de cadastro biométrico conforme o Keystore. A senha mestra é o caminho de retorno.
 - Buffers de chave e conteúdo descriptografado são limpos quando controlados pelo app. Strings em Dart, buffers do runtime e cópias intermediárias podem permanecer em memória até serem coletadas. Flutter e Dart não oferecem apagamento determinístico de toda cópia.
 
+Quando habilitada e disponível, a biometria Android pode iniciar automaticamente uma vez por entrada com o cofre bloqueado. Cancelar ou perder foco para o próprio diálogo mantém o desbloqueio por senha mestra e a tentativa manual. A chave só pode ser recuperada pelo fluxo existente do Android Keystore após autenticação forte.
+
 ## Backup e recuperação
 
 O arquivo `.nevkey` v1 contém um cabeçalho com parâmetros e um único BLOB autenticado. Todo o conteúdo das contas está cifrado com uma chave derivada de uma senha de backup própria. Base64 serve para transporte do envelope. O backup é portátil para outra instalação e independe do Keystore e da senha mestra originais.
@@ -20,11 +22,15 @@ O app usa o seletor de documentos Android. Escolha uma pasta local para trabalha
 
 Guarde um backup recuperável e a senha dele. A perda da senha mestra, a limpeza dos dados, a desinstalação ou a perda do aparelho pode impedir o acesso. Se a base falhar, preserve os arquivos existentes. Em outra instalação, crie um cofre vazio e restaure uma cópia válida pelo seletor. Uma auditoria e um processo de recuperação supervisionado são recomendados para falhas de armazenamento.
 
+Os modelos de serviço guardam telefones, CPF, identificadores e campos confidenciais dentro do payload cifrado. Conteúdos v1 continuam legíveis e o codec grava v2 após uma alteração. Os campos legados, incluindo observações, permanecem no conteúdo do cofre. Um backup v1 pode ser restaurado pela versão atual.
+
 ## Privacidade Android
 
 O app usa `FLAG_SECURE` e desabilita as capturas da visão de recentes nas versões compatíveis. Marca cópias como sensíveis e tenta removê-las no prazo escolhido se um marcador confirmar que o conteúdo ainda é do NevKey. Quando o Android bloqueia leitura da área de transferência em segundo plano, a tentativa é retomada ao obter foco. Encerrar o processo, a política do aparelho ou um gerenciador de clipboard podem impedir a limpeza.
 
 As contas ficam fora de SharedPreferences e de índices persistentes de pesquisa. A base e os arquivos privados são excluídos do backup em nuvem e da transferência do Android. O manifesto principal pede biometria, e debug/profile incluem a permissão do serviço de desenvolvimento. A versão de distribuição dispensa Internet.
+
+A listagem mantém senha e PIN fora da renderização. A abertura do detalhe inicializa seus segredos como ocultos. A troca de rota de sessão remove os modais e o estado de revelação. Avisos internos usam mensagens genéricas. O Android continua protegendo a janela com `FLAG_SECURE`.
 
 ## Revisão técnica
 

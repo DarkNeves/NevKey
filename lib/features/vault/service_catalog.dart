@@ -22,6 +22,14 @@ abstract final class ServiceCatalog {
     CatalogService('wifi', 'Wi-Fi', AccountCategory.network),
     CatalogService('work', 'Conta de trabalho', AccountCategory.work),
     CatalogService('github', 'GitHub', AccountCategory.work),
+    CatalogService('tiktok', 'TikTok', AccountCategory.social),
+    CatalogService('discord', 'Discord', AccountCategory.social),
+    CatalogService('amazon', 'Amazon', AccountCategory.other),
+    CatalogService('steam', 'Steam', AccountCategory.entertainment),
+    CatalogService('playstation', 'PlayStation', AccountCategory.entertainment),
+    CatalogService('roblox', 'Roblox', AccountCategory.entertainment),
+    CatalogService('telegram', 'Telegram', AccountCategory.social),
+    CatalogService('whatsapp', 'WhatsApp', AccountCategory.social),
   ];
 
   static Iterable<CatalogService> search(String query) {

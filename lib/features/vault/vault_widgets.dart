@@ -1,11 +1,40 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'vault_account.dart';
+import 'service_templates.dart';
 
 extension VaultCategoryLabels on AppLocalizations {
+  String signInLabel(SignInMethod method) => switch (method) {
+    SignInMethod.password => accessPassword,
+    SignInMethod.code => accessCode,
+    SignInMethod.passkey => accessPasskey,
+    SignInMethod.google => accessGoogle,
+    SignInMethod.apple => accessApple,
+    SignInMethod.sso => accessSso,
+    SignInMethod.other => accessOther,
+  };
+
+  String fieldLabel(VaultField field, {String? serviceId}) => switch (field) {
+    VaultField.username => username,
+    VaultField.email => email,
+    VaultField.password => password,
+    VaultField.login => switch (serviceId) {
+      'facebook' || 'discord' || 'netflix' || 'amazon' => loginEmailPhone,
+      'github' => loginUserEmail,
+      _ => loginField,
+    },
+    VaultField.phone => phoneField,
+    VaultField.recoveryEmail => recoveryEmail,
+    VaultField.cpf => cpfField,
+    VaultField.agency => agencyField,
+    VaultField.accountNumber => bankAccount,
+    VaultField.networkName => networkName,
+    VaultField.onlineId => onlineId,
+    VaultField.twoStep => twoStep,
+  };
   String categoryLabel(AccountCategory value) => switch (value) {
     AccountCategory.social => social,
     AccountCategory.email => emailCategory,
@@ -33,17 +62,21 @@ class ServiceBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = switch (serviceId) {
-      'instagram' => LucideIcons.camera,
-      'facebook' => LucideIcons.usersRound,
-      'gmail' || 'outlook' => LucideIcons.mail,
-      'nubank' || 'bb' => LucideIcons.creditCard,
-      'netflix' => LucideIcons.clapperboard,
-      'spotify' => LucideIcons.music2,
-      'govbr' => LucideIcons.landmark,
-      'wifi' => LucideIcons.wifi,
-      'work' => LucideIcons.briefcase,
-      'github' => LucideIcons.codeXml,
-      _ => LucideIcons.keyRound,
+      'instagram' => NevIcons.camera,
+      'facebook' => NevIcons.usersRound,
+      'gmail' || 'outlook' => NevIcons.mail,
+      'nubank' || 'bb' => NevIcons.creditCard,
+      'netflix' => NevIcons.clapperboard,
+      'spotify' => NevIcons.music2,
+      'govbr' => NevIcons.landmark,
+      'wifi' => NevIcons.wifi,
+      'work' => NevIcons.briefcase,
+      'github' => NevIcons.codeXml,
+      'tiktok' => NevIcons.music2,
+      'telegram' || 'whatsapp' || 'discord' => NevIcons.messageCircle,
+      'steam' || 'playstation' || 'roblox' => NevIcons.gamepad2,
+      'amazon' => NevIcons.shoppingBag,
+      _ => NevIcons.keyRound,
     };
     final color = switch (category) {
       AccountCategory.social => const Color(0xFFC23B78),
@@ -68,7 +101,7 @@ class ServiceBadge extends StatelessWidget {
           ),
           border: Border.all(color: Colors.white.withValues(alpha: .14)),
         ),
-        child: Icon(icon, color: Colors.white, size: size * .49),
+        child: NevIcon(icon, color: Colors.white, size: size * .49),
       ),
     );
   }

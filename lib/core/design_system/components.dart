@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 
 import 'nevkey_theme.dart';
 
@@ -87,7 +87,7 @@ class Panel extends StatelessWidget {
 
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.tint, this.size = 44});
-  final IconData icon;
+  final NevIcons icon;
   final Color? tint;
   final double size;
 
@@ -102,7 +102,7 @@ class IconTile extends StatelessWidget {
           color: color.withValues(alpha: .13),
           borderRadius: BorderRadius.circular(context.tokens.radius * .55),
         ),
-        child: Icon(icon, color: color, size: size * .46),
+        child: NevIcon(icon, color: color, size: size * .46),
       ),
     );
   }
@@ -128,7 +128,7 @@ class DemoNotice extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       ExcludeSemantics(
-        child: Icon(LucideIcons.info, size: 16, color: context.palette.primary),
+        child: NevIcon(NevIcons.info, size: 16, color: context.palette.primary),
       ),
       const SizedBox(width: 9),
       Expanded(
@@ -153,7 +153,7 @@ class PlannedFeatureTile extends StatelessWidget {
     required this.status,
   });
 
-  final IconData icon;
+  final NevIcons icon;
   final String title;
   final String description;
   final String status;

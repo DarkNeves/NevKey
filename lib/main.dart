@@ -19,10 +19,7 @@ Future<void> main() async {
     platform,
     autoLockSeconds: preferences.autoLockSeconds,
   );
-  try {
-    await session.load();
-  } catch (_) {
-    // A failed read leaves the retry screen available and never initializes a new vault.
-  }
-  runApp(NevKeyApp(preferences: preferences, session: session));
+  runApp(
+    NevKeyApp(preferences: preferences, session: session, loadOnStart: true),
+  );
 }

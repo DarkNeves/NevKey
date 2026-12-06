@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.4.0-dev.1 · 2026-12-06
+
+- Cápsula de navegação translúcida, filtros alinhados, cartões neutros, FAB, detalhes flutuantes, avisos de topo e ícones Lucide SVG.
+- Modelos específicos para 20 serviços e modelo personalizado. Abertura de conteúdo v1 e gravação cifrada em v2 com preservação dos campos anteriores.
+- Pedido automático de biometria forte por entrada, fallback pela senha mestra e animação de abertura.
+- Paleta de 14 cores, ajuste personalizado com prévia, três estilos e movimento reduzido.
+
 ## 0.3.0-dev.1 · 2026-12-06
 
 - Cofre SQLite privado e criptografado, com persistência e migração de esquema.

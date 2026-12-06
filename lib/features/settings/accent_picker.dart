@@ -1,0 +1,239 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_overlays.dart';
+import '../../core/design_system/nevkey_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'appearance_preferences.dart';
+
+typedef AccentSelection = ({AccentColor preset, Color? custom});
+
+String accentName(AppLocalizations strings, AccentColor accent) =>
+    switch (accent) {
+      AccentColor.blue => strings.blue,
+      AccentColor.teal => strings.teal,
+      AccentColor.violet => strings.violet,
+      AccentColor.ocean => strings.accentOcean,
+      AccentColor.indigo => strings.accentIndigo,
+      AccentColor.purple => strings.accentPurple,
+      AccentColor.lavender => strings.accentLavender,
+      AccentColor.emerald => strings.accentEmerald,
+      AccentColor.petroleum => strings.accentPetroleum,
+      AccentColor.turquoise => strings.accentTurquoise,
+      AccentColor.pink => strings.accentPink,
+      AccentColor.coral => strings.accentCoral,
+      AccentColor.red => strings.accentRed,
+      AccentColor.amber => strings.accentAmber,
+    };
+
+class AccentPicker extends StatefulWidget {
+  const AccentPicker({super.key, required this.appearance});
+
+  final Appearance appearance;
+
+  @override
+  State<AccentPicker> createState() => _AccentPickerState();
+}
+
+class _AccentPickerState extends State<AccentPicker> {
+  late AccentColor _preset = widget.appearance.accent;
+  late bool _custom = widget.appearance.customAccent != null;
+  late HSLColor _color = HSLColor.fromColor(
+    widget.appearance.customAccent ?? _preset.color,
+  );
+  late final TextEditingController _hex = TextEditingController(
+    text: _hexOf(_color.toColor()),
+  );
+  bool _valid = true;
+
+  static String _hexOf(Color color) => (color.toARGB32() & 0xFFFFFF)
+      .toRadixString(16)
+      .padLeft(6, '0')
+      .toUpperCase();
+
+  void _selectPreset(AccentColor preset) => setState(() {
+    _custom = false;
+    _preset = preset;
+    _valid = true;
+    _updateColor(HSLColor.fromColor(preset.color));
+  });
+
+  void _updateColor(HSLColor color) {
+    _color = color;
+    _hex.text = _hexOf(color.toColor());
+  }
+
+  void _parse(String input) {
+    final rgb = input.trim().replaceFirst('#', '');
+    setState(() {
+      _valid = RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(rgb);
+      if (_valid) {
+        _color = HSLColor.fromColor(
+          Color(0xFF000000 | int.parse(rgb, radix: 16)),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _hex.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final appearance = widget.appearance;
+    final custom = _custom ? _color.toColor() : null;
+    final sampleTheme = NevKeyTheme.build(
+      (
+        theme: appearance.theme,
+        style: appearance.style,
+        accent: _preset,
+        customAccent: custom,
+        haptics: appearance.haptics,
+      ),
+      brightness: Theme.of(context).brightness,
+      amoled: appearance.theme == AppearanceTheme.amoled,
+    );
+
+    return NevDialog(
+      title: Text(strings.accent),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final accent in AccentColor.values)
+                Semantics(
+                  selected: !_custom && accent == _preset,
+                  child: IconButton(
+                    tooltip: accentName(strings, accent),
+                    onPressed: () => _selectPreset(accent),
+                    icon: Container(
+                      width: 31,
+                      height: 31,
+                      decoration: BoxDecoration(
+                        color: accent.color,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: context.tokens.line),
+                      ),
+                      child: !_custom && accent == _preset
+                          ? NevIcon(
+                              NevIcons.check,
+                              size: 19,
+                              color: accent.color.computeLuminance() > .28
+                                  ? Colors.black
+                                  : Colors.white,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(strings.colorCustom),
+            value: _custom,
+            onChanged: (value) => setState(() {
+              _custom = value;
+              _valid = true;
+              _updateColor(value ? _color : HSLColor.fromColor(_preset.color));
+            }),
+          ),
+          if (_custom) ...[
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('accent-hex'),
+              controller: _hex,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: strings.colorHex,
+                prefixText: '#',
+                errorText: _valid ? null : strings.colorInvalid,
+              ),
+              onChanged: _parse,
+            ),
+            const SizedBox(height: 10),
+            for (final (label, value, max, update) in [
+              (strings.hue, _color.hue, 360.0, _color.withHue),
+              (
+                strings.saturation,
+                _color.saturation,
+                1.0,
+                _color.withSaturation,
+              ),
+              (strings.lightness, _color.lightness, 1.0, _color.withLightness),
+            ])
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: context.type.labelMedium),
+                  Slider(
+                    value: value,
+                    max: max,
+                    semanticFormatterCallback: (value) =>
+                        '$label ${(value / max * 100).round()}%',
+                    onChanged: (value) => setState(() {
+                      _valid = true;
+                      _updateColor(update(value));
+                    }),
+                  ),
+                ],
+              ),
+          ],
+          const SizedBox(height: 10),
+          Theme(
+            data: sampleTheme,
+            child: Builder(
+              builder: (context) => Panel(
+                child: Row(
+                  children: [
+                    IconTile(NevIcons.keyRound, size: 40),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        strings.colorPreview,
+                        style: context.type.titleSmall,
+                      ),
+                    ),
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: context.palette.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => _selectPreset(AccentColor.blue),
+            child: Text(strings.colorReset),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: !_valid
+              ? null
+              : () => Navigator.pop(context, (preset: _preset, custom: custom)),
+          child: Text(strings.applyColor),
+        ),
+      ],
+    );
+  }
+}

@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
@@ -50,13 +50,13 @@ class _ServicePickerState extends State<ServicePicker> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: strings.searchServices,
-              prefixIcon: const Icon(LucideIcons.search, size: 20),
+              prefixIcon: const NevIcon(NevIcons.search, size: 20),
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: strings.clearSearch,
                       onPressed: () => setState(_search.clear),
-                      icon: const Icon(LucideIcons.x, size: 20),
+                      icon: const NevIcon(NevIcons.x, size: 20),
                     ),
             ),
           ),
@@ -136,8 +136,8 @@ class _ServiceTile extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         ExcludeSemantics(
-          child: Icon(
-            serviceId == null ? LucideIcons.plus : LucideIcons.chevronRight,
+          child: NevIcon(
+            serviceId == null ? NevIcons.plus : NevIcons.chevronRight,
             size: 18,
             color: context.palette.primary,
           ),

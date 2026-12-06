@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/platform/vault_clipboard.dart';
@@ -53,16 +54,13 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
 
   Future<void> _copy() async {
     final strings = AppLocalizations.of(context);
-    String message;
     try {
       await VaultClipboard(seconds: widget.clipboardSeconds).copy(_example);
-      message = strings.copied;
+      if (mounted) showNevNotice(context, strings.copied);
     } catch (_) {
-      message = strings.copyFailed;
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      if (mounted) {
+        showNevNotice(context, strings.copyFailed, kind: NevNoticeKind.error);
+      }
     }
   }
 
@@ -82,7 +80,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconTile(LucideIcons.shuffle, size: 40),
+              IconTile(NevIcons.shuffle, size: 40),
               const SizedBox(height: 14),
               Text(
                 strings.samplePassword,
@@ -122,7 +120,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
               else
                 OutlinedButton.icon(
                   onPressed: _copy,
-                  icon: const Icon(LucideIcons.copy, size: 18),
+                  icon: const NevIcon(NevIcons.copy, size: 18),
                   label: Text(strings.generatorCopy),
                 ),
             ],
@@ -201,7 +199,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
         SizedBox(height: spacing),
         FilledButton.icon(
           onPressed: () => _change(() {}),
-          icon: const Icon(LucideIcons.refreshCw, size: 18),
+          icon: const NevIcon(NevIcons.refreshCw, size: 18),
           label: Text(strings.newExample),
           style: FilledButton.styleFrom(minimumSize: const Size(56, 52)),
         ),

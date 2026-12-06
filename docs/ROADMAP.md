@@ -12,6 +12,10 @@ Paleta azul, navegação flutuante, catálogo local e gestão temporária de con
 
 Persistência local real, desbloqueio, sessão, proteção de tela e clipboard, gerador, backup e restauração criptografados. Consulte as evidências e limitações da Etapa 03 antes de armazenar dados reais.
 
+## Etapa 04 · Refinamento visual e usabilidade
+
+Cápsula flutuante, superfícies neutras, detalhes em cartões, catálogo declarativo, biometria inicial e paleta com prévia. Os planos de migração e os padrões de interface estão documentados junto das verificações.
+
 ## Próxima revisão · Qualidade e evolução
 
 - Completar as verificações físicas que exigem o proprietário do aparelho e realizar auditoria independente de segurança.

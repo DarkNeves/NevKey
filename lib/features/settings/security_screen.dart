@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
+import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../core/security/vault_session.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -25,11 +26,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
   late final Future<bool> _available = widget.session.device
       .biometricAvailable();
 
-  void _notice(String value) {
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(value)));
-    }
+  void _notice(String value, {NevNoticeKind kind = NevNoticeKind.success}) {
+    if (mounted) showNevNotice(context, value, kind: kind);
   }
 
   Future<void> _run(
@@ -47,6 +45,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
             : biometric
             ? strings.biometricUnavailable
             : vaultError(strings, error),
+        kind: NevNoticeKind.error,
       );
     }
   }
@@ -93,12 +92,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
       }
       final accounts = await session.validateBackup(backup, values[0]);
       if (!mounted) return;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        animationStyle: context.motion == Duration.zero
-            ? AnimationStyle.noAnimation
-            : null,
-        builder: (context) => AlertDialog(
+      final confirmed = await showNevOverlay<bool>(
+        context,
+        builder: (context) => NevDialog(
           title: Text(strings.backupConfirm),
           content: Text(strings.backupCount(accounts.length)),
           actions: [
@@ -127,11 +123,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
     String title,
     List<String> fields, {
     bool confirm = false,
-  }) => showDialog<List<String>>(
-    context: context,
-    animationStyle: context.motion == Duration.zero
-        ? AnimationStyle.noAnimation
-        : null,
+  }) => showNevOverlay<List<String>>(
+    context,
     builder: (_) => _PasswordDialog(title, fields, confirm: confirm),
   );
 
@@ -140,6 +133,13 @@ class _SecurityScreenState extends State<SecurityScreen> {
     final strings = AppLocalizations.of(context);
     final session = widget.session;
     final prefs = widget.preferences;
+    String lockLabel(int seconds) => seconds == 0
+        ? strings.immediate
+        : seconds < 60
+        ? strings.secondsLabel(seconds)
+        : strings.minutesLabel(seconds ~/ 60);
+    String clipboardLabel(int seconds) =>
+        seconds == 0 ? strings.never : strings.secondsLabel(seconds);
     return FeaturePage(
       title: strings.securityTitle,
       child: ListenableBuilder(
@@ -187,49 +187,39 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     },
                   ),
                   const SizedBox(height: 15),
-                  DropdownButtonFormField<int>(
-                    initialValue: prefs.autoLockSeconds,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: strings.autoLock),
-                    items: [
-                      for (final seconds in [0, 30, 60, 300, 900])
-                        DropdownMenuItem(
-                          value: seconds,
-                          child: Text(
-                            seconds == 0
-                                ? strings.immediate
-                                : seconds < 60
-                                ? strings.secondsLabel(seconds)
-                                : strings.minutesLabel(seconds ~/ 60),
-                          ),
-                        ),
-                    ],
-                    onChanged: (seconds) async {
-                      if (seconds == null) return;
+                  NevSelector(
+                    label: strings.autoLock,
+                    value: lockLabel(prefs.autoLockSeconds),
+                    onTap: () async {
+                      final seconds = await pickNevOption(
+                        context,
+                        title: strings.autoLock,
+                        selected: prefs.autoLockSeconds,
+                        options: [
+                          for (final value in [0, 30, 60, 300, 900])
+                            (value: value, label: lockLabel(value)),
+                        ],
+                      );
+                      if (seconds == null || !mounted) return;
                       session.autoLockSeconds = seconds;
                       await prefs.setAutoLockSeconds(seconds);
                     },
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<int>(
-                    initialValue: prefs.clipboardSeconds,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: strings.clipboardTimeout,
-                    ),
-                    items: [
-                      for (final seconds in [0, 15, 30, 60])
-                        DropdownMenuItem(
-                          value: seconds,
-                          child: Text(
-                            seconds == 0
-                                ? strings.never
-                                : strings.secondsLabel(seconds),
-                          ),
-                        ),
-                    ],
-                    onChanged: (seconds) async {
-                      if (seconds != null) {
+                  NevSelector(
+                    label: strings.clipboardTimeout,
+                    value: clipboardLabel(prefs.clipboardSeconds),
+                    onTap: () async {
+                      final seconds = await pickNevOption(
+                        context,
+                        title: strings.clipboardTimeout,
+                        selected: prefs.clipboardSeconds,
+                        options: [
+                          for (final value in [0, 15, 30, 60])
+                            (value: value, label: clipboardLabel(value)),
+                        ],
+                      );
+                      if (seconds != null && mounted) {
                         await prefs.setClipboardSeconds(seconds);
                       }
                     },
@@ -299,9 +289,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return AlertDialog(
+    return NevDialog(
       title: Text(widget.title),
-      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'service_templates.dart';
 import 'vault_account.dart';
 
 class VaultController extends ChangeNotifier {
@@ -36,13 +37,18 @@ class VaultController extends ChangeNotifier {
           fields.username,
           fields.email,
           categoryLabel(fields.category),
+          accountIdentifier(fields, account.profile, maskCpf: false),
         ].join(' '),
       );
       return terms.every(searchable.contains);
     });
   }
 
-  Future<void> save(AccountFields fields, {int? id}) async {
+  Future<void> save(
+    AccountFields fields, {
+    int? id,
+    AccountProfile? profile,
+  }) async {
     final now = DateTime.now();
     final next = [..._accounts];
     if (id == null) {
@@ -57,6 +63,7 @@ class VaultController extends ChangeNotifier {
           fields: fields,
           createdAt: now,
           updatedAt: now,
+          profile: profile,
         ),
       );
     } else {
@@ -67,6 +74,7 @@ class VaultController extends ChangeNotifier {
         id: id,
         fields: fields,
         createdAt: previous.createdAt,
+        profile: profile ?? previous.profile,
         updatedAt: now.isBefore(previous.updatedAt) ? previous.updatedAt : now,
       );
     }
