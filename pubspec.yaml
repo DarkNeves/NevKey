@@ -1,0 +1,34 @@
+name: nevkey
+description: Fundação Android do cofre digital offline NevKey.
+publish_to: none
+version: 0.1.0-dev.1+2
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  lucide_icons_flutter: ^4.0.5
+  material_ui: ^1.12.0
+  shared_preferences: ^2.5.6
+  # The 2.5 Android backend needs libdartjni.so, which is missing from this
+  # Flutter/AGP combination's debug APK. Keep the platform-channel backend.
+  shared_preferences_android: 2.4.28
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/fonts/Manrope-OFL.txt
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf

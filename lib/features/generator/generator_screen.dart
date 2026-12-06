@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../core/design_system/components.dart';
+import '../../core/design_system/nevkey_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'sample_generator.dart';
+
+class GeneratorScreen extends StatefulWidget {
+  const GeneratorScreen({super.key, required this.onFeedback});
+  final Future<void> Function() onFeedback;
+
+  @override
+  State<GeneratorScreen> createState() => _GeneratorScreenState();
+}
+
+class _GeneratorScreenState extends State<GeneratorScreen> {
+  final _generator = SampleGenerator();
+  int _length = 16;
+  bool _uppercase = true;
+  bool _numbers = true;
+  bool _symbols = true;
+  late String _example = _newExample();
+
+  String _newExample() => _generator.generate(
+    _length,
+    uppercase: _uppercase,
+    numbers: _numbers,
+    symbols: _symbols,
+  );
+
+  void _change(VoidCallback update, {bool feedback = true}) {
+    setState(() {
+      update();
+      _example = _newExample();
+    });
+    if (feedback) unawaited(widget.onFeedback());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final spacing = context.tokens.spacing;
+    return ScreenBody(
+      children: [
+        ScreenHeading(
+          title: strings.generatorTitle,
+          subtitle: strings.generatorSubtitle,
+        ),
+        SizedBox(height: spacing + 6),
+        Panel(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconTile(LucideIcons.shuffle, size: 40),
+              const SizedBox(height: 14),
+              Text(
+                strings.samplePassword,
+                style: context.type.labelSmall?.copyWith(
+                  color: context.palette.primary,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(_example),
+                  tween: Tween(begin: .5, end: 1),
+                  duration: context.motion,
+                  curve: context.tokens.curve,
+                  builder: (context, opacity, child) =>
+                      Opacity(opacity: opacity, child: child),
+                  child: Text(
+                    String.fromCharCodes(
+                      _example.runes.expand((character) => [character, 0x200B]),
+                    ),
+                    style: context.type.headlineSmall?.copyWith(
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: .3,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              DemoNotice(strings.exampleOnly),
+            ],
+          ),
+        ),
+        SizedBox(height: spacing),
+        Panel(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runAlignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  children: [
+                    Text(strings.length, style: context.type.titleMedium),
+                    Text(
+                      strings.characters(_length),
+                      style: context.type.labelLarge?.copyWith(
+                        color: context.palette.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Slider(
+                value: _length.toDouble(),
+                min: SampleGenerator.minLength.toDouble(),
+                max: SampleGenerator.maxLength.toDouble(),
+                divisions:
+                    SampleGenerator.maxLength - SampleGenerator.minLength,
+                label: strings.characters(_length),
+                semanticFormatterCallback: (value) =>
+                    strings.characters(value.round()),
+                onChanged: (value) =>
+                    _change(() => _length = value.round(), feedback: false),
+                onChangeEnd: (_) => unawaited(widget.onFeedback()),
+              ),
+              for (final (label, enabled, setter)
+                  in <(String, bool, ValueChanged<bool>)>[
+                    (
+                      strings.uppercase,
+                      _uppercase,
+                      (value) => _uppercase = value,
+                    ),
+                    (strings.numbers, _numbers, (value) => _numbers = value),
+                    (strings.symbols, _symbols, (value) => _symbols = value),
+                  ])
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  title: Text(label),
+                  value: enabled,
+                  onChanged: (value) => _change(() => setter(value)),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(height: spacing),
+        FilledButton.icon(
+          onPressed: () => _change(() {}),
+          icon: const Icon(LucideIcons.refreshCw, size: 18),
+          label: Text(strings.newExample),
+          style: FilledButton.styleFrom(minimumSize: const Size(56, 52)),
+        ),
+      ],
+    );
+  }
+}

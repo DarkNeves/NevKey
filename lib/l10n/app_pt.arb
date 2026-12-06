@@ -1,0 +1,81 @@
+{
+  "@@locale": "pt",
+  "appName": "NevKey",
+  "development": "Desenvolvimento",
+  "developmentNotice": "Versão de desenvolvimento. Todos os dados exibidos são fictícios.",
+  "vault": "Cofre",
+  "generator": "Gerador",
+  "settings": "Configurações",
+  "vaultTitle": "Seu cofre",
+  "vaultSubtitle": "Explore o cofre com exemplos fictícios.",
+  "sampleItems": "Itens de exemplo",
+  "vaultHeroCaption": "Credenciais e notas de demonstração.",
+  "vaultSection": "Itens do cofre",
+  "search": "Buscar itens de exemplo",
+  "clearSearch": "Limpar busca",
+  "all": "Todos",
+  "favorites": "Favoritos",
+  "notes": "Notas",
+  "access": "Credencial",
+  "note": "Nota",
+  "favorite": "Favorito",
+  "emptyTitle": "Nenhum item encontrado",
+  "emptyBody": "Experimente outro termo ou mude o filtro.",
+  "sample": "Demonstração",
+  "sampleDetail": "Este item é fictício e serve para demonstrar o layout.",
+  "close": "Fechar",
+  "generatorTitle": "Gerador de senhas",
+  "generatorSubtitle": "Ajuste as opções e experimente o gerador.",
+  "samplePassword": "SENHA DE EXEMPLO",
+  "exampleOnly": "Amostra para demonstração. A geração de senhas para uso real faz parte de uma próxima etapa.",
+  "newExample": "Gerar exemplo",
+  "length": "Comprimento",
+  "characters": "{count} caracteres",
+  "@characters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uppercase": "Maiúsculas",
+  "numbers": "Números",
+  "symbols": "Símbolos",
+  "appearance": "Aparência",
+  "settingsSubtitle": "Ajuste o tema, o estilo e o feedback do NevKey.",
+  "theme": "Tema",
+  "system": "Sistema",
+  "light": "Claro",
+  "dark": "Escuro",
+  "amoled": "AMOLED",
+  "visualStyle": "Estilo visual",
+  "classic": "Classic",
+  "minimal": "Minimal",
+  "express": "Express",
+  "classicDescription": "Superfícies suaves e cartões arredondados.",
+  "minimalDescription": "Contornos finos, formas simples e menor espaçamento.",
+  "expressDescription": "Cores mais presentes, formas amplas e movimento mais expressivo.",
+  "accent": "Cor de destaque",
+  "blue": "Azul NevKey",
+  "teal": "Verde-petróleo",
+  "violet": "Violeta",
+  "interaction": "Interação",
+  "haptics": "Feedback tátil",
+  "hapticsDescription": "Vibração leve ao selecionar controles e seções.",
+  "aboutDemo": "Sobre esta versão",
+  "securityTitle": "Desbloqueio e segurança",
+  "securityDescription": "A proteção do cofre será implementada em uma próxima etapa.",
+  "backupTitle": "Backup e restauração",
+  "backupDescription": "A exportação e a restauração serão implementadas com o cofre criptografado.",
+  "unavailable": "Planejado",
+  "noteExampleTitle": "Rascunho de viagem",
+  "noteExampleSubtitle": "Nota de exemplo",
+  "vaultItemCount": "{count, plural, one {1 item} other {{count} itens}}",
+  "@vaultItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
