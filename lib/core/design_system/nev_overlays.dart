@@ -4,74 +4,115 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'components.dart';
+import 'nev_controls.dart';
 import 'nev_icons.dart';
 import 'nevkey_theme.dart';
-import 'surfaces.dart';
 
 Future<T?> showNevOverlay<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  bool floatingCard = false,
   bool dismissible = true,
 }) {
   final duration = context.motion;
   final curve = context.tokens.curve;
+  final blurBackdrop =
+      context.getInheritedWidgetOfExactType<_NevOverlayScope>() == null;
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: dismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: .29),
+    barrierColor: Colors.transparent,
     transitionDuration: duration,
-    pageBuilder: (context, _, _) => Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: AnimatedPadding(
-            duration: duration,
-            curve: curve,
-            padding: EdgeInsets.fromLTRB(
-              15,
-              12,
-              15,
-              12 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Align(
-              alignment: floatingCard && MediaQuery.sizeOf(context).width < 600
-                  ? Alignment.bottomCenter
-                  : Alignment.center,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: builder(context),
+    // The scrim samples the previous route directly. Only the card fades.
+    transitionBuilder: (_, _, _, child) => child,
+    pageBuilder: (context, animation, _) {
+      final progress = duration == Duration.zero
+          ? const AlwaysStoppedAnimation(1.0)
+          : animation.drive(CurveTween(curve: curve));
+      return _NevOverlayScope(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: _NevScrim(progress: progress, blur: blurBackdrop),
               ),
             ),
-          ),
-        ),
-      ],
-    ),
-    transitionBuilder: (_, animation, _, child) {
-      if (duration == Duration.zero) return child;
-      final curved = animation.drive(CurveTween(curve: curve));
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: curved.drive(
-            Tween(
-              begin: Offset(0, floatingCard ? .055 : .024),
-              end: Offset.zero,
+            SafeArea(
+              child: AnimatedPadding(
+                duration: duration,
+                curve: curve,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  12 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 496),
+                    child: FadeTransition(
+                      opacity: progress,
+                      child: SlideTransition(
+                        position: progress.drive(
+                          Tween(begin: const Offset(0, .028), end: Offset.zero),
+                        ),
+                        child: ScaleTransition(
+                          scale: progress.drive(Tween(begin: .976, end: 1.0)),
+                          child: Builder(builder: builder),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-          child: child,
+          ],
         ),
       );
     },
   );
+}
+
+class _NevOverlayScope extends InheritedWidget {
+  const _NevOverlayScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_NevOverlayScope oldWidget) => false;
+}
+
+class _NevScrim extends StatelessWidget {
+  const _NevScrim({required this.progress, required this.blur});
+
+  final Animation<double> progress;
+  final bool blur;
+
+  @override
+  Widget build(BuildContext context) {
+    final darkness = context.palette.brightness == Brightness.dark ? .31 : .23;
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final value = progress.value;
+        final shade = ColoredBox(
+          key: const ValueKey('nev-overlay-scrim'),
+          color: Colors.black.withValues(alpha: darkness * value),
+          child: const SizedBox.expand(),
+        );
+        if (!blur || value == 0) return shade;
+        final radius = (.5 + 5.5 * value * 2).round() / 2 + .5;
+        return ClipRect(
+          child: BackdropFilter(
+            key: const ValueKey('nev-overlay-blur'),
+            filter: ui.ImageFilter.blur(sigmaX: radius, sigmaY: radius),
+            child: shade,
+          ),
+        );
+      },
+    );
+  }
 }
 
 class NevDialog extends StatelessWidget {
@@ -79,43 +120,45 @@ class NevDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.content,
-    required this.actions,
+    this.actions = const [],
+    this.actionBar,
   });
+
   final Widget title;
   final Widget content;
   final List<Widget> actions;
+  final Widget? actionBar;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.tokens.glass.withValues(alpha: .97),
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(27),
-      side: BorderSide(color: context.tokens.line),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: DefaultTextStyle(
-              style: context.type.titleLarge!,
-              child: title,
-            ),
+  Widget build(BuildContext context) => Panel(
+    key: const ValueKey('nev-overlay-card'),
+    radius: context.tokens.radius + 7,
+    elevated: true,
+    tint: context.palette.primary,
+    padding: const EdgeInsets.fromLTRB(16, 17, 16, 14),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: DefaultTextStyle(
+            style: context.type.titleLarge!,
+            child: title,
           ),
-          const SizedBox(height: 12),
-          Flexible(child: SingleChildScrollView(child: content)),
-          const SizedBox(height: 10),
-          OverflowBar(
-            alignment: MainAxisAlignment.end,
-            spacing: 6,
-            children: actions,
-          ),
+        ),
+        const SizedBox(height: 12),
+        Flexible(child: SingleChildScrollView(child: content)),
+        if (actionBar != null || actions.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          actionBar ??
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: 6,
+                children: actions,
+              ),
         ],
-      ),
+      ],
     ),
   );
 }
@@ -125,37 +168,60 @@ Future<T?> pickNevOption<T>(
   required String title,
   required List<({T value, String label})> options,
   T? selected,
+  Widget? Function(T value)? leading,
 }) => showNevOverlay<T>(
   context,
-  floatingCard: true,
   builder: (context) => NevDialog(
     title: Text(title),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final option in options)
-          Semantics(
-            selected: option.value == selected,
-            child: ListTile(
-              dense: false,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Semantics(
               selected: option.value == selected,
-              selectedTileColor: context.palette.primaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+              button: true,
+              child: Panel(
+                radius: 14,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                tint: option.value == selected ? context.palette.primary : null,
+                onTap: () => Navigator.pop(context, option.value),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 34),
+                  child: Row(
+                    children: [
+                      if (leading?.call(option.value) case final icon?) ...[
+                        icon,
+                        const SizedBox(width: 9),
+                      ],
+                      Expanded(
+                        child: Text(
+                          option.label,
+                          style: context.type.bodyMedium,
+                        ),
+                      ),
+                      if (option.value == selected)
+                        NevIcon(
+                          NevIcons.check,
+                          size: 19,
+                          color: context.palette.primary,
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              title: Text(option.label),
-              trailing: option.value == selected
-                  ? const NevIcon(NevIcons.check, size: 19)
-                  : null,
-              onTap: () => Navigator.pop(context, option.value),
             ),
           ),
       ],
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(AppLocalizations.of(context).cancel),
+      NevAction(
+        onTap: () => Navigator.pop(context),
+        label: AppLocalizations.of(context).cancel,
       ),
     ],
   ),
@@ -272,9 +338,12 @@ class _NevNoticeHostState extends State<NevNoticeHost> {
                     ),
                     child: notice == null
                         ? null
-                        : GlassSurface(
+                        : Panel(
                             key: ValueKey(notice),
                             radius: 22,
+                            elevated: true,
+                            padding: EdgeInsets.zero,
+                            tint: context.palette.primary,
                             child: Material(
                               type: MaterialType.transparency,
                               borderRadius: BorderRadius.circular(22),

@@ -62,24 +62,53 @@ class Panel extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(16),
+    this.radius,
+    this.tint,
+    this.elevated = false,
   });
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsets padding;
+  final double? radius;
+  final Color? tint;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(context.tokens.radius),
-      side: BorderSide(color: context.tokens.line),
+    final tokens = context.tokens;
+    final palette = context.palette;
+    final corners = BorderRadius.circular(radius ?? tokens.radius);
+    final surface = tokens.panel;
+    final light = Color.alphaBlend(
+      (tint ?? palette.onSurface).withValues(alpha: .036),
+      surface,
     );
-    return Material(
-      color: context.tokens.panel,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: corners,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [light, surface, surface],
+          stops: const [0, .48, 1],
+        ),
+        border: Border.all(color: tokens.line),
+        boxShadow: [
+          if (elevated)
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .14),
+              blurRadius: 15,
+              offset: const Offset(0, 6),
+            ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: corners,
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }

@@ -30,15 +30,20 @@ class _NevKeyShellState extends State<NevKeyShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController _transition = AnimationController(
     vsync: this,
-    value: 1,
+    value: 0,
   );
   int _selected = 0;
+  bool _entranceStarted = false;
 
-  void _select(int index) {
-    if (_selected == index) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _selected = index);
-    unawaited(widget.preferences.pulse());
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_entranceStarted) return;
+    _entranceStarted = true;
+    _animate();
+  }
+
+  void _animate() {
     final duration = context.motion;
     if (duration == Duration.zero) {
       _transition.value = 1;
@@ -46,6 +51,14 @@ class _NevKeyShellState extends State<NevKeyShell>
       _transition.duration = duration;
       _transition.forward(from: 0);
     }
+  }
+
+  void _select(int index) {
+    if (_selected == index) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _selected = index);
+    unawaited(widget.preferences.pulse());
+    _animate();
   }
 
   @override
@@ -85,7 +98,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                   bottom: wide,
                   child: Column(
                     children: [
-                      if (_selected != 0) const _BrandBar(),
+                      if (_selected == 1) const _BrandBar(),
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,6 +112,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                                   14,
                                 ),
                                 child: GlassSurface(
+                                  liveBlur: false,
                                   radius: context.tokens.radius,
                                   child: NavigationRail(
                                     extended: expanded,
@@ -122,7 +136,9 @@ class _NevKeyShellState extends State<NevKeyShell>
                             Expanded(
                               key: const ValueKey('shell-content'),
                               child: FadeTransition(
-                                opacity: motion,
+                                opacity: motion.drive(
+                                  Tween(begin: .86, end: 1.0),
+                                ),
                                 child: SlideTransition(
                                   position: motion.drive(
                                     Tween(
@@ -137,6 +153,7 @@ class _NevKeyShellState extends State<NevKeyShell>
                                       VaultScreen(
                                         controller: widget.session.controller!,
                                         showAddButton: !keyboardOpen,
+                                        onLock: widget.session.lock,
                                         clipboardSeconds:
                                             widget.preferences.clipboardSeconds,
                                         onFeedback: widget.preferences.pulse,

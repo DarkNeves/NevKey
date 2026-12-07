@@ -72,6 +72,148 @@ class _UnlockProbeSession extends VaultSession {
 }
 
 void main() {
+  testWidgets('o indicador retoma da posição corrente em toques rápidos', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 810));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester);
+    final indicator = find.byKey(const ValueKey('dock-indicator'));
+    double position() =>
+        tester.widget<Transform>(indicator).transform.getTranslation().x;
+    final start = position();
+    final width = tester.getSize(indicator).width;
+    await tester.tap(find.byKey(const ValueKey('dock-destination-2')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 25));
+    final moving = position();
+    expect(moving, greaterThan(start));
+    expect(tester.getSize(indicator).width, closeTo(width, .01));
+    await tester.tap(find.byKey(const ValueKey('dock-destination-0')));
+    await tester.pump();
+    expect(position(), closeTo(moving, .01));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(position(), lessThan(moving));
+    await tester.pumpAndSettle();
+    expect(position(), closeTo(start, .01));
+    expect(find.text('Seu cofre'), findsOneWidget);
+  });
+
+  testWidgets(
+    'centraliza o detalhe e sincroniza o desfoque, inclusive com teclado',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 810);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      await _launch(tester);
+      final card = find.byKey(const ValueKey('nev-overlay-card'));
+      final blur = find.byKey(const ValueKey('nev-overlay-blur'));
+      await tester.tap(find.text('ceu.de.papel'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(card, findsOneWidget);
+      expect(blur, findsOneWidget);
+      final fade = find.ancestor(
+        of: card,
+        matching: find.byType(FadeTransition),
+      );
+      expect(
+        tester.widget<FadeTransition>(fade.first).opacity.value,
+        inExclusiveRange(0, 1),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(card).dx, closeTo(195, 1));
+      expect(tester.getCenter(card).dy, closeTo(405, 1));
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(card).bottom, lessThanOrEqualTo(560));
+      expect(tester.getCenter(card).dy, closeTo(280, 1));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+
+      final actions = [
+        for (final action in ['delete', 'edit', 'favorite'])
+          tester.getRect(find.byKey(ValueKey('detail-$action'))),
+      ];
+      expect(actions.map((bounds) => bounds.top).toSet(), hasLength(1));
+      expect(actions.last.width, closeTo(actions.first.width, .01));
+      expect(actions.last.height, actions.first.height);
+      await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
+      expect(find.text('Favoritar'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
+      expect(find.text('Favoritado'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('detail-delete')));
+      expect(find.text('Excluir esta conta?'), findsOneWidget);
+      expect(blur, findsOneWidget);
+      await _tap(tester, find.text('Cancelar'));
+
+      await tester.tap(find.byTooltip('Fechar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(card, findsOneWidget);
+      expect(blur, findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(card, findsNothing);
+      expect(blur, findsNothing);
+    },
+  );
+
+  testWidgets('bloqueia durante a abertura sem manter conteúdo protegido', (
+    tester,
+  ) async {
+    await _launch(tester);
+    final session = tester.widget<NevKeyApp>(find.byType(NevKeyApp)).session;
+    await tester.tap(find.text('ceu.de.papel'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byType(AccountDetail), findsOneWidget);
+    session.lock();
+    await tester.pump();
+    expect(find.byType(AccountDetail), findsNothing);
+    expect(find.text('ceu.de.papel'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('master-password')), findsOneWidget);
+  });
+
+  testWidgets('mostra o primeiro acesso e permite ocultar a senha mestra', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = AppearancePreferences(
+      await SharedPreferences.getInstance(),
+      feedback: _FeedbackRecorder(),
+    );
+    final adapter = MemoryVault();
+    final session = VaultSession(adapter, adapter)..configured = false;
+    addTearDown(session.dispose);
+    addTearDown(prefs.dispose);
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 270);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(NevKeyApp(preferences: prefs, session: session));
+    await tester.pumpAndSettle();
+    expect(find.text('Configure seu cofre'), findsOneWidget);
+    final master = find.byKey(const ValueKey('master-password'));
+    final visibility = find.descendant(
+      of: master,
+      matching: find.byTooltip('Mostrar senha'),
+    );
+    await tester.enterText(master, 'Ficticia-app-05');
+    expect(tester.widget<TextField>(master).obscureText, isTrue);
+    await _tap(tester, visibility);
+    expect(tester.widget<TextField>(master).obscureText, isFalse);
+    await tester.tap(find.byKey(const ValueKey('master-confirmation')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(master).obscureText, isTrue);
+    expect(find.text('Seu cofre'), findsNothing);
+  });
+
   testWidgets(
     'biometria automática uma vez por entrada e alternativa após cancelar',
     (tester) async {
@@ -133,6 +275,8 @@ void main() {
       expect(find.text('Seu cofre'), findsOneWidget);
       expect(find.text('NevKey'), findsNothing);
       expect(find.text('Exemplo!Azul#1'), findsNothing);
+      expect(find.text('Acesso rápido'), findsOneWidget);
+      expect(find.text('ceu.de.papel'), findsOneWidget);
       final left = tester.getRect(find.byKey(const ValueKey('filter-all')));
       final middle = tester.getRect(
         find.byKey(const ValueKey('filter-favorite')),
@@ -153,6 +297,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('ceu.de.papel'), findsOneWidget);
       expect(find.text('Gmail'), findsNothing);
+      expect(find.text('Acesso rápido'), findsNothing);
       await _tap(tester, find.byTooltip('Limpar busca'));
       await _tap(tester, find.byKey(const ValueKey('filter-favorite')));
       expect(find.text('Gmail'), findsNothing);
@@ -366,14 +511,11 @@ void main() {
         ('AMOLED', Colors.black),
         ('Sistema', const Color(0xFF071123)),
       ]) {
-        await _tap(tester, find.byKey(const ValueKey('theme-selector')));
         await _tap(tester, find.text(label).last);
         expect(_background(tester), background);
       }
-      await _tap(tester, find.byKey(const ValueKey('style-selector')));
       await _tap(tester, find.text('Minimal').last);
       expect(controller.value.style, VisualStyle.minimal);
-      await _tap(tester, find.byKey(const ValueKey('style-selector')));
       await _tap(tester, find.text('Express').last);
       expect(tester.element(find.byType(Scaffold)).tokens.radius, 32);
       await _tap(tester, find.byKey(const ValueKey('accent-selector')));
@@ -431,12 +573,11 @@ void main() {
       expect(tester.getRect(glass).bottom, lessThan(690));
       expect(tester.getRect(glass).left, greaterThan(10));
       expect(
-        tester
-            .widget<AnimatedAlign>(
-              find.descendant(of: dock, matching: find.byType(AnimatedAlign)),
-            )
-            .duration,
-        Duration.zero,
+        find.descendant(
+          of: dock,
+          matching: find.byType(TweenAnimationBuilder<double>),
+        ),
+        findsNothing,
       );
       expect(
         find.descendant(of: glass, matching: find.byType(BackdropFilter)),

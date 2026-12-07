@@ -12,6 +12,12 @@ O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keys
 | `lib/features/unlock` e `settings` | Configuração inicial, desbloqueio e preferências de segurança. |
 | `android/app/src/main/kotlin/br/com/nevkey` | SQLiteOpenHelper, Android Keystore, autenticação biométrica e seletor nativo. |
 
+## Composição da interface
+
+O shell reúne Cofre, Gerador e Configurações. A cápsula calcula sua posição compartilhada de seleção de forma independente da transição da aba. O Cofre usa a mesma fonte de dados para busca, filtros e acesso rápido. Os registros apresentados como favoritos na faixa de acesso rápido ficam fora da listagem abaixo.
+
+Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A animação de opacidade do cartão atua sobre a superfície separada da camada que lê o conteúdo anterior. Diálogos sobrepostos reutilizam o desfoque existente. O componente de autenticação recebe somente o estado da sessão, o progresso da leitura e os controles de autenticação.
+
 ## Persistência e migrações
 
 O leitor aceita o payload de contas v1 e v2. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. Ler uma conta antiga preserva todos os campos existentes e não regrava o instantâneo. A primeira gravação ou restauração escreve v2. Backups v1 passam pelo mesmo leitor. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.

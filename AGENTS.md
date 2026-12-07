@@ -8,6 +8,8 @@
 - Reutilize os tokens e componentes existentes. Verifique compactação, fontes ampliadas, rótulos semânticos, movimento reduzido e temas claro, escuro e AMOLED ao alterar a interface.
 - Mantenha o código, os ativos e a identidade do NevKey independentes da referência Streak.
 - Use Lucide SVG empacotado, superfícies neutras para leitura, cápsula com área segura e avisos genéricos de topo. Reutilize `NevDialog`, `NevSelector` e `NevChoice`. Preserve os controles nativos de autenticação e seleção de arquivos.
+- Centralize modais na área segura e compartilhe o progresso do cartão com o desfoque. Limite a composição a uma camada de desfoque de tela por pilha de diálogos.
+- Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 
 ## Dados de desenvolvimento

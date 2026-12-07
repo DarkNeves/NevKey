@@ -1,31 +1,37 @@
 # Design system
 
-## Cor, tipografia e superfícies
+## Identidade visual
 
-A cor de marca é `#2C67C5`. O Material 3 deriva a paleta do destaque escolhido. As bases são `#F1F6FF` em Claro, `#071123` em Escuro e `#000000` em AMOLED. Sistema segue o Android. O halo radial, o gradiente do Cofre e as superfícies translúcidas usam o destaque. Os painéis de conta usam a mesma base neutra dentro de cada tema. A cor do serviço fica no ícone e o texto preserva a identificação.
+O azul `#2C67C5` é a referência. Manrope e os SVGs Lucide 0.468.0 são empacotados. A infraestrutura Material 3 fornece semântica, foco e controles nativos, enquanto a aparência usa os componentes do NevKey. [Lucide](https://github.com/lucide-icons/lucide/tree/0.468.0)
 
-Manrope é empacotada localmente. `NevIcon` aplica a cor do tema a SVGs Lucide de traço arredondado, com grade de 24 e espessura de 2. A versão do ativo é 0.468.0, e a licença acompanha os SVGs. O catálogo usa símbolos de categorias e serviços sem logotipos. [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0)
+As bases são `#F1F6FF` em Claro, `#071123` em Escuro e `#000000` em AMOLED. Sistema acompanha o Android. A cor escolhida aparece nos controles ativos, no halo ambiente e nas pequenas áreas de destaque. Use a mesma superfície neutra nos cartões de contas e mantenha o serviço e o identificador como a hierarquia principal.
 
-Foram avaliados Phosphor (vários pesos), Tabler (traços geométricos) e Iconoir (traço leve). Lucide preserva a consistência com o NevKey e cobre as ações sem misturar famílias. [Phosphor](https://phosphoricons.com/) · [Tabler](https://tabler.io/icons) · [Iconoir](https://iconoir.com/)
+`Panel` usa contorno fino e uma iluminação diagonal localizada. Reserve elevação para superfícies que flutuam sobre o conteúdo. `ServiceBadge` usa uma placa com leve tom da categoria, símbolo Lucide e contraste que acompanha o tema. `NevField` usa o mesmo tratamento em pesquisa e senha. `NevAction` aplica estados neutro, ativo e destrutivo com cor no texto, no ícone e na superfície.
 
-## Estilos e preferências
+## Navegação e modais
 
-| Estilo | Raio dos painéis | Espaçamento base | Sigma do vidro | Movimento |
+A cápsula compacta tem largura máxima de 352 dp, três destinos com mesma largura e um único indicador de tamanho constante. A posição é interpolada a partir do ponto atual ao trocar de destino. Ícones e rótulos derivam a ênfase dessa mesma posição. Em larguras a partir de 720 dp, os destinos ficam no trilho lateral. O Streak Classic foi consultado para proporções, posição compartilhada, movimento e vidro. A implementação do NevKey usa as próprias curvas e geometria. [Streak Classic](https://github.com/InlitX/streak/blob/ad97ef8/lib/app/classic_nav_bar.dart) · [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+
+O Cofre concentra pesquisa, filtros e contas. Até dois favoritos ocupam a faixa Acesso rápido e ficam fora da listagem abaixo. Enquanto há uma busca, o cabeçalho e a faixa cedem espaço aos resultados. Categorias filtram o conteúdo e o FAB fica acima da cápsula, com espaço reservado na lista e visibilidade ajustada ao teclado.
+
+Use `NevDialog` nos seletores, nos detalhes e nas confirmações. Centralize na área segura disponível e permita rolagem no conteúdo. O fundo e o cartão recebem o mesmo progresso desde a primeira atualização da transição. O fundo tem uma camada de desfoque recortada com sigma moderado. Opacidade, escala e deslocamento afetam o cartão. Uma confirmação aberta sobre outro modal reaproveita o fundo já desfocado. As notificações usam uma superfície elevada sem desfoque adicional. [Flutter BackdropFilter](https://api.flutter.dev/flutter/widgets/BackdropFilter-class.html)
+
+As três ações do detalhe usam `NevActionStrip` com largura e altura compartilhadas. Destaque Excluir de forma discreta e preserve a confirmação. Ao favoritar, aplique seleção à superfície inteira. Use SVG ChevronLeft e rótulo acessível nas páginas internas.
+
+## Desbloqueio e primeiro acesso
+
+A abertura combina uma composição vetorial local e uma superfície sobreposta para autenticação. O painel muda de altura com o espaço disponível e o formulário rola com o teclado aberto. Mantenha a senha oculta ao entrar e depois de perder o foco. A visibilidade depende de ação explícita. Os avisos de recuperação, os erros, as tentativas e o diálogo Android de biometria fazem parte do fluxo.
+
+A apresentação acompanha a leitura do cofre e a conclusão da autenticação. O conteúdo protegido entra apenas depois da sessão aberta.
+
+## Preferências, temas e movimento
+
+| Estilo | Raio dos painéis | Espaçamento base | Sigma aproximado da cápsula | Movimento |
 | --- | --- | --- | --- | --- |
-| Classic | 24 dp | 16 dp | 17 | 225 ms, desaceleração cúbica |
-| Minimal | 15 dp | 13 dp | 14 | 160 ms, desaceleração simples |
-| Express | 32 dp | 19 dp | 21 | 275 ms, desaceleração quártica |
+| Classic | 24 dp | 16 dp | 9 | 225 ms, desaceleração cúbica |
+| Minimal | 15 dp | 13 dp | 7 | 160 ms, desaceleração simples |
+| Express | 32 dp | 19 dp | 11 | 275 ms, desaceleração quártica |
 
-A paleta oferece 14 cores e uma opção personalizada por matiz, saturação, luminosidade e hexadecimal. A prévia usa o tema e o estilo selecionados. Cancelar descarta as mudanças. Restaurar o azul seleciona `#2C67C5` e Aplicar confirma. O destaque de botões ganha uma variante adequada ao contraste com o texto do tema.
+Nas Configurações, use títulos de seção em texto, ícones nas opções, divisórias internas e escolhas compactas no próprio grupo. A paleta tem 14 cores e um ajuste personalizado. O seletor continua oferecendo prévia, confirmação e retorno ao azul de marca.
 
-## Navegação, interação e acessibilidade
-
-Em telas compactas, Cofre, Gerador e Configurações ficam em uma cápsula de vidro com indicador deslizante. A navegação lateral assume os mesmos destinos a partir de 720 dp. O Cofre abre diretamente na busca, preserva seu próprio título, e concentra a criação no FAB acima da cápsula. Reserve espaço na rolagem para alcançar os últimos registros. A busca, os três filtros e os cartões compartilham o alinhamento lateral. O teclado libera a área da cápsula e do FAB.
-
-Use `GlassSurface` com desfoque recortado para cápsula e avisos, `Panel` para leitura, `NevChoice` para seleção e `NevSelector` para abrir seletores. `NevDialog` adapta largura, área segura, teclado e rolagem. O detalhe usa o formato flutuante. O botão de voltar das páginas internas usa ChevronLeft com o rótulo de acessibilidade do Android. Mantenha o diálogo biométrico e o seletor de arquivos nativos.
-
-A cápsula e as camadas flutuantes foram estudadas no modo Classic do Streak e nas orientações de navegação do iOS. A identidade, a composição e os componentes são do NevKey. [Streak](https://github.com/InlitX/streak) · [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
-
-`NevNoticeHost` exibe um aviso por vez, na área segura superior, com ícone e mensagem genérica. Sucessos, alertas e informações são transitórios. Erros podem ser dispensados após leitura. Use rótulos semânticos nos controles, região viva nos avisos e seleções que continuem distinguíveis com cores personalizadas.
-
-Use os tokens de movimento em trocas de aba, navegação, cartões, avisos e entrada. `MediaQuery.disableAnimationsOf` simplifica as transições e deixa a inicialização estática. Mantenha o tempo dos movimentos entre 150 e 300 ms nas condições normais. A tela de abertura acompanha a leitura do cofre e a entrada na sessão, sem atraso artificial.
+Prefira alvos de toque de 48 dp, status de seleção semântico, texto capaz de quebrar linha e feedback tátil opcional. As transições respeitam `MediaQuery.disableAnimationsOf`. Erros dos avisos de topo podem ser dispensados depois da leitura. Preserve os diálogos Android de autenticação e seleção de arquivos.

@@ -26,32 +26,50 @@ class BlueprintBackdrop extends StatelessWidget {
 }
 
 class GlassSurface extends StatelessWidget {
-  const GlassSurface({super.key, required this.child, this.radius = 29});
+  const GlassSurface({
+    super.key,
+    required this.child,
+    this.radius = 29,
+    this.liveBlur = true,
+  });
   final Widget child;
   final double radius;
+  final bool liveBlur;
 
   @override
   Widget build(BuildContext context) {
     final corners = BorderRadius.circular(radius);
     final tokens = context.tokens;
+    final sigma = tokens.blur * .53;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: corners,
         boxShadow: [
           BoxShadow(
-            color: tokens.hero.withValues(alpha: .27),
-            blurRadius: 26,
-            offset: const Offset(0, 9),
+            color: Colors.black.withValues(alpha: .15),
+            blurRadius: 13,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: corners,
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: tokens.blur, sigmaY: tokens.blur),
+          enabled: liveBlur,
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: tokens.glass,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                    context.palette.onSurface.withValues(alpha: .055),
+                    tokens.glass,
+                  ),
+                  tokens.glass,
+                ],
+              ),
               borderRadius: corners,
               border: Border.all(
                 color: context.palette.primary.withValues(alpha: .31),

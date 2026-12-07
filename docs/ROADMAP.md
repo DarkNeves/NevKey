@@ -16,10 +16,11 @@ Persistência local real, desbloqueio, sessão, proteção de tela e clipboard, 
 
 Cápsula flutuante, superfícies neutras, detalhes em cartões, catálogo declarativo, biometria inicial e paleta com prévia. Os planos de migração e os padrões de interface estão documentados junto das verificações.
 
+## Etapa 05 · Identidade visual e fluidez
+
+Entrada vetorial, acesso rápido no Cofre, configurações agrupadas, cartões com superfície iluminada, navegação de posição compartilhada e modais centralizados.
+
 ## Próxima revisão · Qualidade e evolução
 
 - Completar as verificações físicas que exigem o proprietário do aparelho e realizar auditoria independente de segurança.
-- Aproximar as proporções da barra flutuante das referências do Streak, preservando a identidade do NevKey.
-- Reduzir a saturação dos cartões de contas, adotar superfícies mais neutras e concentrar as cores nos ícones e detalhes.
-- Preservar o fundo colorido e o desfoque.
 - Avaliar preenchimento automático, anexos e formatos adicionais depois da revisão de segurança.

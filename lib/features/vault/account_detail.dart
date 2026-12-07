@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -60,6 +61,7 @@ class _AccountDetailState extends State<AccountDetail> {
   }
 
   Future<void> _edit(VaultAccount account) async {
+    unawaited(widget.onFeedback());
     setState(_revealed.clear);
     final updated = await pushNevKeyPage<bool>(
       context,
@@ -76,6 +78,7 @@ class _AccountDetailState extends State<AccountDetail> {
   }
 
   Future<void> _favorite(VaultAccount account) async {
+    unawaited(widget.onFeedback());
     final f = account.fields;
     setState(() => _writing = true);
     try {
@@ -90,7 +93,6 @@ class _AccountDetailState extends State<AccountDetail> {
         category: f.category,
         favorite: !f.favorite,
       ), id: account.id);
-      if (mounted) unawaited(widget.onFeedback());
     } catch (_) {
       if (mounted) {
         showNevNotice(
@@ -106,6 +108,7 @@ class _AccountDetailState extends State<AccountDetail> {
 
   Future<void> _delete(VaultAccount account) async {
     final strings = AppLocalizations.of(context);
+    unawaited(widget.onFeedback());
     setState(_revealed.clear);
     final confirmed = await showNevOverlay<bool>(
       context,
@@ -132,7 +135,9 @@ class _AccountDetailState extends State<AccountDetail> {
     setState(() => _writing = true);
     try {
       await widget.controller.delete(account.id);
-      if (mounted) Navigator.of(context).pop(AccountDetailResult.deleted);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop(AccountDetailResult.deleted);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _writing = false);
@@ -239,32 +244,35 @@ class _AccountDetailState extends State<AccountDetail> {
               ),
           ],
         ),
-        actions: [
-          TextButton.icon(
-            onPressed: _writing ? null : () => _delete(account),
-            style: TextButton.styleFrom(foregroundColor: context.palette.error),
-            icon: const NevIcon(NevIcons.trash2, size: 17),
-            label: Text(strings.delete),
-          ),
-          Semantics(
-            toggled: fields.favorite,
-            child: OutlinedButton.icon(
-              onPressed: _writing ? null : () => _favorite(account),
-              icon: NevIcon(
-                fields.favorite ? NevIcons.check : NevIcons.star,
-                size: 17,
-              ),
-              label: Text(
-                fields.favorite ? strings.accountFavoriteOn : strings.favorite,
-              ),
+        actionBar: NevActionStrip(
+          actions: [
+            NevAction(
+              key: const ValueKey('detail-delete'),
+              onTap: _writing ? null : () => _delete(account),
+              tone: NevActionTone.danger,
+              icon: NevIcons.trash2,
+              label: strings.delete,
+              stacked: true,
             ),
-          ),
-          FilledButton.icon(
-            onPressed: _writing ? null : () => _edit(account),
-            icon: const NevIcon(NevIcons.pencil, size: 17),
-            label: Text(strings.edit),
-          ),
-        ],
+            NevAction(
+              key: const ValueKey('detail-edit'),
+              onTap: _writing ? null : () => _edit(account),
+              icon: NevIcons.pencil,
+              label: strings.edit,
+              stacked: true,
+            ),
+            NevAction(
+              key: const ValueKey('detail-favorite'),
+              onTap: _writing ? null : () => _favorite(account),
+              icon: fields.favorite ? NevIcons.check : NevIcons.star,
+              selected: fields.favorite,
+              label: fields.favorite
+                  ? strings.accountFavoriteOn
+                  : strings.accountFavoriteAction,
+              stacked: true,
+            ),
+          ],
+        ),
       );
     },
   );

@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.5.0-dev.1 · 2026-12-06
+
+- Nova linguagem visual para entrada, cofre, cartões de conta e Configurações.
+- Modais centralizados com desfoque sincronizado, confirmação em camada leve e ações de conta alinhadas.
+- Indicador compartilhado na navegação, favoritos em acesso rápido e estados vazios por contexto.
+- Campo de senha com revelação explícita e retorno ao estado oculto ao perder o foco.
+
 ## 0.4.0-dev.1 · 2026-12-06
 
 - Cápsula de navegação translúcida, filtros alinhados, cartões neutros, FAB, detalhes flutuantes, avisos de topo e ícones Lucide SVG.

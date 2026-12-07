@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -21,22 +22,43 @@ class SettingsScreen extends StatelessWidget {
   final AppearancePreferences preferences;
   final VaultSession session;
 
+  Future<void> _selectAccent(
+    BuildContext context,
+    Appearance appearance,
+  ) async {
+    final choice = await showNevOverlay<AccentSelection>(
+      context,
+      builder: (_) => AccentPicker(appearance: appearance),
+    );
+    if (choice == null) return;
+    if (choice.custom case final custom?) {
+      await preferences.setCustomAccent(custom);
+    } else {
+      await preferences.setAccent(choice.preset);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final appearance = preferences.value;
-    final spacing = context.tokens.spacing;
-    final themes = {
+    final themeOptions = {
       AppearanceTheme.system: strings.system,
       AppearanceTheme.light: strings.light,
       AppearanceTheme.dark: strings.dark,
       AppearanceTheme.amoled: strings.amoled,
     };
-    final styles = {
-      VisualStyle.classic: strings.classic,
-      VisualStyle.minimal: strings.minimal,
-      VisualStyle.express: strings.express,
+    final styles = [
+      (VisualStyle.classic, NevIcons.layoutGrid, strings.classic),
+      (VisualStyle.minimal, NevIcons.alignJustify, strings.minimal),
+      (VisualStyle.express, NevIcons.sparkles, strings.express),
+    ];
+    final description = switch (appearance.style) {
+      VisualStyle.classic => strings.classicDescription,
+      VisualStyle.minimal => strings.minimalDescription,
+      VisualStyle.express => strings.expressDescription,
     };
+    final spacing = context.tokens.spacing;
 
     return ScreenBody(
       children: [
@@ -44,121 +66,179 @@ class SettingsScreen extends StatelessWidget {
           title: strings.settings,
           subtitle: strings.settingsSubtitle,
         ),
-        SizedBox(height: spacing + 8),
+        SizedBox(height: spacing + 10),
         SectionTitle(strings.appearance),
-        const SizedBox(height: 10),
+        const SizedBox(height: 9),
         Panel(
+          tint: context.palette.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NevSelector(
+              _PreferenceLabel(icon: NevIcons.sunMoon, label: strings.theme),
+              const SizedBox(height: 8),
+              Wrap(
                 key: const ValueKey('theme-selector'),
-                label: strings.theme,
-                value: themes[appearance.theme]!,
-                onTap: () async {
-                  final selection = await pickNevOption(
-                    context,
-                    title: strings.theme,
-                    selected: appearance.theme,
-                    options: [
-                      for (final item in themes.entries)
-                        (value: item.key, label: item.value),
-                    ],
-                  );
-                  if (selection != null) await preferences.setTheme(selection);
-                },
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final option in themeOptions.entries)
+                    NevAction(
+                      label: option.value,
+                      inline: true,
+                      selected: option.key == appearance.theme,
+                      onTap: () => preferences.setTheme(option.key),
+                    ),
+                ],
               ),
-              const SizedBox(height: 14),
-              NevSelector(
-                key: const ValueKey('style-selector'),
+              Divider(height: 25, color: context.tokens.line),
+              _PreferenceLabel(
+                icon: NevIcons.layers,
                 label: strings.visualStyle,
-                value: styles[appearance.style]!,
-                onTap: () async {
-                  final selection = await pickNevOption(
-                    context,
-                    title: strings.visualStyle,
-                    selected: appearance.style,
-                    options: [
-                      for (final item in styles.entries)
-                        (value: item.key, label: item.value),
-                    ],
-                  );
-                  if (selection != null) await preferences.setStyle(selection);
-                },
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                key: const ValueKey('style-selector'),
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final (style, icon, label) in styles)
+                    NevAction(
+                      label: label,
+                      icon: icon,
+                      inline: true,
+                      selected: style == appearance.style,
+                      onTap: () => preferences.setStyle(style),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               Text(
-                switch (appearance.style) {
-                  VisualStyle.classic => strings.classicDescription,
-                  VisualStyle.minimal => strings.minimalDescription,
-                  VisualStyle.express => strings.expressDescription,
-                },
+                description,
                 style: context.type.bodySmall?.copyWith(
                   color: context.palette.onSurfaceVariant,
                 ),
               ),
-              const Divider(height: 28),
-              ListTile(
+              Divider(height: 25, color: context.tokens.line),
+              _PreferenceRow(
                 key: const ValueKey('accent-selector'),
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  radius: 16,
-                  backgroundColor:
-                      appearance.customAccent ?? appearance.accent.color,
-                ),
-                title: Text(strings.accent),
-                subtitle: Text(
-                  appearance.customAccent == null
-                      ? accentName(strings, appearance.accent)
-                      : strings.colorCustom,
-                ),
-                trailing: const NevIcon(NevIcons.chevronRight),
-                onTap: () async {
-                  final selection = await showNevOverlay<AccentSelection>(
-                    context,
-                    floatingCard: true,
-                    builder: (_) => AccentPicker(appearance: appearance),
-                  );
-                  if (selection == null) return;
-                  final custom = selection.custom;
-                  if (custom == null) {
-                    await preferences.setAccent(selection.preset);
-                  } else {
-                    await preferences.setCustomAccent(custom);
-                  }
-                },
+                icon: NevIcons.palette,
+                title: strings.accent,
+                subtitle: appearance.customAccent == null
+                    ? accentName(strings, appearance.accent)
+                    : strings.colorCustom,
+                valueColor: appearance.customAccent ?? appearance.accent.color,
+                onTap: () => _selectAccent(context, appearance),
               ),
             ],
           ),
         ),
-        SizedBox(height: spacing + 4),
-        SectionTitle(strings.interaction),
-        const SizedBox(height: 10),
+        SizedBox(height: spacing + 9),
+        SectionTitle(strings.securityTitle),
+        const SizedBox(height: 9),
         Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: SwitchListTile(
-            secondary: const NevIcon(NevIcons.vibrate, size: 21),
-            title: Text(strings.haptics),
-            subtitle: Text(strings.hapticsDescription),
-            value: appearance.haptics,
-            onChanged: preferences.setHaptics,
-          ),
-        ),
-        SizedBox(height: spacing + 4),
-        Panel(
-          padding: EdgeInsets.zero,
-          child: ListTile(
-            leading: const NevIcon(NevIcons.shield),
-            title: Text(strings.securityTitle),
-            subtitle: Text(strings.securityDescription),
-            trailing: const NevIcon(NevIcons.chevronRight),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: _PreferenceRow(
+            icon: NevIcons.shield,
+            title: strings.securityOptions,
+            subtitle: strings.securityDescription,
             onTap: () => pushNevKeyPage<void>(
               context,
               SecurityScreen(session: session, preferences: preferences),
             ),
           ),
         ),
+        SizedBox(height: spacing + 9),
+        SectionTitle(strings.preferencesTitle),
+        const SizedBox(height: 9),
+        Panel(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: SwitchListTile(
+            secondary: const IconTile(NevIcons.vibrate, size: 36),
+            title: Text(strings.haptics),
+            subtitle: Text(strings.hapticsDescription),
+            value: appearance.haptics,
+            onChanged: preferences.setHaptics,
+          ),
+        ),
       ],
     );
   }
+}
+
+class _PreferenceLabel extends StatelessWidget {
+  const _PreferenceLabel({required this.icon, required this.label});
+
+  final NevIcons icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      NevIcon(icon, size: 17, color: context.palette.primary),
+      const SizedBox(width: 8),
+      Expanded(child: Text(label, style: context.type.titleMedium)),
+    ],
+  );
+}
+
+class _PreferenceRow extends StatelessWidget {
+  const _PreferenceRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.valueColor,
+  });
+
+  final NevIcons icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 58),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              IconTile(icon, size: 36),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.type.titleSmall),
+                    Text(
+                      subtitle,
+                      style: context.type.bodySmall?.copyWith(
+                        color: context.palette.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (valueColor case final swatch?) ...[
+                const SizedBox(width: 8),
+                CircleAvatar(radius: 8, backgroundColor: swatch),
+              ],
+              const SizedBox(width: 6),
+              NevIcon(
+                NevIcons.chevronRight,
+                size: 17,
+                color: context.palette.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

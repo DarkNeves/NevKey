@@ -2,7 +2,7 @@
 
 NevKey é um gerenciador de senhas e cofre digital offline para Android, escrito em Flutter e Dart, com interface em português brasileiro.
 
-**Etapa 04 · cofre local e interface refinada.** Crie a senha mestra, desbloqueie o cofre vazio e adicione contas. Os dados são armazenados de forma criptografada no Android. Em Segurança do cofre, configure biometria forte, bloqueio automático e backup manual. O Cofre oferece cartões flutuantes, formulários por serviço e um tema personalizável. Com biometria forte habilitada, o Android pode solicitá-la automaticamente ao abrir o cofre. Use dados fictícios enquanto a revisão independente estiver pendente.
+**Etapa 05 · identidade visual do cofre.** Crie a senha mestra, desbloqueie o cofre vazio e adicione contas. Os dados são armazenados de forma criptografada no Android. Em Segurança do cofre, configure biometria forte, bloqueio automático e backup manual. O Cofre oferece detalhes centralizados, acesso rápido aos favoritos, formulários por serviço e personalização de tema. A entrada usa uma composição vetorial local e a cápsula acompanha a seleção de forma contínua. Com biometria forte habilitada, o Android pode solicitá-la automaticamente ao abrir o cofre. Use dados fictícios enquanto a revisão independente estiver pendente.
 
 ## Executar no Android
 

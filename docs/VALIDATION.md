@@ -1,5 +1,23 @@
 # Validação
 
+## Etapa 05 · 0.5.0-dev.1+6
+
+### Verificação no computador
+
+- `flutter analyze --no-pub` passou sem apontamentos e `flutter test --no-pub` aprovou os 30 testes do projeto. O repositório não contém uma suíte `integration_test`.
+- Foi verificado que o indicador retoma sua posição durante trocas rápidas. O teste do detalhe conferiu a centralização com e sem teclado, desfoque nos primeiros quadros, fechamento sincronizado, desfoque único sob a confirmação e dimensões iguais nas ações.
+- As regressões cobrem primeiro acesso, ocultação da senha quando o foco muda, biometria automática e cancelamento em teste, bloqueio durante a entrada de um modal, favoritos, busca, cadastro, temas, movimento reduzido, texto ampliado e segurança do armazenamento. As imagens do Cofre, detalhe, Configurações e desbloqueio foram renderizadas no computador com registros fictícios.
+
+### Instalação no Samsung
+
+O pacote `br.com.nevkey`, código 6, foi compilado localmente e conferido com a chave de desenvolvimento da Etapa 04. O Android aceitou a atualização por `adb install -r`, preservando a instalação e a área de dados. Conforme solicitado, o aplicativo ficou fechado no Samsung e as verificações pararam na instalação. Banco, codec, Keystore, regras de bloqueio e proteção de captura permanecem com a implementação da versão anterior.
+
+APK debug em `build/app/outputs/flutter-apk/app-debug.apk`. SHA-256 `BD2B4DCC17785DCADEC48E08D1F44BC736FE1DE0100EF3C02B948069E4B3DECD`. Ponto de restauração local `nevkey-pre-etapa-05` no commit `6cf394a`.
+
+### Desempenho
+
+A revisão de composição reduziu o sigma dos modais e da cápsula, removeu o desfoque dos avisos e evitou a camada de opacidade acima do filtro de fundo. O comparativo numérico com a Etapa 04 depende de nova medição no aparelho. Profile, TalkBack e testes funcionais no Samsung ficaram fora desta validação a pedido do usuário.
+
 ## Etapa 04 · 0.4.0-dev.1+5
 
 ### Análise, testes e APK

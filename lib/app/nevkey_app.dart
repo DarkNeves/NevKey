@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
 import '../core/design_system/nev_overlays.dart';
-import '../core/design_system/surfaces.dart';
 import '../features/settings/appearance_preferences.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../core/security/vault_session.dart';
@@ -92,9 +91,7 @@ class _NevKeyAppState extends State<NevKeyApp> {
             : const Duration(milliseconds: 200),
         home: session.controller == null
             ? UnlockScreen(session: session, booting: _booting)
-            : NevEntrance(
-                child: NevKeyShell(preferences: preferences, session: session),
-              ),
+            : NevKeyShell(preferences: preferences, session: session),
       );
     },
   );

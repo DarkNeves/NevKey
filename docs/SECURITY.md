@@ -32,6 +32,8 @@ As contas ficam fora de SharedPreferences e de índices persistentes de pesquisa
 
 A listagem mantém senha e PIN fora da renderização. A abertura do detalhe inicializa seus segredos como ocultos. A troca de rota de sessão remove os modais e o estado de revelação. Avisos internos usam mensagens genéricas. O Android continua protegendo a janela com `FLAG_SECURE`.
 
+Os campos da senha mestra iniciam ocultos. A ação de visibilidade é local ao campo. O campo volta a ficar oculto quando perde o foco ou é desativado, com seleção de texto desativada enquanto a senha está visível. As transições dos modais pertencem à sessão e são removidas no bloqueio.
+
 ## Revisão técnica
 
 | Referência | Verificação e limites |
