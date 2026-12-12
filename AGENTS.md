@@ -12,6 +12,14 @@
 - Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 
+## Design system e revisão de interface
+
+- Antes de criar, alterar ou revisar qualquer interface, consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), use obrigatoriamente as Skills `$apple-hig` e `$apple-design` e examine os componentes e fluxos equivalentes do NevKey. Registre as diretrizes que orientaram as decisões na revisão da mudança.
+- Projete cada tela como parte de um fluxo. Compare hierarquia, densidade, estados, navegação e ações com as telas relacionadas. Mantenha a identidade visual das funcionalidades existentes ao introduzir novas funcionalidades.
+- Use os tokens e componentes de `lib/core/design_system` em todas as telas. Evolua o componente compartilhado quando faltar uma variante recorrente. Concentre cores, espaçamentos, tipografia, tamanhos, bordas, elevação e movimento no tema ou no componente responsável pelo padrão. Evite estilos genéricos, improvisados ou inconsistentes e exceções locais sem finalidade documentada.
+- Adapte ao Flutter os princípios de hierarquia, clareza, acessibilidade e movimento das referências da Apple. Mantenha as convenções do Android, os controles nativos, a identidade independente do NevKey, o azul de marca `#2C67C5` e as opções de personalização.
+- Aplique o checklist obrigatório do [design system](docs/DESIGN_SYSTEM.md#checklist-obrigatório-de-validação-visual) a toda mudança de interface. Registre as verificações realizadas e as que dependerem de um dispositivo. Use somente dados fictícios em testes e evidências.
+
 ## Dados de desenvolvimento
 
 - Use apenas contas e observações fictícias na versão de desenvolvimento. Use domínios reservados `.example` nas amostras.

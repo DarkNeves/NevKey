@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Em desenvolvimento
+
+- Documentação da arquitetura visual do NevKey, com uso obrigatório das Skills `apple-hig` e `apple-design`, checklist de validação e plano de redesign para aprovação.
+
 ## 0.5.0-dev.1 · 2026-12-06
 
 - Nova linguagem visual para entrada, cofre, cartões de conta e Configurações.
