@@ -13,14 +13,14 @@ class ScreenBody extends StatelessWidget {
       primary: false,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
-        constraints.maxWidth >= 700 ? 32 : 20,
-        14,
-        constraints.maxWidth >= 700 ? 32 : 20,
-        24 + MediaQuery.paddingOf(context).bottom,
+        NevSize.pageInset(constraints.maxWidth),
+        NevSpace.section,
+        NevSize.pageInset(constraints.maxWidth),
+        NevSpace.section + MediaQuery.paddingOf(context).bottom,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: NevSize.contentMax),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: children,
@@ -32,26 +32,43 @@ class ScreenBody extends StatelessWidget {
 }
 
 class ScreenHeading extends StatelessWidget {
-  const ScreenHeading({super.key, required this.title, required this.subtitle});
+  const ScreenHeading({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
   final String title;
-  final String subtitle;
+  final String? subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Semantics(
-        header: true,
-        child: Text(title, style: context.type.headlineLarge),
+      Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: context.type.headlineLarge),
+            ),
+          ),
+          if (trailing case final action?) ...[
+            const SizedBox(width: NevSpace.sm),
+            action,
+          ],
+        ],
       ),
-      const SizedBox(height: 6),
-      Text(
-        subtitle,
-        style: context.type.bodyMedium?.copyWith(
-          color: context.palette.onSurfaceVariant,
-          height: 1.4,
+      if (subtitle case final description?) ...[
+        const SizedBox(height: NevSpace.xs),
+        Text(
+          description,
+          style: context.type.bodyMedium?.copyWith(
+            color: context.palette.onSurfaceVariant,
+          ),
         ),
-      ),
+      ],
     ],
   );
 }
@@ -61,7 +78,7 @@ class Panel extends StatelessWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(NevSpace.lg),
     this.radius,
     this.tint,
     this.elevated = false,
@@ -79,28 +96,14 @@ class Panel extends StatelessWidget {
     final palette = context.palette;
     final corners = BorderRadius.circular(radius ?? tokens.radius);
     final surface = tokens.panel;
-    final light = Color.alphaBlend(
-      (tint ?? palette.onSurface).withValues(alpha: .036),
-      surface,
-    );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: corners,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [light, surface, surface],
-          stops: const [0, .48, 1],
-        ),
+        color: tint == null
+            ? surface
+            : Color.alphaBlend(tint!.withValues(alpha: .035), surface),
         border: Border.all(color: tokens.line),
-        boxShadow: [
-          if (elevated)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .14),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-        ],
+        boxShadow: elevated ? tokens.elevation(palette.brightness) : null,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -115,7 +118,7 @@ class Panel extends StatelessWidget {
 }
 
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.tint, this.size = 44});
+  const IconTile(this.icon, {super.key, this.tint, this.size = 40});
   final NevIcons icon;
   final Color? tint;
   final double size;
@@ -128,13 +131,151 @@ class IconTile extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: .13),
-          borderRadius: BorderRadius.circular(context.tokens.radius * .55),
+          color: color.withValues(alpha: .11),
+          borderRadius: BorderRadius.circular(
+            context.tokens.controlRadius * .75,
+          ),
         ),
-        child: NevIcon(icon, color: color, size: size * .46),
+        child: NevIcon(
+          icon,
+          color: color,
+          size: size < 38 ? NevSize.iconSmall : NevSize.icon,
+        ),
       ),
     );
   }
+}
+
+class NevListRow extends StatelessWidget {
+  const NevListRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.compact = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(context.tokens.controlRadius),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: NevSize.touch),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: compact ? NevSpace.sm : NevSpace.md,
+              horizontal: compact ? NevSpace.sm : NevSpace.md,
+            ),
+            child: Row(
+              children: [
+                if (leading case final icon?) ...[
+                  icon,
+                  SizedBox(width: compact ? NevSpace.sm : NevSpace.md),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: compact
+                            ? context.type.labelLarge
+                            : context.type.titleMedium,
+                      ),
+                      if (subtitle case final label? when label.isNotEmpty)
+                        Text(
+                          label,
+                          style: context.type.bodySmall?.copyWith(
+                            color: palette.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailing case final accessory?) ...[
+                  const SizedBox(width: NevSpace.sm),
+                  accessory,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NevStatus extends StatelessWidget {
+  const NevStatus({
+    super.key,
+    required this.title,
+    this.description,
+    this.icon,
+    this.action,
+    this.busy = false,
+    this.error = false,
+  });
+
+  final String title;
+  final String? description;
+  final NevIcons? icon;
+  final Widget? action;
+  final bool busy;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: busy || error,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (icon case final symbol?) ...[
+          Center(
+            child: IconTile(symbol, tint: error ? context.palette.error : null),
+          ),
+          const SizedBox(height: NevSpace.md),
+        ],
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: context.type.titleMedium?.copyWith(
+            color: error ? context.palette.error : null,
+          ),
+        ),
+        if (description case final text?) ...[
+          const SizedBox(height: NevSpace.xs),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: context.type.bodyMedium?.copyWith(
+              color: context.palette.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (busy && context.motion != Duration.zero) ...[
+          const SizedBox(height: NevSpace.md),
+          const ExcludeSemantics(child: LinearProgressIndicator(minHeight: 2)),
+        ],
+        if (action case final control?) ...[
+          const SizedBox(height: NevSpace.lg),
+          Center(child: control),
+        ],
+      ],
+    ),
+  );
 }
 
 class SectionTitle extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'vault_account.dart';
@@ -83,26 +84,7 @@ class ServiceBadge extends StatelessWidget {
     final ink = dark
         ? Color.lerp(base, Colors.white, .45)!
         : Color.lerp(base, Colors.black, .19)!;
-    final fill = Color.alphaBlend(
-      base.withValues(alpha: dark ? .20 : .105),
-      context.tokens.panel,
-    );
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .32),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.alphaBlend(ink.withValues(alpha: .09), fill), fill],
-          ),
-          border: Border.all(color: ink.withValues(alpha: .18)),
-        ),
-        child: NevIcon(icon, color: ink, size: size * .49),
-      ),
-    );
+    return IconTile(icon, tint: ink, size: size);
   }
 }
 

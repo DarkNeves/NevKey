@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/core/design_system/nev_icons.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -28,7 +29,6 @@ class GeneratorScreen extends StatefulWidget {
 class _GeneratorScreenState extends State<GeneratorScreen> {
   final _generator = PasswordGenerator();
   int _length = 16;
-  int _revision = 0;
   bool _lowercase = true;
   bool _uppercase = true;
   bool _numbers = true;
@@ -47,7 +47,6 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
     setState(() {
       update();
       _example = _newExample();
-      _revision++;
     });
     if (feedback) unawaited(widget.onFeedback());
   }
@@ -67,66 +66,79 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final spacing = context.tokens.spacing;
     return ScreenBody(
       children: [
         ScreenHeading(
           title: strings.generatorTitle,
           subtitle: strings.generatorSubtitle,
         ),
-        SizedBox(height: spacing + 6),
+        SizedBox(height: context.tokens.contentGap),
         Panel(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(NevSpace.xl),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              IconTile(NevIcons.shuffle, size: 40),
-              const SizedBox(height: 14),
-              Text(
-                strings.samplePassword,
-                style: context.type.labelSmall?.copyWith(
-                  color: context.palette.primary,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                ),
+              Row(
+                children: [
+                  const IconTile(NevIcons.keyRound),
+                  const SizedBox(width: NevSpace.md),
+                  Expanded(child: SectionTitle(strings.samplePassword)),
+                ],
               ),
-              const SizedBox(height: 8),
-              Semantics(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey(_revision),
-                  tween: Tween(begin: .5, end: 1),
-                  duration: context.motion,
-                  curve: context.tokens.curve,
-                  builder: (context, opacity, child) =>
-                      Opacity(opacity: opacity, child: child),
-                  child: Text(
-                    String.fromCharCodes(
-                      _example.runes.expand((character) => [character, 0x200B]),
-                    ),
-                    style: context.type.headlineSmall?.copyWith(
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: .3,
+              const SizedBox(height: NevSpace.lg),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.palette.surface,
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.controlRadius,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(NevSpace.lg),
+                  child: Semantics(
+                    label: _example,
+                    excludeSemantics: true,
+                    child: Text(
+                      String.fromCharCodes(
+                        _example.runes.expand(
+                          (character) => [character, 0x200B],
+                        ),
+                      ),
+                      style: context.type.titleLarge?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: .3,
+                      ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              if (widget.select)
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, _example),
-                  child: Text(strings.generatorUse),
-                )
-              else
-                OutlinedButton.icon(
-                  onPressed: _copy,
-                  icon: const NevIcon(NevIcons.copy, size: 18),
-                  label: Text(strings.generatorCopy),
-                ),
+              const SizedBox(height: NevSpace.lg),
+              NevActionStrip(
+                actions: [
+                  if (widget.select)
+                    NevAction(
+                      onTap: () => Navigator.pop(context, _example),
+                      label: strings.generatorUse,
+                    )
+                  else
+                    NevAction(
+                      onTap: _copy,
+                      icon: NevIcons.copy,
+                      label: strings.generatorCopy,
+                    ),
+                  NevAction(
+                    onTap: () => _change(() {}),
+                    icon: NevIcons.refreshCw,
+                    label: strings.newExample,
+                    tone: NevActionTone.accent,
+                  ),
+                ],
+              ),
             ],
           ),
         ),
-        SizedBox(height: spacing),
+        SizedBox(height: context.tokens.contentGap),
         Panel(
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
           child: Column(
@@ -195,13 +207,6 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
                 ),
             ],
           ),
-        ),
-        SizedBox(height: spacing),
-        FilledButton.icon(
-          onPressed: () => _change(() {}),
-          icon: const NevIcon(NevIcons.refreshCw, size: 18),
-          label: Text(strings.newExample),
-          style: FilledButton.styleFrom(minimumSize: const Size(56, 52)),
         ),
       ],
     );

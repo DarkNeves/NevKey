@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nevkey_theme.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_choice.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
@@ -218,10 +220,11 @@ class _AccountEditorState extends State<AccountEditor> {
     final listed = _visible.toList();
     return FeaturePage(
       title: widget.initial == null ? strings.newAccount : strings.editAccount,
-      footer: FilledButton.icon(
-        onPressed: _saving ? null : _save,
-        icon: const NevIcon(NevIcons.check, size: 19),
-        label: Text(_saving ? strings.vaultBusy : strings.saveAccount),
+      footer: NevAction(
+        onTap: _saving ? null : _save,
+        icon: NevIcons.check,
+        tone: NevActionTone.accent,
+        label: _saving ? strings.vaultBusy : strings.saveAccount,
       ),
       child: Form(
         key: _form,
@@ -229,7 +232,7 @@ class _AccountEditorState extends State<AccountEditor> {
           children: [
             if (_id == null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: TextFormField(
                   controller: _service,
                   key: const ValueKey('account-service'),
@@ -245,7 +248,7 @@ class _AccountEditorState extends State<AccountEditor> {
               )
             else
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: Row(
                   children: [
                     ServiceBadge(category: _category, serviceId: _id, size: 43),
@@ -261,7 +264,7 @@ class _AccountEditorState extends State<AccountEditor> {
               ),
             if (_legacyLabel)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: TextFormField(
                   key: const ValueKey('account-name'),
                   controller: _label,
@@ -274,7 +277,7 @@ class _AccountEditorState extends State<AccountEditor> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: NevSpace.md),
               child: NevSelector(
                 label: strings.accessMethod,
                 value: strings.signInLabel(_method),
@@ -297,7 +300,7 @@ class _AccountEditorState extends State<AccountEditor> {
             ),
             if (_id == 'bb')
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: NevSelector(
                   label: strings.bankIdKind,
                   value: _bbCpf ? strings.cpfField : strings.branchAndAccount,
@@ -317,7 +320,12 @@ class _AccountEditorState extends State<AccountEditor> {
                   },
                 ),
               ),
-            for (final field in listed) _field(strings, field),
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final field in listed) _field(strings, field)],
+              ),
+            ),
             const SizedBox(height: 2),
             IntrinsicHeight(
               child: Row(
@@ -380,7 +388,7 @@ class _AccountEditorState extends State<AccountEditor> {
     final bankPassword =
         field == VaultField.password && (_id == 'bb' || _id == 'nubank');
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: NevSpace.md),
       child: TextFormField(
         key: ValueKey('account-${field.name}'),
         controller: _fields[field],

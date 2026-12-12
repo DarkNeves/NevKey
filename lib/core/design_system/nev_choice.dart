@@ -22,14 +22,16 @@ class NevChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final radius = BorderRadius.circular(15);
+    final radius = BorderRadius.circular(context.tokens.controlRadius);
     final largeText = MediaQuery.textScalerOf(context).scale(13) > 17;
     return Semantics(
       selected: selected,
       label: label,
       button: true,
       child: AnimatedContainer(
-        constraints: BoxConstraints(minHeight: compact ? 48 : 50),
+        constraints: BoxConstraints(
+          minHeight: compact ? NevSize.touch : NevSize.action,
+        ),
         duration: context.motion,
         curve: context.tokens.curve,
         decoration: BoxDecoration(
@@ -60,7 +62,7 @@ class NevChoice extends StatelessWidget {
                       if (!largeText || !compact)
                         NevIcon(
                           icon,
-                          size: compact ? 14 : 17,
+                          size: compact ? NevSize.iconSmall : NevSize.icon,
                           color: selected
                               ? palette.primary
                               : palette.onSurfaceVariant,
@@ -68,8 +70,6 @@ class NevChoice extends StatelessWidget {
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: context.type.labelMedium?.copyWith(
                           color: selected
                               ? palette.onPrimaryContainer

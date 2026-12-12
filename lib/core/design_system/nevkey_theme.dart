@@ -1,6 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/settings/appearance_preferences.dart';
+import 'appearance.dart';
+
+abstract final class NevSpace {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const section = 24.0;
+  static const wide = 32.0;
+}
+
+abstract final class NevSize {
+  static const iconSmall = 16.0;
+  static const icon = 20.0;
+  static const iconLarge = 24.0;
+  static const touch = 48.0;
+  static const action = 52.0;
+  static const contentMax = 760.0;
+  static const dockMax = 352.0;
+  static const railAt = 720.0;
+  static const railExpandedAt = 1060.0;
+  static const dialogMax = 496.0;
+  static const pill = 100.0;
+  static const outline = 1.0;
+  static const focusOutline = 2.0;
+
+  static double pageInset(double width) => width >= railAt
+      ? NevSpace.wide
+      : width < 360
+      ? NevSpace.lg
+      : NevSpace.xl;
+}
+
+abstract final class NevMotion {
+  static const feedback = Duration(milliseconds: 110);
+  static const themeChange = Duration(milliseconds: 200);
+  static const resultNotice = Duration(seconds: 3);
+  static const pageOrigin = Offset(.018, .008);
+  static const overlayOrigin = Offset(0, .022);
+}
 
 @immutable
 class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
@@ -29,6 +69,20 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
   final Color glow;
   final Color glass;
   final double blur;
+
+  double get controlRadius => radius * .68;
+  double get modalRadius => radius + NevSpace.xs;
+  double get contentGap => spacing + NevSpace.sm;
+
+  List<BoxShadow> elevation(Brightness brightness) => [
+    BoxShadow(
+      color: Colors.black.withValues(
+        alpha: brightness == Brightness.dark ? .30 : .10,
+      ),
+      blurRadius: NevSpace.xl,
+      offset: const Offset(0, NevSpace.xs),
+    ),
+  ];
 
   @override
   NevKeyTokens copyWith({
@@ -94,9 +148,9 @@ abstract final class NevKeyTheme {
     final style = appearance.style;
     final seed = appearance.customAccent ?? appearance.accent.color;
     final (radius, spacing, millis, curve, blur, strength) = switch (style) {
-      VisualStyle.classic => (24.0, 16.0, 225, Curves.easeOutCubic, 17.0, .13),
-      VisualStyle.minimal => (15.0, 13.0, 160, Curves.easeOut, 14.0, .07),
-      VisualStyle.express => (32.0, 19.0, 275, Curves.easeOutQuart, 21.0, .21),
+      VisualStyle.classic => (24.0, 16.0, 225, Curves.easeOutCubic, 9.0, .065),
+      VisualStyle.minimal => (15.0, 13.0, 160, Curves.easeOut, 7.0, .035),
+      VisualStyle.express => (32.0, 19.0, 275, Curves.easeOutQuart, 11.0, .10),
     };
     final highlight = HSLColor.fromColor(seed)
         .withSaturation(.86)
@@ -139,15 +193,15 @@ abstract final class NevKeyTheme {
       motion: Duration(milliseconds: millis),
       curve: curve,
       line: line,
-      panel: Color.lerp(panel, highlight, dark ? .035 : .012)!,
-      hero: Color.lerp(const Color(0xFF081B4B), highlight, .36)!,
-      heroEnd: Color.lerp(highlight, const Color(0xFF214BFF), .24)!,
-      glow: highlight.withValues(alpha: strength * (dark ? 2.8 : 1.6)),
+      panel: panel,
+      hero: const Color(0xFF0A182B),
+      heroEnd: Color.lerp(const Color(0xFF314D78), highlight, .4)!,
+      glow: highlight.withValues(alpha: strength * (amoled ? .35 : 1)),
       glass: Color.lerp(
         panel,
         highlight,
         dark ? .07 : .025,
-      )!.withValues(alpha: style == VisualStyle.minimal ? .91 : .83),
+      )!.withValues(alpha: style == VisualStyle.minimal ? .96 : .91),
       blur: blur,
     );
     final theme = ThemeData(
@@ -158,7 +212,7 @@ abstract final class NevKeyTheme {
       extensions: [tokens],
     );
     final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(radius * .74),
+      borderRadius: BorderRadius.circular(tokens.controlRadius),
       borderSide: BorderSide(color: line),
     );
     return theme.copyWith(
@@ -167,14 +221,30 @@ abstract final class NevKeyTheme {
           fontSize: style == VisualStyle.express ? 40 : 36,
           fontWeight: FontWeight.w800,
           height: 1.09,
-          letterSpacing: -1.65,
+          letterSpacing: -1.35,
         ),
         titleLarge: theme.textTheme.titleLarge?.copyWith(
+          fontSize: 22,
+          height: 1.18,
           fontWeight: FontWeight.w800,
           letterSpacing: -.55,
         ),
         titleMedium: theme.textTheme.titleMedium?.copyWith(
+          fontSize: 16,
+          height: 1.25,
           fontWeight: FontWeight.w800,
+        ),
+        bodyLarge: theme.textTheme.bodyLarge?.copyWith(
+          fontSize: 16,
+          height: 1.42,
+        ),
+        bodyMedium: theme.textTheme.bodyMedium?.copyWith(
+          fontSize: 14,
+          height: 1.42,
+        ),
+        bodySmall: theme.textTheme.bodySmall?.copyWith(
+          fontSize: 12,
+          height: 1.42,
         ),
         labelLarge: theme.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w800,
@@ -187,23 +257,25 @@ abstract final class NevKeyTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 50),
+          minimumSize: const Size(NevSize.touch, NevSize.action),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radius * .72),
+            borderRadius: BorderRadius.circular(tokens.controlRadius),
           ),
         ),
       ),
+      dividerTheme: DividerThemeData(color: line, thickness: NevSize.outline),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: tokens.panel,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 15,
+          horizontal: NevSpace.lg,
+          vertical: NevSpace.md,
         ),
         border: fieldBorder,
         enabledBorder: fieldBorder,
         focusedBorder: fieldBorder.copyWith(
-          borderSide: BorderSide(color: scheme.primary, width: 2),
+          borderSide: const BorderSide(width: NevSize.focusOutline)
+              .copyWith(color: scheme.primary),
         ),
       ),
       chipTheme: theme.chipTheme.copyWith(

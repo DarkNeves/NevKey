@@ -172,7 +172,7 @@ class _AccountDetailState extends State<AccountDetail> {
               serviceId: fields.serviceId,
               size: 47,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: NevSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +222,10 @@ class _AccountDetailState extends State<AccountDetail> {
               const SizedBox(height: 6),
             ],
             for (final entry in details.entries)
-              if (entry.value.isNotEmpty) _field(entry.key, entry.value),
+              if (entry.value.isNotEmpty) ...[
+                const Divider(height: NevSize.outline),
+                _field(entry.key, entry.value),
+              ],
             if (fields.notes.isNotEmpty) ...[
               const Divider(),
               Text(strings.storedNotes, style: context.type.labelLarge),
@@ -285,16 +288,19 @@ class _AccountDetailState extends State<AccountDetail> {
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
+            padding: const EdgeInsets.symmetric(vertical: NevSpace.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: context.type.labelLarge),
                 Text(
-                  !field.secret || revealed ? value : '••••••••••',
-                  style: context.type.bodyMedium?.copyWith(
+                  label,
+                  style: context.type.labelMedium?.copyWith(
                     color: context.palette.onSurfaceVariant,
                   ),
+                ),
+                Text(
+                  !field.secret || revealed ? value : '••••••••••',
+                  style: context.type.bodyLarge,
                 ),
               ],
             ),
@@ -310,7 +316,10 @@ class _AccountDetailState extends State<AccountDetail> {
                 _revealed.add(field);
               }
             }),
-            icon: NevIcon(revealed ? NevIcons.eyeOff : NevIcons.eye, size: 19),
+            icon: NevIcon(
+              revealed ? NevIcons.eyeOff : NevIcons.eye,
+              size: NevSize.icon,
+            ),
           ),
         IconButton(
           tooltip: switch (field) {
@@ -320,7 +329,7 @@ class _AccountDetailState extends State<AccountDetail> {
             _ => strings.copyField(label),
           },
           onPressed: () => _copy(field, value),
-          icon: const NevIcon(NevIcons.copy, size: 19),
+          icon: const NevIcon(NevIcons.copy, size: NevSize.icon),
         ),
       ],
     );

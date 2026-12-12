@@ -133,7 +133,7 @@ class _VaultScreenState extends State<VaultScreen> {
             },
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: NevSpace.sm),
         Expanded(
           child: NevChoice(
             key: const ValueKey('filter-favorite'),
@@ -147,7 +147,7 @@ class _VaultScreenState extends State<VaultScreen> {
             },
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: NevSpace.sm),
         Expanded(
           child: NevChoice(
             key: const ValueKey('filter-category'),
@@ -208,7 +208,10 @@ class _VaultScreenState extends State<VaultScreen> {
             .toList();
         return LayoutBuilder(
           builder: (context, constraints) {
-            final margin = math.max(18.0, (constraints.maxWidth - 760) / 2);
+            final margin = math.max(
+              NevSize.pageInset(constraints.maxWidth),
+              (constraints.maxWidth - NevSize.contentMax) / 2,
+            );
             final sideBySide =
                 constraints.maxWidth - 2 * margin >= 340 &&
                 MediaQuery.textScalerOf(context).scale(14) <= 18;
@@ -220,18 +223,18 @@ class _VaultScreenState extends State<VaultScreen> {
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   slivers: [
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(margin, 10, margin, 0),
+                      padding: EdgeInsets.fromLTRB(
+                        margin,
+                        NevSpace.section,
+                        margin,
+                        0,
+                      ),
                       sliver: SliverList.list(
                         children: [
-                          if (context.motion == Duration.zero)
-                            heading
-                          else
-                            AnimatedSize(
-                              alignment: Alignment.topCenter,
-                              duration: context.motion,
-                              curve: context.tokens.curve,
-                              child: heading,
-                            ),
+                          if (!searching) ...[
+                            heading,
+                            const SizedBox(height: NevSpace.lg),
+                          ],
                           NevField(
                             fieldKey: const ValueKey('vault-search'),
                             controller: _search,
@@ -247,12 +250,12 @@ class _VaultScreenState extends State<VaultScreen> {
                                     icon: const NevIcon(NevIcons.x, size: 18),
                                   ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: NevSpace.sm),
                           _filters(strings),
                           if (pinned.isNotEmpty) ...[
-                            const SizedBox(height: 19),
+                            const SizedBox(height: NevSpace.section),
                             SectionTitle(strings.vaultPinned),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: NevSpace.sm),
                             if (sideBySide && pinned.length > 1)
                               Row(
                                 children: [
@@ -281,9 +284,9 @@ class _VaultScreenState extends State<VaultScreen> {
                                 ),
                           ],
                           if (accounts.isNotEmpty) ...[
-                            const SizedBox(height: 20),
+                            const SizedBox(height: NevSpace.section),
                             SectionTitle(strings.vaultSection),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: NevSpace.sm),
                           ] else
                             const SizedBox(height: 14),
                         ],
@@ -303,25 +306,36 @@ class _VaultScreenState extends State<VaultScreen> {
                                 searching: searching,
                                 favorites: _favorites,
                                 category: _category,
+                                onAdd: widget.showAddButton ? _add : null,
                                 onReset:
                                     searching || _favorites || _category != null
                                     ? _reset
                                     : null,
                               ),
                             )
-                          : SliverList.builder(
-                              itemCount: accounts.length,
-                              itemBuilder: (context, index) {
-                                final account = accounts[index];
-                                return Padding(
-                                  key: ValueKey(account.id),
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: _AccountTile(
+                          : DecoratedSliver(
+                              decoration: BoxDecoration(
+                                color: context.tokens.panel,
+                                border: Border.all(color: context.tokens.line),
+                                borderRadius: BorderRadius.circular(
+                                  context.tokens.radius,
+                                ),
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: accounts.length,
+                                separatorBuilder: (_, _) => const Divider(
+                                  height: NevSize.outline,
+                                  indent: 64,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final account = accounts[index];
+                                  return _AccountTile(
+                                    key: ValueKey(account.id),
                                     account: account,
                                     onTap: () => _open(account),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
                     ),
                   ],
@@ -330,18 +344,11 @@ class _VaultScreenState extends State<VaultScreen> {
                   PositionedDirectional(
                     end: margin,
                     bottom: bottom + 12,
-                    child: FloatingActionButton(
+                    child: NevFloatingAction(
                       key: const ValueKey('vault-add'),
-                      heroTag: null,
-                      tooltip: strings.addAccount,
-                      onPressed: _add,
-                      backgroundColor: context.palette.primary,
-                      foregroundColor: context.palette.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(19),
-                      ),
-                      elevation: 3,
-                      child: const NevIcon(NevIcons.plus, size: 24),
+                      label: strings.addAccount,
+                      icon: NevIcons.plus,
+                      onTap: _add,
                     ),
                   ),
               ],
@@ -361,36 +368,16 @@ class _VaultHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 5, bottom: 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                strings.vaultTitle,
-                style: context.type.headlineLarge,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Tooltip(
-            message: strings.lockVault,
-            child: Panel(
-              radius: 15,
-              padding: EdgeInsets.zero,
-              child: IconButton(
-                onPressed: onLock,
-                icon: NevIcon(
-                  NevIcons.lock,
-                  size: 20,
-                  color: context.palette.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
-        ],
+    return ScreenHeading(
+      title: strings.vaultTitle,
+      trailing: Panel(
+        radius: context.tokens.controlRadius,
+        padding: EdgeInsets.zero,
+        child: IconButton(
+          tooltip: strings.lockVault,
+          onPressed: onLock,
+          icon: const NevIcon(NevIcons.lock, size: NevSize.icon),
+        ),
       ),
     );
   }
@@ -398,6 +385,7 @@ class _VaultHeading extends StatelessWidget {
 
 class _AccountTile extends StatelessWidget {
   const _AccountTile({
+    super.key,
     required this.account,
     required this.onTap,
     this.compact = false,
@@ -413,71 +401,32 @@ class _AccountTile extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final identifier = account.identifier;
     final palette = context.palette;
-    return Panel(
+    final row = NevListRow(
+      title: fields.service,
+      subtitle: identifier,
       onTap: onTap,
-      tint: compact ? palette.primary : vaultCategoryColor(fields.category),
-      radius: context.tokens.radius + (compact ? 0 : 2),
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 9 : 12,
-        vertical: compact ? 8 : 9,
+      compact: compact,
+      leading: ServiceBadge(
+        category: fields.category,
+        serviceId: fields.serviceId,
+        size: compact ? 32 : 40,
       ),
-      child: Row(
-        children: [
-          ServiceBadge(
-            category: fields.category,
-            serviceId: fields.serviceId,
-            size: compact ? 35 : 42,
-          ),
-          SizedBox(width: compact ? 8 : 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fields.service,
-                  maxLines: compact ? 1 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: compact
-                      ? context.type.labelLarge
-                      : context.type.titleMedium,
-                ),
-                if (identifier.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    identifier,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.bodySmall?.copyWith(
-                      color: palette.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (fields.favorite)
-            Tooltip(
-              message: strings.favoriteAccount,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: NevIcon(
-                  NevIcons.star,
-                  size: compact ? 13 : 16,
-                  color: palette.primary,
-                ),
+      trailing: fields.favorite
+          ? Semantics(
+              label: strings.favoriteAccount,
+              child: NevIcon(
+                NevIcons.star,
+                size: NevSize.iconSmall,
+                color: palette.primary,
               ),
-            ),
-          if (!compact) ...[
-            const SizedBox(width: 4),
-            NevIcon(
+            )
+          : NevIcon(
               NevIcons.chevronRight,
-              size: 17,
+              size: NevSize.iconSmall,
               color: palette.onSurfaceVariant,
             ),
-          ],
-        ],
-      ),
     );
+    return compact ? Panel(padding: EdgeInsets.zero, child: row) : row;
   }
 }
 
@@ -488,6 +437,7 @@ class _EmptyVault extends StatelessWidget {
     required this.favorites,
     required this.category,
     required this.onReset,
+    required this.onAdd,
   });
 
   final bool noAccounts;
@@ -495,6 +445,7 @@ class _EmptyVault extends StatelessWidget {
   final bool favorites;
   final AccountCategory? category;
   final VoidCallback? onReset;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -527,50 +478,27 @@ class _EmptyVault extends StatelessWidget {
       ),
       _ => (NevIcons.search, strings.emptyTitle, strings.emptyBody),
     };
+    final add = noAccounts && !searching && !favorites && category == null;
     return Panel(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          SizedBox(
-            width: 75,
-            height: 64,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Transform.rotate(
-                  angle: -.21,
-                  child: Container(
-                    width: 48,
-                    height: 49,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: context.tokens.line),
-                    ),
-                  ),
-                ),
-                IconTile(icon, size: 39),
-              ],
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: context.type.titleMedium,
-          ),
-          const SizedBox(height: 5),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: context.type.bodySmall?.copyWith(
-              color: context.palette.onSurfaceVariant,
-            ),
-          ),
-          if (onReset != null) ...[
-            const SizedBox(height: 12),
-            NevAction(label: strings.vaultResetFilters, onTap: onReset),
-          ],
-        ],
+      padding: const EdgeInsets.all(NevSpace.section),
+      child: NevStatus(
+        icon: icon,
+        title: title,
+        description: body,
+        action: onReset != null
+            ? NevAction(
+                label: strings.vaultResetFilters,
+                onTap: onReset,
+                inline: true,
+              )
+            : add && onAdd != null
+            ? NevAction(
+                label: strings.newAccount,
+                onTap: onAdd,
+                inline: true,
+                icon: NevIcons.plus,
+              )
+            : null,
       ),
     );
   }

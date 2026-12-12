@@ -20,6 +20,10 @@ Cápsula flutuante, superfícies neutras, detalhes em cartões, catálogo declar
 
 Entrada vetorial, acesso rápido no Cofre, configurações agrupadas, cartões com superfície iluminada, navegação de posição compartilhada e modais centralizados.
 
+## Etapa 06 · Redesign e sistema visual compartilhado
+
+Composição dos fluxos em torno de superfícies neutras, campos e ações compartilhados, navegação sem reinício da animação do conteúdo e adaptação às restrições do Android. [Design system](DESIGN_SYSTEM.md) · [Validação](VALIDATION.md)
+
 ## Próxima revisão · Qualidade e evolução
 
 - Completar as verificações físicas que exigem o proprietário do aparelho e realizar auditoria independente de segurança.

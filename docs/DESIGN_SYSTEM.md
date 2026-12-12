@@ -1,6 +1,6 @@
 # Design system do NevKey
 
-Este documento é a referência visual oficial do NevKey para Flutter no Android. Antes de criar, alterar ou revisar uma interface, consulte `$apple-hig` e `$apple-design`, compare a mudança com as telas vizinhas e aplique o checklist deste documento. A auditoria registra o código atual. Os padrões e as etapas de migração orientam a próxima implementação visual, que depende de aprovação.
+Este documento é a referência visual oficial do NevKey para Flutter no Android. Antes de criar, alterar ou revisar uma interface, consulte `$apple-hig` e `$apple-design`, compare a mudança com as telas vizinhas e aplique o checklist deste documento. A auditoria registra a linha de base da Etapa 05. Os padrões orientam a implementação e a evolução do redesign aprovado.
 
 ## Identidade e decisões de produto
 
@@ -22,7 +22,7 @@ Este documento é a referência visual oficial do NevKey para Flutter no Android
 
 Prefira `context.palette`, `context.type`, `context.tokens` e `context.motion` aos estilos manuais. Um valor recorrente pertence ao tema quando vale para vários componentes e ao componente quando define apenas sua geometria. Reserve aritmética local para dimensões que dependam da janela, dos insets ou do conteúdo. Ao introduzir uma exceção, documente a finalidade e mostre como a solução funciona nas telas relacionadas. Adicione um componente compartilhado quando houver um padrão de uso concreto.
 
-`NevKeyTheme` recebe hoje o modelo de aparência de Configurações. Na migração, deixe as preferências e a persistência de aparência na funcionalidade e exponha ao tema apenas o contrato visual. Preserve os valores e as chaves existentes.
+`NevKeyTheme` recebe o contrato visual de `appearance.dart` no design system. `AppearancePreferences` lê e grava as preferências em Configurações. Os nomes, valores e chaves existentes seguem o contrato anterior.
 
 ## Paleta, materiais e temas
 
@@ -42,7 +42,7 @@ A tabela registra as cores-base atuais. O tema resolve as variações finais de 
 
 ## Tipografia, espaço e geometria
 
-A hierarquia usa Manrope pelo `TextTheme`. A tabela propõe a escala explícita a consolidar na próxima implementação. Use tamanhos lógicos de texto do Flutter, que respeitam a escala do Android.
+A hierarquia usa Manrope pelo `TextTheme`. A tabela registra os papéis da escala. Use tamanhos lógicos de texto do Flutter, que respeitam a escala do Android. `NevSpace`, `NevSize` e `NevMotion` concentram dimensões fixas e tempos de transição, enquanto `NevKeyTokens` resolve as variações de tema e estilo.
 
 | Papel | Token Flutter | Tamanho / peso de referência |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ Use curvas e tempos compartilhados para estados equivalentes. Evite reiniciar tr
 - Use contraste mínimo de 4,5:1 para texto comum e 3:1 para texto grande, formas funcionais e indicadores de foco quando essenciais para reconhecer o controle. Confira todas as aparências e acentos representativos, incluindo hexadecimais muito claros ou escuros e superfícies com conteúdo atrás.
 - Exercite TalkBack, teclado, feedback tátil desligado e movimento reduzido. Use alternativa opaca quando contraste ou desempenho exigirem. Proteja segredos também na árvore semântica e nos avisos. [HIG › Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) · [Android Developers › Acessibilidade](https://developer.android.com/guide/topics/ui/accessibility/apps)
 
-## Auditoria do código atual
+## Auditoria anterior ao redesign
 
 Inspeção estática do Flutter e dos testes existentes. Os efeitos em contraste, legibilidade e desempenho precisam de verificação visual no Android na etapa de implementação.
 
@@ -141,7 +141,7 @@ Inspeção estática do Flutter e dos testes existentes. Os efeitos em contraste
 
 A base já oferece seletor e confirmação no mesmo sistema de modais, desfoque sincronizado, área segura, acessibilidade na seleção, proteção imediata no bloqueio e temas personalizáveis. Preserve esses comportamentos durante a consolidação.
 
-## Componentes a centralizar
+## Componentes compartilhados
 
 | Família | Ponto de partida e responsabilidade |
 | --- | --- |
@@ -151,7 +151,7 @@ A base já oferece seletor e confirmação no mesmo sistema de modais, desfoque 
 | Feedback e estados | Evolua `NevNoticeHost` e compartilhe a apresentação de vazio, progresso, erro contextual e operação em curso entre funcionalidades. |
 | Camadas e movimento | Concentre os papéis de elevação, desfoque e movimento em `NevKeyTokens`, `GlassSurface` e nas primitivas de transição. Deixe `FloatingDock`, o trilho e o vínculo com a sessão sob responsabilidade de `lib/app`. |
 
-## Plano de redesign para aprovação
+## Plano aprovado de redesign
 
 | Etapa | Entrega | Critério de saída |
 | --- | --- | --- |

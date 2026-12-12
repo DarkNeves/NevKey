@@ -79,12 +79,18 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await _launch(tester);
     final indicator = find.byKey(const ValueKey('dock-indicator'));
+    final tabFade = find.descendant(
+      of: find.byKey(const ValueKey('shell-content')),
+      matching: find.byType(FadeTransition),
+    );
     double position() =>
         tester.widget<Transform>(indicator).transform.getTranslation().x;
     final start = position();
     final width = tester.getSize(indicator).width;
     await tester.tap(find.byKey(const ValueKey('dock-destination-2')));
     await tester.pump();
+    expect(find.byKey(const ValueKey('theme-selector')), findsOneWidget);
+    expect(tabFade, findsNothing);
     await tester.pump(const Duration(milliseconds: 25));
     final moving = position();
     expect(moving, greaterThan(start));
@@ -97,6 +103,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(position(), closeTo(start, .01));
     expect(find.text('Seu cofre'), findsOneWidget);
+  });
+
+  test('mantém contraste dos papéis de leitura com acentos personalizados', () {
+    double contrast(Color first, Color second) {
+      final a = first.computeLuminance();
+      final b = second.computeLuminance();
+      return a >= b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
+    }
+
+    for (final (brightness, amoled) in [
+      (Brightness.light, false),
+      (Brightness.dark, false),
+      (Brightness.dark, true),
+    ]) {
+      for (final accent in [
+        ...AccentColor.values.map((value) => value.color),
+        Colors.black,
+        Colors.white,
+        const Color(0xFFFFFF00),
+      ]) {
+        final palette = NevKeyTheme.build(
+          (
+            theme: AppearanceTheme.system,
+            style: VisualStyle.classic,
+            accent: AccentColor.blue,
+            customAccent: accent,
+            haptics: true,
+          ),
+          brightness: brightness,
+          amoled: amoled,
+        ).colorScheme;
+        expect(
+          contrast(palette.onPrimary, palette.primary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          contrast(palette.onSurfaceVariant, palette.surfaceContainerLow),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          contrast(palette.onPrimaryContainer, palette.primaryContainer),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    }
   });
 
   testWidgets(
@@ -177,6 +228,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('master-password')), findsOneWidget);
   });
+
+  testWidgets(
+    'permite rolar as ações do detalhe com fonte ampliada e teclado',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 600);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _launch(tester);
+      await tester.scrollUntilVisible(
+        find.text('ceu.de.papel'),
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await _tap(tester, find.text('ceu.de.papel'));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final action = find.byKey(const ValueKey('detail-delete'));
+      await tester.ensureVisible(action);
+      await tester.pumpAndSettle();
+      expect(action.hitTestable(), findsOneWidget);
+    },
+  );
 
   testWidgets('mostra o primeiro acesso e permite ocultar a senha mestra', (
     tester,

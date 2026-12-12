@@ -88,7 +88,8 @@ class _NevKeyAppState extends State<NevKeyApp> {
         },
         themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 200),
+            : NevMotion.themeChange,
+        themeAnimationCurve: Curves.easeOutCubic,
         home: session.controller == null
             ? UnlockScreen(session: session, booting: _booting)
             : NevKeyShell(preferences: preferences, session: session),

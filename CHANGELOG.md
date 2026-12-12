@@ -1,8 +1,12 @@
 # Histórico de alterações
 
-## Em desenvolvimento
+## 0.6.0-dev.1 · 2026-12-12
 
-- Documentação da arquitetura visual do NevKey, com uso obrigatório das Skills `apple-hig` e `apple-design`, checklist de validação e plano de redesign para aprovação.
+- Abertura em painel de marca, primeiro acesso e desbloqueio compactos com teclado, e estados de carregamento e erro compartilhados.
+- Cofre com contas agrupadas por divisórias, favoritos em cartões neutros, nomes e identificadores em múltiplas linhas e ação de cadastro no estado vazio.
+- Cadastro, edição, detalhe, seletores, Gerador, Configurações, segurança e prévia de aparência reunidos na mesma família de superfícies, campos, linhas e ações.
+- Troca imediata do conteúdo das abas com indicador contínuo, cápsula translúcida, trilho adaptativo e ações que mudam para coluna com fonte ampliada.
+- Tokens compartilhados de tipografia, medidas, elevação e movimento. Documentação e critérios de implementação fundamentados em `apple-hig` e `apple-design`.
 
 ## 0.5.0-dev.1 · 2026-12-06
 

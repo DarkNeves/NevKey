@@ -6,6 +6,47 @@ import 'nevkey_theme.dart';
 
 enum NevActionTone { neutral, accent, danger }
 
+class NevFloatingAction extends StatelessWidget {
+  const NevFloatingAction({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final NevIcons icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: palette.primary,
+        borderRadius: BorderRadius.circular(context.tokens.controlRadius),
+        elevation: 2,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          overlayColor: WidgetStatePropertyAll(
+            palette.onPrimary.withValues(alpha: .16),
+          ),
+          child: SizedBox.square(
+            dimension: NevSize.action,
+            child: NevIcon(
+              icon,
+              size: NevSize.iconLarge,
+              color: palette.onPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class NevAction extends StatelessWidget {
   const NevAction({
     super.key,
@@ -32,7 +73,7 @@ class NevAction extends StatelessWidget {
     final tokens = context.tokens;
     final active = selected == true;
     final enabled = onTap != null;
-    final radius = BorderRadius.circular(tokens.radius * .72);
+    final radius = BorderRadius.circular(tokens.controlRadius);
     final ink = switch (tone) {
       NevActionTone.accent => palette.onPrimary,
       NevActionTone.danger => palette.error,
@@ -50,7 +91,7 @@ class NevAction extends StatelessWidget {
     final color = enabled ? ink : palette.onSurfaceVariant;
     final iconWidget = icon == null
         ? null
-        : NevIcon(icon!, size: 18, color: color);
+        : NevIcon(icon!, size: NevSize.icon, color: color);
     final title = Text(
       label,
       textAlign: TextAlign.center,
@@ -61,9 +102,14 @@ class NevAction extends StatelessWidget {
       enabled: enabled,
       toggled: selected,
       child: AnimatedContainer(
-        duration: context.motion,
+        duration: context.motion == Duration.zero
+            ? Duration.zero
+            : NevMotion.feedback,
         curve: tokens.curve,
-        constraints: BoxConstraints(minHeight: stacked ? 58 : 48),
+        constraints: BoxConstraints(
+          minHeight: stacked ? 58 : NevSize.action,
+          minWidth: NevSize.touch,
+        ),
         decoration: BoxDecoration(
           borderRadius: radius,
           color: enabled ? background : tokens.panel,
@@ -86,6 +132,7 @@ class NevAction extends StatelessWidget {
               ),
               child: Center(
                 widthFactor: inline ? 1 : null,
+                heightFactor: 1,
                 child: stacked
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
@@ -117,16 +164,32 @@ class NevActionStrip extends StatelessWidget {
   final List<NevAction> actions;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, action) in actions.indexed) ...[
-          if (index > 0) const SizedBox(width: 6),
-          Expanded(child: action),
-        ],
-      ],
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaledLabel = MediaQuery.textScalerOf(context).scale(14);
+      if (constraints.maxWidth < actions.length * 72 || scaledLabel > 21) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, action) in actions.indexed) ...[
+              if (index > 0) const SizedBox(height: NevSpace.sm),
+              action,
+            ],
+          ],
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, action) in actions.indexed) ...[
+              if (index > 0) const SizedBox(width: NevSpace.sm),
+              Expanded(child: action),
+            ],
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -136,7 +199,7 @@ class NevField extends StatefulWidget {
     this.fieldKey,
     required this.controller,
     required this.label,
-    required this.icon,
+    this.icon,
     this.enabled = true,
     this.secret = false,
     this.canReveal = false,
@@ -148,7 +211,7 @@ class NevField extends StatefulWidget {
   final Key? fieldKey;
   final TextEditingController controller;
   final String label;
-  final NevIcons icon;
+  final NevIcons? icon;
   final bool enabled;
   final bool secret;
   final bool canReveal;
@@ -188,7 +251,7 @@ class _NevFieldState extends State<NevField> {
     final palette = context.palette;
     final tokens = context.tokens;
     final focused = _focus.hasFocus;
-    final edge = BorderRadius.circular(tokens.radius * .76);
+    final edge = BorderRadius.circular(tokens.controlRadius);
     return AnimatedContainer(
       duration: context.motion,
       curve: tokens.curve,
@@ -203,7 +266,10 @@ class _NevFieldState extends State<NevField> {
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: edge,
-        border: Border.all(color: focused ? palette.primary : tokens.line),
+        border: Border.all(
+          color: focused ? palette.primary : tokens.line,
+          width: focused ? NevSize.focusOutline : NevSize.outline,
+        ),
       ),
       child: TextField(
         key: widget.fieldKey,
@@ -224,17 +290,20 @@ class _NevFieldState extends State<NevField> {
           focusedBorder: InputBorder.none,
           disabledBorder: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(
-            vertical: widget.compact ? 13 : 16,
+            vertical: widget.compact ? NevSpace.md : NevSpace.lg,
+            horizontal: widget.icon == null ? NevSpace.lg : 0,
           ),
           labelText: widget.label,
           floatingLabelBehavior: widget.compact
               ? FloatingLabelBehavior.never
               : FloatingLabelBehavior.auto,
-          prefixIcon: NevIcon(
-            widget.icon,
-            size: 19,
-            color: focused ? palette.primary : palette.onSurfaceVariant,
-          ),
+          prefixIcon: widget.icon == null
+              ? null
+              : NevIcon(
+                  widget.icon!,
+                  size: NevSize.icon,
+                  color: focused ? palette.primary : palette.onSurfaceVariant,
+                ),
           suffixIcon: widget.canReveal
               ? IconButton(
                   tooltip: _revealed
@@ -248,7 +317,7 @@ class _NevFieldState extends State<NevField> {
                         },
                   icon: NevIcon(
                     _revealed ? NevIcons.eyeOff : NevIcons.eye,
-                    size: 19,
+                    size: NevSize.icon,
                   ),
                 )
               : widget.trailing,

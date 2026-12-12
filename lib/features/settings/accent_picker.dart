@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -113,6 +114,10 @@ class _AccentPickerState extends State<AccentPicker> {
                   selected: !_custom && accent == _preset,
                   child: IconButton(
                     tooltip: accentName(strings, accent),
+                    constraints: const BoxConstraints.tightFor(
+                      width: NevSize.touch,
+                      height: NevSize.touch,
+                    ),
                     onPressed: () => _selectPreset(accent),
                     icon: Container(
                       width: 31,
@@ -193,25 +198,14 @@ class _AccentPickerState extends State<AccentPicker> {
             data: sampleTheme,
             child: Builder(
               builder: (context) => Panel(
-                child: Row(
-                  children: [
-                    IconTile(NevIcons.keyRound, size: 40),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        strings.colorPreview,
-                        style: context.type.titleSmall,
-                      ),
-                    ),
-                    Container(
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: context.palette.primary,
-                      ),
-                    ),
-                  ],
+                padding: EdgeInsets.zero,
+                child: NevListRow(
+                  leading: const IconTile(NevIcons.keyRound),
+                  title: strings.colorPreview,
+                  trailing: CircleAvatar(
+                    radius: NevSpace.sm,
+                    backgroundColor: context.palette.primary,
+                  ),
                 ),
               ),
             ),
@@ -227,11 +221,13 @@ class _AccentPickerState extends State<AccentPicker> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
-          onPressed: !_valid
+        NevAction(
+          inline: true,
+          tone: NevActionTone.accent,
+          onTap: !_valid
               ? null
               : () => Navigator.pop(context, (preset: _preset, custom: custom)),
-          child: Text(strings.applyColor),
+          label: strings.applyColor,
         ),
       ],
     );

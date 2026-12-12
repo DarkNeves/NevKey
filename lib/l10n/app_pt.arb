@@ -142,7 +142,7 @@
   "deleteBody": "A conta será removida do cofre.",
   "noAccountsBody": "Adicione um acesso para começar.",
   "formNotice": "Os dados salvos neste formulário serão criptografados.",
-  "samplePassword": "SENHA GERADA",
+  "samplePassword": "Senha gerada",
   "exampleOnly": "",
   "newExample": "Gerar nova senha",
   "lowercase": "Minúsculas",

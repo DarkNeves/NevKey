@@ -40,45 +40,28 @@ class GlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final corners = BorderRadius.circular(radius);
     final tokens = context.tokens;
-    final sigma = tokens.blur * .53;
+    final palette = context.palette;
+    final blur = liveBlur && !MediaQuery.highContrastOf(context);
+    Widget surface = DecoratedBox(
+      decoration: BoxDecoration(
+        color: blur ? tokens.glass : tokens.panel,
+        borderRadius: corners,
+        border: Border.all(color: tokens.line),
+      ),
+      child: child,
+    );
+    if (blur) {
+      surface = BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: tokens.blur, sigmaY: tokens.blur),
+        child: surface,
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: corners,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .15),
-            blurRadius: 13,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        boxShadow: liveBlur ? tokens.elevation(palette.brightness) : null,
       ),
-      child: ClipRRect(
-        borderRadius: corners,
-        child: BackdropFilter(
-          enabled: liveBlur,
-          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.alphaBlend(
-                    context.palette.onSurface.withValues(alpha: .055),
-                    tokens.glass,
-                  ),
-                  tokens.glass,
-                ],
-              ),
-              borderRadius: corners,
-              border: Border.all(
-                color: context.palette.primary.withValues(alpha: .31),
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      child: ClipRRect(borderRadius: corners, child: surface),
     );
   }
 }
@@ -98,7 +81,7 @@ Future<T?> pushNevKeyPage<T>(BuildContext context, Widget page) {
           opacity: motion,
           child: SlideTransition(
             position: motion.drive(
-              Tween(begin: const Offset(.022, .012), end: Offset.zero),
+              Tween(begin: NevMotion.pageOrigin, end: Offset.zero),
             ),
             child: child,
           ),
@@ -155,7 +138,10 @@ class FeaturePage extends StatelessWidget {
           ? IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => Navigator.maybePop(context),
-              icon: const NevIcon(NevIcons.chevronLeft, size: 24),
+              icon: const NevIcon(
+                NevIcons.chevronLeft,
+                size: NevSize.iconLarge,
+              ),
             )
           : null,
     ),
@@ -177,9 +163,14 @@ class FeaturePage extends StatelessWidget {
             alignment: Alignment.bottomCenter,
             heightFactor: 1,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
+              constraints: const BoxConstraints(maxWidth: NevSize.contentMax),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 5, 20, 9),
+                padding: const EdgeInsets.fromLTRB(
+                  NevSpace.xl,
+                  NevSpace.xs,
+                  NevSpace.xl,
+                  NevSpace.sm,
+                ),
                 child: SizedBox(width: double.infinity, child: content),
               ),
             ),

@@ -52,12 +52,17 @@ Future<T?> showNevOverlay<T>(
                 child: Align(
                   alignment: Alignment.center,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 496),
+                    constraints: const BoxConstraints(
+                      maxWidth: NevSize.dialogMax,
+                    ),
                     child: FadeTransition(
                       opacity: progress,
                       child: SlideTransition(
                         position: progress.drive(
-                          Tween(begin: const Offset(0, .028), end: Offset.zero),
+                          Tween(
+                            begin: NevMotion.overlayOrigin,
+                            end: Offset.zero,
+                          ),
                         ),
                         child: ScaleTransition(
                           scale: progress.drive(Tween(begin: .976, end: 1.0)),
@@ -132,33 +137,43 @@ class NevDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Panel(
     key: const ValueKey('nev-overlay-card'),
-    radius: context.tokens.radius + 7,
+    radius: context.tokens.modalRadius,
     elevated: true,
-    tint: context.palette.primary,
-    padding: const EdgeInsets.fromLTRB(16, 17, 16, 14),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: DefaultTextStyle(
-            style: context.type.titleLarge!,
-            child: title,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Flexible(child: SingleChildScrollView(child: content)),
-        if (actionBar != null || actions.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          actionBar ??
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: 6,
-                children: actions,
+    padding: const EdgeInsets.all(NevSpace.lg),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+        final scrollTogether = largeText || constraints.maxHeight < 320;
+        final card = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: DefaultTextStyle(
+                style: context.type.titleLarge!,
+                child: title,
               ),
-        ],
-      ],
+            ),
+            const SizedBox(height: NevSpace.md),
+            if (scrollTogether)
+              content
+            else
+              Flexible(child: SingleChildScrollView(child: content)),
+            if (actionBar != null || actions.isNotEmpty) ...[
+              const SizedBox(height: NevSpace.md),
+              actionBar ??
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: NevSpace.sm,
+                    overflowSpacing: NevSpace.xs,
+                    children: actions,
+                  ),
+            ],
+          ],
+        );
+        return scrollTogether ? SingleChildScrollView(child: card) : card;
+      },
     ),
   );
 }
@@ -178,12 +193,12 @@ Future<T?> pickNevOption<T>(
       children: [
         for (final option in options)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: NevSpace.xs),
             child: Semantics(
               selected: option.value == selected,
               button: true,
               child: Panel(
-                radius: 14,
+                radius: context.tokens.controlRadius,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 11,
                   vertical: 7,
@@ -191,7 +206,7 @@ Future<T?> pickNevOption<T>(
                 tint: option.value == selected ? context.palette.primary : null,
                 onTap: () => Navigator.pop(context, option.value),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 34),
+                  constraints: const BoxConstraints(minHeight: NevSize.touch),
                   child: Row(
                     children: [
                       if (leading?.call(option.value) case final icon?) ...[
@@ -285,8 +300,8 @@ class _NevNoticeHostState extends State<NevNoticeHost> {
     if (_notice == next) return;
     _timeout?.cancel();
     setState(() => _notice = next);
-    if (kind != NevNoticeKind.error) {
-      _timeout = Timer(const Duration(seconds: 3), _close);
+    if (kind == NevNoticeKind.success || kind == NevNoticeKind.info) {
+      _timeout = Timer(NevMotion.resultNotice, _close);
     }
   }
 
@@ -343,7 +358,6 @@ class _NevNoticeHostState extends State<NevNoticeHost> {
                             radius: 22,
                             elevated: true,
                             padding: EdgeInsets.zero,
-                            tint: context.palette.primary,
                             child: Material(
                               type: MaterialType.transparency,
                               borderRadius: BorderRadius.circular(22),

@@ -58,7 +58,6 @@ class SettingsScreen extends StatelessWidget {
       VisualStyle.minimal => strings.minimalDescription,
       VisualStyle.express => strings.expressDescription,
     };
-    final spacing = context.tokens.spacing;
 
     return ScreenBody(
       children: [
@@ -66,11 +65,10 @@ class SettingsScreen extends StatelessWidget {
           title: strings.settings,
           subtitle: strings.settingsSubtitle,
         ),
-        SizedBox(height: spacing + 10),
+        SizedBox(height: context.tokens.contentGap),
         SectionTitle(strings.appearance),
         const SizedBox(height: 9),
         Panel(
-          tint: context.palette.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -90,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                 ],
               ),
-              Divider(height: 25, color: context.tokens.line),
+              const Divider(height: NevSpace.section),
               _PreferenceLabel(
                 icon: NevIcons.layers,
                 label: strings.visualStyle,
@@ -118,27 +116,35 @@ class SettingsScreen extends StatelessWidget {
                   color: context.palette.onSurfaceVariant,
                 ),
               ),
-              Divider(height: 25, color: context.tokens.line),
-              _PreferenceRow(
+              const Divider(height: NevSpace.section),
+              NevListRow(
                 key: const ValueKey('accent-selector'),
-                icon: NevIcons.palette,
+                leading: const IconTile(NevIcons.palette),
                 title: strings.accent,
                 subtitle: appearance.customAccent == null
                     ? accentName(strings, appearance.accent)
                     : strings.colorCustom,
-                valueColor: appearance.customAccent ?? appearance.accent.color,
+                trailing: CircleAvatar(
+                  radius: NevSpace.sm,
+                  backgroundColor:
+                      appearance.customAccent ?? appearance.accent.color,
+                ),
                 onTap: () => _selectAccent(context, appearance),
               ),
             ],
           ),
         ),
-        SizedBox(height: spacing + 9),
+        SizedBox(height: context.tokens.contentGap),
         SectionTitle(strings.securityTitle),
         const SizedBox(height: 9),
         Panel(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: _PreferenceRow(
-            icon: NevIcons.shield,
+          child: NevListRow(
+            leading: const IconTile(NevIcons.shield),
+            trailing: const NevIcon(
+              NevIcons.chevronRight,
+              size: NevSize.iconSmall,
+            ),
             title: strings.securityOptions,
             subtitle: strings.securityDescription,
             onTap: () => pushNevKeyPage<void>(
@@ -147,7 +153,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: spacing + 9),
+        SizedBox(height: context.tokens.contentGap),
         SectionTitle(strings.preferencesTitle),
         const SizedBox(height: 9),
         Panel(
@@ -174,71 +180,13 @@ class _PreferenceLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      NevIcon(icon, size: 17, color: context.palette.primary),
+      NevIcon(
+        icon,
+        size: NevSize.icon,
+        color: context.palette.onSurfaceVariant,
+      ),
       const SizedBox(width: 8),
       Expanded(child: Text(label, style: context.type.titleMedium)),
     ],
-  );
-}
-
-class _PreferenceRow extends StatelessWidget {
-  const _PreferenceRow({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.valueColor,
-  });
-
-  final NevIcons icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 58),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            children: [
-              IconTile(icon, size: 36),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: context.type.titleSmall),
-                    Text(
-                      subtitle,
-                      style: context.type.bodySmall?.copyWith(
-                        color: context.palette.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (valueColor case final swatch?) ...[
-                const SizedBox(width: 8),
-                CircleAvatar(radius: 8, backgroundColor: swatch),
-              ],
-              const SizedBox(width: 6),
-              NevIcon(
-                NevIcons.chevronRight,
-                size: 17,
-                color: context.palette.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
   );
 }

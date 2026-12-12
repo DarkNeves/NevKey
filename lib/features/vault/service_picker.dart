@@ -2,6 +2,7 @@ import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -41,26 +42,23 @@ class _ServicePickerState extends State<ServicePicker> {
               color: context.palette.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const ValueKey('service-search'),
+          const SizedBox(height: NevSpace.lg),
+          NevField(
+            fieldKey: const ValueKey('service-search'),
             controller: _search,
-            autocorrect: false,
-            enableIMEPersonalizedLearning: false,
+            label: strings.searchServices,
+            icon: NevIcons.search,
+            compact: true,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: strings.searchServices,
-              prefixIcon: const NevIcon(NevIcons.search, size: 20),
-              suffixIcon: _search.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: strings.clearSearch,
-                      onPressed: () => setState(_search.clear),
-                      icon: const NevIcon(NevIcons.x, size: 20),
-                    ),
-            ),
+            trailing: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: strings.clearSearch,
+                    onPressed: () => setState(_search.clear),
+                    icon: const NevIcon(NevIcons.x, size: NevSize.icon),
+                  ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: NevSpace.md),
           _ServiceTile(
             label: strings.customService,
             subtitle: strings.customServiceSubtitle,
@@ -70,7 +68,7 @@ class _ServicePickerState extends State<ServicePicker> {
               customName: _search.text.trim(),
             )),
           ),
-          const SizedBox(height: 21),
+          const SizedBox(height: NevSpace.xl),
           SectionTitle(
             options.isEmpty ? strings.noServices : strings.popularServices,
           ),
@@ -114,35 +112,17 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-    onTap: onTap,
-    padding: const EdgeInsets.all(11),
-    child: Row(
-      children: [
-        ServiceBadge(category: category, serviceId: serviceId, size: 41),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: context.type.titleMedium),
-              Text(
-                subtitle,
-                style: context.type.bodySmall?.copyWith(
-                  color: context.palette.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        ExcludeSemantics(
-          child: NevIcon(
-            serviceId == null ? NevIcons.plus : NevIcons.chevronRight,
-            size: 18,
-            color: context.palette.primary,
-          ),
-        ),
-      ],
+    padding: EdgeInsets.zero,
+    child: NevListRow(
+      title: label,
+      subtitle: subtitle,
+      onTap: onTap,
+      leading: ServiceBadge(category: category, serviceId: serviceId, size: 40),
+      trailing: NevIcon(
+        serviceId == null ? NevIcons.plus : NevIcons.chevronRight,
+        size: NevSize.iconSmall,
+        color: context.palette.onSurfaceVariant,
+      ),
     ),
   );
 }

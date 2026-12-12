@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
@@ -150,13 +152,16 @@ class _SecurityScreenState extends State<SecurityScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  OutlinedButton(
-                    onPressed: session.lock,
-                    child: Text(strings.lockVault),
+                  NevListRow(
+                    leading: const IconTile(NevIcons.lock),
+                    onTap: session.lock,
+                    title: strings.lockVault,
                   ),
-                  OutlinedButton(
-                    onPressed: session.busy ? null : _changePassword,
-                    child: Text(strings.changeMaster),
+                  const Divider(height: NevSize.outline),
+                  NevListRow(
+                    leading: const IconTile(NevIcons.keyRound),
+                    onTap: session.busy ? null : _changePassword,
+                    title: strings.changeMaster,
                   ),
                   if (session.retrySeconds > 0)
                     Text(strings.retrySeconds(session.retrySeconds)),
@@ -186,7 +191,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: NevSpace.lg),
                   NevSelector(
                     label: strings.autoLock,
                     value: lockLabel(prefs.autoLockSeconds),
@@ -227,7 +232,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 17),
+            const SizedBox(height: NevSpace.section),
             SectionTitle(strings.backupTitle),
             const SizedBox(height: 8),
             Panel(
@@ -235,20 +240,19 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(strings.backupDescription),
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    onPressed: session.busy ? null : _export,
-                    child: Text(strings.backupExport),
+                  const SizedBox(height: NevSpace.md),
+                  NevAction(
+                    onTap: session.busy ? null : _export,
+                    label: strings.backupExport,
                   ),
-                  OutlinedButton(
-                    onPressed: session.busy ? null : _restore,
-                    child: Text(
-                      session.hasPendingBackup
-                          ? strings.backupResume
-                          : strings.backupImport,
-                    ),
+                  const SizedBox(height: NevSpace.sm),
+                  NevAction(
+                    onTap: session.busy ? null : _restore,
+                    label: session.hasPendingBackup
+                        ? strings.backupResume
+                        : strings.backupImport,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: NevSpace.md),
                   DemoNotice(strings.backupPrivacy),
                 ],
               ),
@@ -300,10 +304,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               child: secretInput(_controllers[index], label),
             ),
           if (_mismatch)
-            Text(
-              strings.passwordMismatch,
-              style: TextStyle(color: context.palette.error),
-            ),
+            NevStatus(title: strings.passwordMismatch, error: true),
         ],
       ),
       actions: [

@@ -24,16 +24,21 @@ class FloatingDock extends StatelessWidget {
     final duration = context.motion;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(22, 0, 22, 13),
+      minimum: const EdgeInsets.fromLTRB(
+        NevSpace.lg,
+        0,
+        NevSpace.lg,
+        NevSpace.md,
+      ),
       child: Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 352),
+          constraints: const BoxConstraints(maxWidth: NevSize.dockMax),
           child: GlassSurface(
-            radius: 100,
+            radius: NevSize.pill,
             child: Padding(
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(NevSpace.xs),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final itemWidth = constraints.maxWidth / destinations.length;
@@ -80,7 +85,7 @@ class _DockTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
-    final pill = BorderRadius.circular(100);
+    final pill = BorderRadius.circular(NevSize.pill);
     return Stack(
       children: [
         PositionedDirectional(
@@ -97,17 +102,7 @@ class _DockTrack extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: pill,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        palette.primary.withValues(alpha: .23),
-                        palette.primary.withValues(alpha: .11),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: palette.primary.withValues(alpha: .26),
-                    ),
+                    color: palette.primaryContainer,
                   ),
                 ),
               ),
@@ -133,7 +128,9 @@ class _DockTrack extends StatelessWidget {
                       ),
                       child: ExcludeSemantics(
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 52),
+                          constraints: const BoxConstraints(
+                            minHeight: NevSize.action,
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               vertical: 5,
@@ -178,13 +175,11 @@ class _DockLabel extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        NevIcon(destination.icon, color: color, size: 20),
-        const SizedBox(height: 4),
+        NevIcon(destination.icon, color: color, size: NevSize.icon),
+        const SizedBox(height: NevSpace.xs),
         Text(
           destination.label,
           textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: context.type.labelSmall?.copyWith(
             color: color,
             fontWeight: FontWeight.w700,

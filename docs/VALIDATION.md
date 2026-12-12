@@ -1,5 +1,55 @@
 # Validação
 
+## Etapa 06 · 0.6.0-dev.1+7
+
+### Linha de base e design
+
+- Ponto de restauração `nevkey-pre-redesign` no commit `62245e9`. O teste `test/visual_evidence_test.dart` renderiza o mesmo percurso antes e depois a 390 × 844 dp com um cofre fictício em memória. Execute com `NEVKEY_VISUAL_EVIDENCE` apontando para a pasta de saída. A comparação local reúne 16 vistas, incluindo primeiro acesso, Cofre, filtros, formulários, diálogos, Gerador, Configurações e variações de tema.
+- O desbloqueio passou de uma capa de largura total para um painel de marca e um formulário alinhados. O Cofre passou de cartões independentes para uma lista agrupada, manteve cartões compactos nos favoritos e oferece cadastro no estado vazio. O Gerador aproxima a senha de Copiar e Gerar e mantém ajustes em um painel separado.
+- A revisão HIG considerou Materials e Motion (09/09/2025), Tab bars (08/06/2026), Accessibility (09/06/2025) e Modality (05/12/2023). As correções prioritárias foram leitura de identificadores e ações alcançáveis com texto ampliado e teclado. A cápsula e o scrim recebem os materiais suspensos, e os controles nativos foram preservados. `apple-design` orientou o feedback ao toque, a troca imediata do conteúdo, a continuidade do indicador e a opção de reduzir movimento. [Design system](DESIGN_SYSTEM.md)
+
+### Verificações locais
+
+- A formatação Dart e `flutter analyze --no-pub` passaram. A suíte com evidências aprovou 33 testes, incluindo contraste dos acentos, troca rápida de abas, prevenção de overflow do detalhe a 320 × 600 dp com teclado e fonte a 200%, navegação lateral a 1.100 dp e os quatro modos de aparência.
+- O emulador Android 15 em modo avião abriu a compilação debug, configurou a senha mestra fictícia, cadastrou e reabriu uma conta, manteve a senha mascarada, percorreu os temas e o Gerador, bloqueou, desbloqueou e reencontrou o registro. A atualização sobre a instalação do emulador preservou a conta fictícia e a senha mestra. O backup cifrado de teste foi exportado e restaurado pelo seletor de arquivos do Android. TalkBack foi habilitado e seu serviço confirmou vínculo no emulador. A verificação auditiva em aparelho físico ficou pendente.
+- O diff em relação à tag preserva o código nativo, os módulos de criptografia, sessão, persistência, codec, integração Android e geração de senhas. Os testes cobrem biometria simulada, bloqueio, gravação, backup v1 e v2 e restauração. As evidências usam exclusivamente dados fictícios, com a política de captura `FLAG_SECURE` em vigor.
+
+### Desempenho
+
+| Medição no emulador Android 15 | Resultado |
+| --- | --- |
+| Abertura a frio, debug x86_64, `am start -W` | 3.310, 3.502 e 4.476 ms, mediana de 3.502 ms |
+| SurfaceView do app, 24 toques de navegação em debug, `SurfaceFlinger TimeStats` | 68 quadros, 0 descartes da camada, 0 aquisições atrasadas |
+| Compositor global na mesma amostra | 69 quadros, 24 prazos perdidos, duração média de 13,072 ms |
+| Abertura a frio da compilação ARM64, executada pela ponte nativa do emulador | 3.033 ms na primeira validação e 4.641 ms na reinstalação do APK final |
+
+Os tempos incluem o ambiente do emulador e o custo de lançamento do Android. Os contadores do compositor global incluem o sistema inteiro. A comparação em Samsung usa as medições físicas abaixo.
+
+### APK e instalação
+
+- APK ARM64 compilado em modo offline com a assinatura local da versão 0.5.0-dev.1. Pacote `br.com.nevkey`, versão 7. O manifesto de release mantém `allowBackup=false`, regras de extração, `USE_BIOMETRIC` e ausência da permissão `INTERNET`. O APK final reabriu a conta fictícia após atualização no emulador e a janela ativa apresentou `FLAG_SECURE`. SHA-256 do APK `E754EF8940AB9FDF8156F0656EF1AC439D4B458ED3A825420500D1ED710BDFF6`.
+- No Samsung SM-S947B, Android 17, o APK instalado da versão 6 e o candidato da versão 7 apresentaram o mesmo certificado SHA-256. O Android aceitou a atualização de `br.com.nevkey` com `adb install -r`. A data da primeira instalação e o identificador Android do aplicativo foram preservados. O app principal ficou disponível no iniciador e o cofre real ficou fechado durante toda a validação.
+
+### Validação física em modo profile
+
+Repetição no mesmo Samsung SM-S947B com a Etapa 04 (`6cf394a`, 0.4.0-dev.1+5) e o redesign (0.6.0-dev.1+7). Os dois APKs ARM64 em modo profile usaram o mesmo SDK e pacotes isolados com uma conta fictícia. Para a comparação principal, ambos rodaram em retrato a 1080 × 2340 px, densidade de 450 dpi, escala de fonte de 0,9 e escalas de animação Android de 1,0. O roteiro repetiu trocas entre abas, seletor de categorias, detalhe e abertura do formulário Instagram com o teclado. A abertura a frio usou `am start -W` após encerrar cada processo, com três execuções por versão.
+
+| Medição | 0.4.0 repetida no Samsung | 0.6.0 no Samsung |
+| --- | ---: | ---: |
+| Abertura a frio, mediana de 3 | 249 ms | 246 ms |
+| Abertura a frio, faixa observada | 249–267 ms | 246–259 ms |
+| Desbloqueio até detectar o Cofre, uma amostra com UIAutomator | 2.998 ms | 2.740 ms |
+| `Animator::BeginFrame`, amostras | 147 | 157 |
+| `Animator::BeginFrame`, mediana / p95 / máximo | 2,32 / 3,97 / 11,13 ms | 2,11 / 3,58 / 15,22 ms |
+| `GPURasterizer::Draw`, amostras | 143 | 151 |
+| `GPURasterizer::Draw`, mediana / p95 / máximo | 2,71 / 10,00 / 19,58 ms | 1,93 / 9,43 / 18,96 ms |
+
+As duas versões passaram pelas verificações de abas, filtro, detalhe e teclado. No redesign, o trilho lateral e a abertura e o fechamento do detalhe funcionaram também em paisagem. Durante o ensaio, a janela do perfil manteve `FLAG_SECURE`. A orientação original foi restaurada e os dois pacotes de teste foram encerrados e desabilitados ao terminar. O NevKey principal permaneceu habilitado no iniciador.
+
+A abertura a frio ficou praticamente estável na repetição. O p95 do Animator caiu 9,9%, e o da rasterização caiu 5,7%. O pico isolado do Animator aumentou de 11,13 para 15,22 ms. O tempo até observar o cofre inclui a espera do UIAutomator.
+
+A amostra histórica da Etapa 04 registrou 463 ms na abertura e 11,84 ms no p95 de rasterização, com um pico de 147,89 ms. Como a abertura medida para a mesma versão foi de 249 ms nesta repetição, a comparação principal acima usa as duas versões sob o roteiro e a configuração atuais do Samsung. Os percentis descrevem uma passagem de cada versão pelo roteiro.
+
 ## Etapa 05 · 0.5.0-dev.1+6
 
 ### Verificação no computador

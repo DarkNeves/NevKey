@@ -26,45 +26,14 @@ class NevKeyShell extends StatefulWidget {
   State<NevKeyShell> createState() => _NevKeyShellState();
 }
 
-class _NevKeyShellState extends State<NevKeyShell>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _transition = AnimationController(
-    vsync: this,
-    value: 0,
-  );
+class _NevKeyShellState extends State<NevKeyShell> {
   int _selected = 0;
-  bool _entranceStarted = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_entranceStarted) return;
-    _entranceStarted = true;
-    _animate();
-  }
-
-  void _animate() {
-    final duration = context.motion;
-    if (duration == Duration.zero) {
-      _transition.value = 1;
-    } else {
-      _transition.duration = duration;
-      _transition.forward(from: 0);
-    }
-  }
 
   void _select(int index) {
     if (_selected == index) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _selected = index);
     unawaited(widget.preferences.pulse());
-    _animate();
-  }
-
-  @override
-  void dispose() {
-    _transition.dispose();
-    super.dispose();
   }
 
   @override
@@ -82,12 +51,9 @@ class _NevKeyShellState extends State<NevKeyShell>
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 720;
-          final expanded = constraints.maxWidth >= 1060;
+          final wide = constraints.maxWidth >= NevSize.railAt;
+          final expanded = constraints.maxWidth >= NevSize.railExpandedAt;
           final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom != 0;
-          final motion = _transition.drive(
-            CurveTween(curve: context.tokens.curve),
-          );
           return Scaffold(
             extendBody: true,
             body: Stack(
@@ -98,7 +64,6 @@ class _NevKeyShellState extends State<NevKeyShell>
                   bottom: wide,
                   child: Column(
                     children: [
-                      if (_selected == 1) const _BrandBar(),
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,10 +71,10 @@ class _NevKeyShellState extends State<NevKeyShell>
                             if (wide)
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  14,
-                                  12,
+                                  NevSpace.md,
+                                  NevSpace.md,
                                   0,
-                                  14,
+                                  NevSpace.md,
                                 ),
                                 child: GlassSurface(
                                   liveBlur: false,
@@ -135,41 +100,28 @@ class _NevKeyShellState extends State<NevKeyShell>
                               ),
                             Expanded(
                               key: const ValueKey('shell-content'),
-                              child: FadeTransition(
-                                opacity: motion.drive(
-                                  Tween(begin: .86, end: 1.0),
-                                ),
-                                child: SlideTransition(
-                                  position: motion.drive(
-                                    Tween(
-                                      begin: const Offset(0, .015),
-                                      end: Offset.zero,
-                                    ),
+                              child: IndexedStack(
+                                index: _selected,
+                                sizing: StackFit.expand,
+                                children: [
+                                  VaultScreen(
+                                    controller: widget.session.controller!,
+                                    showAddButton: !keyboardOpen,
+                                    onLock: widget.session.lock,
+                                    clipboardSeconds:
+                                        widget.preferences.clipboardSeconds,
+                                    onFeedback: widget.preferences.pulse,
                                   ),
-                                  child: IndexedStack(
-                                    index: _selected,
-                                    sizing: StackFit.expand,
-                                    children: [
-                                      VaultScreen(
-                                        controller: widget.session.controller!,
-                                        showAddButton: !keyboardOpen,
-                                        onLock: widget.session.lock,
-                                        clipboardSeconds:
-                                            widget.preferences.clipboardSeconds,
-                                        onFeedback: widget.preferences.pulse,
-                                      ),
-                                      GeneratorScreen(
-                                        clipboardSeconds:
-                                            widget.preferences.clipboardSeconds,
-                                        onFeedback: widget.preferences.pulse,
-                                      ),
-                                      SettingsScreen(
-                                        session: widget.session,
-                                        preferences: widget.preferences,
-                                      ),
-                                    ],
+                                  GeneratorScreen(
+                                    clipboardSeconds:
+                                        widget.preferences.clipboardSeconds,
+                                    onFeedback: widget.preferences.pulse,
                                   ),
-                                ),
+                                  SettingsScreen(
+                                    session: widget.session,
+                                    preferences: widget.preferences,
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -189,80 +141,6 @@ class _NevKeyShellState extends State<NevKeyShell>
                   ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _BrandBar extends StatelessWidget {
-  const _BrandBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 824),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 9,
-              runSpacing: 5,
-              children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 35,
-                    height: 35,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomLeft,
-                        end: Alignment.topRight,
-                        colors: [tokens.hero, tokens.heroEnd],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: .18),
-                      ),
-                    ),
-                    child: const NevIcon(
-                      NevIcons.keyRound,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                Text(strings.appName, style: context.type.titleLarge),
-                Tooltip(
-                  message: strings.sessionOnly,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: context.palette.primaryContainer,
-                      border: Border.all(color: tokens.line),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      child: Text(
-                        strings.development,
-                        style: context.type.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: context.palette.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
