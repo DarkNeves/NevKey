@@ -23,20 +23,30 @@ typedef AccountFields = ({
   bool favorite,
 });
 
+typedef CustomField = ({String name, String value, bool confidential});
+
+abstract final class CustomFieldLimits {
+  static const count = 64;
+  static const name = 128;
+  static const value = 4096;
+}
+
 class VaultAccount {
-  const VaultAccount({
+  VaultAccount({
     required this.id,
     required this.fields,
     required this.createdAt,
     required this.updatedAt,
     this.profile,
-  });
+    List<CustomField> customFields = const [],
+  }) : customFields = List.unmodifiable(customFields);
 
   final int id;
   final AccountFields fields;
   final DateTime createdAt;
   final DateTime updatedAt;
   final AccountProfile? profile;
+  final List<CustomField> customFields;
 
   String get identifier => accountIdentifier(fields, profile);
 }

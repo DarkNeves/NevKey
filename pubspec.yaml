@@ -1,12 +1,13 @@
 name: nevkey
 description: Fundação Android do cofre digital offline NevKey.
 publish_to: none
-version: 0.6.0-dev.1+7
+version: 0.6.1-dev.1+8
 
 environment:
   sdk: ^3.14.2
 
 dependencies:
+  cupertino_ui: 1.1.7
   cryptography: 2.9.0
   flutter:
     sdk: flutter

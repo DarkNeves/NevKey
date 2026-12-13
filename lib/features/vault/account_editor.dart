@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../generator/password_generator.dart';
+import 'custom_field_editor.dart';
 import 'service_picker.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
@@ -27,7 +30,11 @@ class AccountEditor extends StatefulWidget {
 
   final VaultAccount? initial;
   final ServiceSelection? selection;
-  final Future<void> Function(AccountFields fields, AccountProfile profile)
+  final Future<void> Function(
+    AccountFields fields,
+    AccountProfile profile,
+    List<CustomField> customFields,
+  )
   persist;
   final Future<void> Function() onFeedback;
 
@@ -62,6 +69,7 @@ class _AccountEditorState extends State<AccountEditor> {
       AccountCategory.other;
   late var _favorite = _initial?.favorite ?? false;
   late var _bbCpf = widget.initial?.profile?.bankCpf ?? false;
+  late final _customFields = [...?widget.initial?.customFields];
   bool _showPassword = false;
   bool _generated = false;
   bool _saving = false;
@@ -174,19 +182,23 @@ class _AccountEditorState extends State<AccountEditor> {
     final identity = accountIdentifier(draft, profile, maskCpf: false);
     setState(() => _saving = true);
     try {
-      await widget.persist((
-        service: draft.service,
-        serviceId: draft.serviceId,
-        name: !profile.keepLegacyLabel && identity.isNotEmpty
-            ? identity
-            : draft.name,
-        username: draft.username,
-        email: draft.email,
-        password: draft.password,
-        notes: draft.notes,
-        category: draft.category,
-        favorite: draft.favorite,
-      ), profile);
+      await widget.persist(
+        (
+          service: draft.service,
+          serviceId: draft.serviceId,
+          name: !profile.keepLegacyLabel && identity.isNotEmpty
+              ? identity
+              : draft.name,
+          username: draft.username,
+          email: draft.email,
+          password: draft.password,
+          notes: draft.notes,
+          category: draft.category,
+          favorite: draft.favorite,
+        ),
+        profile,
+        List.unmodifiable(_customFields),
+      );
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
       if (!mounted) return;
@@ -214,6 +226,105 @@ class _AccountEditorState extends State<AccountEditor> {
     });
   }
 
+  Future<void> _editField([int? index]) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final result = await editCustomField(
+      context,
+      initial: index == null ? null : _customFields[index],
+    );
+    if (!mounted || result == null) return;
+    setState(() {
+      if (index == null) {
+        _customFields.add(result);
+      } else {
+        _customFields[index] = result;
+      }
+    });
+  }
+
+  Future<void> _removeField(int index) async {
+    final strings = AppLocalizations.of(context);
+    final confirmed = await showNevConfirmation(
+      context,
+      title: strings.customFieldDeleteTitle,
+      message: strings.customFieldDeleteBody,
+      confirmLabel: strings.customFieldDelete,
+    );
+    if (mounted && confirmed) setState(() => _customFields.removeAt(index));
+  }
+
+  Widget _customSection(AppLocalizations strings) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_customFields.isNotEmpty) ...[
+        SectionTitle(strings.customFieldsTitle),
+        const SizedBox(height: NevSpace.sm),
+        Panel(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (index, field) in _customFields.indexed) ...[
+                if (index > 0) const Divider(height: NevSize.outline),
+                NevListRow(
+                  title: field.name,
+                  subtitle: field.confidential
+                      ? strings.customFieldConfidential
+                      : null,
+                  onTap: () => _editField(index),
+                  trailing: NevIconButton(
+                    tooltip: strings.customFieldDelete,
+                    onPressed: () => _removeField(index),
+                    icon: NevIcon(
+                      NevIcons.trash2,
+                      size: NevSize.icon,
+                      color: context.palette.error,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: NevPressable(
+          key: const ValueKey('add-custom-field'),
+          onTap: _saving || _customFields.length >= CustomFieldLimits.count
+              ? null
+              : _editField,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: NevSpace.md,
+              horizontal: NevSpace.sm,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NevIcon(
+                  NevIcons.plus,
+                  size: NevSize.iconSmall,
+                  color: context.palette.primary,
+                ),
+                const SizedBox(width: NevSpace.xs),
+                Flexible(
+                  child: Text(
+                    _customFields.length >= CustomFieldLimits.count
+                        ? strings.customFieldLimit
+                        : strings.customFieldAdd,
+                    style: context.type.labelLarge?.copyWith(
+                      color: context.palette.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -234,6 +345,7 @@ class _AccountEditorState extends State<AccountEditor> {
               Padding(
                 padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: TextFormField(
+                  contextMenuBuilder: nevTextMenu,
                   controller: _service,
                   key: const ValueKey('account-service'),
                   maxLength: 512,
@@ -266,6 +378,7 @@ class _AccountEditorState extends State<AccountEditor> {
               Padding(
                 padding: const EdgeInsets.only(bottom: NevSpace.md),
                 child: TextFormField(
+                  contextMenuBuilder: nevTextMenu,
                   key: const ValueKey('account-name'),
                   controller: _label,
                   maxLength: 512,
@@ -326,7 +439,7 @@ class _AccountEditorState extends State<AccountEditor> {
                 children: [for (final field in listed) _field(strings, field)],
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: context.tokens.contentGap),
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -361,7 +474,7 @@ class _AccountEditorState extends State<AccountEditor> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.tokens.contentGap),
             NevSelector(
               label: strings.category,
               value: strings.categoryLabel(_category),
@@ -370,6 +483,8 @@ class _AccountEditorState extends State<AccountEditor> {
                   context,
                   title: strings.selectCategory,
                   selected: _category,
+                  leading: (value) =>
+                      NevIcon(vaultCategoryIcon(value), size: NevSize.icon),
                   options: [
                     for (final category in AccountCategory.values)
                       (value: category, label: strings.categoryLabel(category)),
@@ -378,6 +493,8 @@ class _AccountEditorState extends State<AccountEditor> {
                 if (mounted && value != null) setState(() => _category = value);
               },
             ),
+            SizedBox(height: context.tokens.contentGap),
+            _customSection(strings),
           ],
         ),
       ),
@@ -390,6 +507,7 @@ class _AccountEditorState extends State<AccountEditor> {
     return Padding(
       padding: const EdgeInsets.only(bottom: NevSpace.md),
       child: TextFormField(
+        contextMenuBuilder: nevTextMenu,
         key: ValueKey('account-${field.name}'),
         controller: _fields[field],
         keyboardType: switch (field) {
@@ -418,7 +536,7 @@ class _AccountEditorState extends State<AccountEditor> {
               : strings.fieldLabel(field, serviceId: _id),
           counterText: '',
           suffixIcon: field == VaultField.password
-              ? IconButton(
+              ? NevIconButton(
                   tooltip: _showPassword
                       ? strings.hidePassword
                       : strings.showPassword,

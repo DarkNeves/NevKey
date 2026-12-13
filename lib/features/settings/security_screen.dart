@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
@@ -94,25 +96,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
       }
       final accounts = await session.validateBackup(backup, values[0]);
       if (!mounted) return;
-      final confirmed = await showNevOverlay<bool>(
+      final confirmed = await showNevConfirmation(
         context,
-        builder: (context) => NevDialog(
-          title: Text(strings.backupConfirm),
-          content: Text(strings.backupCount(accounts.length)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(strings.backupReplace),
-            ),
-          ],
-        ),
+        title: strings.backupConfirm,
+        message: strings.backupCount(accounts.length),
+        confirmLabel: strings.backupReplace,
       );
       if (!mounted) return;
-      if (confirmed != true) {
+      if (!confirmed) {
         session.discardPendingBackup();
         return;
       }
@@ -171,7 +162,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       if (!session.biometricEnabled && state.data != true) {
                         return DemoNotice(strings.biometricUnavailable);
                       }
-                      return SwitchListTile(
+                      return NevToggleRow(
                         contentPadding: EdgeInsets.zero,
                         value: session.biometricEnabled,
                         title: Text(strings.biometricSetup),
@@ -308,12 +299,15 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(strings.cancel),
+        NevAlertAction(
+          label: strings.cancel,
+          color: context.palette.onSurface,
+          onTap: () => Navigator.pop(context),
         ),
-        FilledButton(
-          onPressed: () {
+        NevAction(
+          inline: true,
+          tone: NevActionTone.accent,
+          onTap: () {
             final values = [for (final field in _controllers) field.text];
             if (values.any((value) => value.isEmpty)) return;
             if (widget.confirm && values.last != values[values.length - 2]) {
@@ -322,7 +316,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             }
             Navigator.pop(context, values);
           },
-          child: Text(strings.securityApply),
+          label: strings.securityApply,
         ),
       ],
     );

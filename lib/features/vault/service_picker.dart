@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,7 +54,7 @@ class _ServicePickerState extends State<ServicePicker> {
             onChanged: (_) => setState(() {}),
             trailing: _search.text.isEmpty
                 ? null
-                : IconButton(
+                : NevIconButton(
                     tooltip: strings.clearSearch,
                     onPressed: () => setState(_search.clear),
                     icon: const NevIcon(NevIcons.x, size: NevSize.icon),

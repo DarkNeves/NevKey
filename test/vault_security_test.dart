@@ -125,9 +125,82 @@ void main() {
       SignInMethod.other,
     );
     await expectLater(
-      decodeAccounts(Uint8List.fromList(utf8.encode('{"v":3,"accounts":[]}'))),
+      decodeAccounts(Uint8List.fromList(utf8.encode('{"v":4,"accounts":[]}'))),
       throwsFormatException,
     );
+  });
+
+  test('cifra nomes e valores personalizados e restaura a versão 3', () async {
+    final store = MemoryVault();
+    final first = start(store);
+    await first.load();
+    await first.create(_master);
+    final sample = sampleVaultAccounts().first;
+    await first.controller!.save(sample.fields);
+    final old = first.controller!.accounts.single;
+    expect(old.customFields, isEmpty);
+    final legacy = await encodeAccounts([old]);
+    addTearDown(() => wipeBytes(legacy));
+    expect((await decodeAccounts(legacy)).single.customFields, isEmpty);
+
+    const fields = <CustomField>[
+      (
+        name: 'Nome-Privado-Example',
+        value: 'Valor-Privado-Example',
+        confidential: true,
+      ),
+      (
+        name: 'Observação fictícia',
+        value: 'Registro complementar',
+        confidential: false,
+      ),
+    ];
+    await first.controller!.save(
+      sample.fields,
+      id: old.id,
+      customFields: fields,
+    );
+    final stored = first.controller!.accounts.single;
+    expect(stored.customFields, fields);
+    final payload = await encodeAccounts([stored]);
+    addTearDown(() => wipeBytes(payload));
+    expect((jsonDecode(utf8.decode(payload)) as Map)['v'], 3);
+    expect((await decodeAccounts(payload)).single.customFields, fields);
+    expect(
+      first.controller!.search(
+        'Privado-Example',
+        categoryLabel: (category) => category.name,
+      ),
+      isEmpty,
+    );
+    await first.controller!.save(sample.fields, id: old.id);
+    expect(first.controller!.accounts.single.customFields, fields);
+    await first.export(_backup);
+    for (final data in [store.row!.snapshot, store.backup!]) {
+      for (final field in fields) {
+        expect(latin1.decode(data), isNot(contains(field.name)));
+        expect(latin1.decode(data), isNot(contains(field.value)));
+      }
+    }
+
+    first.lock();
+    final reopened = start(store);
+    await reopened.load();
+    await reopened.unlock(_master);
+    expect(reopened.controller!.accounts.single.customFields, fields);
+    final target = start(MemoryVault());
+    await target.load();
+    await target.create(_replacement);
+    await target.restore(await target.validateBackup(store.backup!, _backup));
+    target.lock();
+    await target.unlock(_replacement);
+    expect(target.controller!.accounts.single.customFields, fields);
+    await target.controller!.save(
+      sample.fields,
+      id: old.id,
+      customFields: const [],
+    );
+    expect(target.controller!.accounts.single.customFields, isEmpty);
   });
 
   test(

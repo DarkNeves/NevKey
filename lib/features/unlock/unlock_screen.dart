@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -276,7 +278,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                                               }
                                               return Material(
                                                 type: MaterialType.transparency,
-                                                child: SwitchListTile(
+                                                child: NevToggleRow(
                                                   secondary: const NevIcon(
                                                     NevIcons.fingerprint,
                                                   ),

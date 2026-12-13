@@ -22,7 +22,9 @@ O app usa o seletor de documentos Android. Escolha uma pasta local para trabalha
 
 Guarde um backup recuperável e a senha dele. A perda da senha mestra, a limpeza dos dados, a desinstalação ou a perda do aparelho pode impedir o acesso. Se a base falhar, preserve os arquivos existentes. Em outra instalação, crie um cofre vazio e restaure uma cópia válida pelo seletor. Uma auditoria e um processo de recuperação supervisionado são recomendados para falhas de armazenamento.
 
-Os modelos de serviço guardam telefones, CPF, identificadores e campos confidenciais dentro do payload cifrado. Conteúdos v1 continuam legíveis e o codec grava v2 após uma alteração. Os campos legados, incluindo observações, permanecem no conteúdo do cofre. Um backup v1 pode ser restaurado pela versão atual.
+Os modelos de serviço guardam telefones, CPF, identificadores e campos confidenciais dentro do payload cifrado. O codec lê v1, v2 e v3 e grava v3 quando há campos personalizados. Instantâneos sem campos personalizados continuam em v2. Os campos legados, incluindo observações, permanecem no conteúdo do cofre. Backups antigos continuam legíveis pela versão atual. Versões anteriores que desconhecem v3 recusam a leitura até receberem um leitor compatível. A versão do envelope de backup e o esquema SQLite permanecem independentes da versão do payload.
+
+Nomes, valores e o indicador de confidencialidade dos campos personalizados são gravados no mesmo conteúdo autenticado das contas e incluídos nos backups cifrados. Cada conta admite até 64 campos, com nomes de até 128 unidades UTF-16 e valores de até 4.096. Campos novos começam confidenciais. A lista do cofre e o índice de busca excluem nomes e valores desses campos. O detalhe exige revelação explícita, a cópia usa o adaptador de clipboard sensível e o bloqueio descarta a interface e o estado de revelação. Os formulários desabilitam sugestões e aprendizado do teclado para campos personalizados.
 
 ## Privacidade Android
 

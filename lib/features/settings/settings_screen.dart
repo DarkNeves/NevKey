@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
@@ -158,7 +160,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 9),
         Panel(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: SwitchListTile(
+          child: NevToggleRow(
             secondary: const IconTile(NevIcons.vibrate, size: 36),
             title: Text(strings.haptics),
             subtitle: Text(strings.hapticsDescription),

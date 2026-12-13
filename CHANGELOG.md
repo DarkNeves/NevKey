@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.6.1-dev.1 · 2026-12-12
+
+- Confirmações compactas com desfoque suave, ações destrutivas em vermelho e controles de toque próprios. Seletores em painéis inferiores com arraste e ícones Lucide por categoria.
+- Cápsula do Cofre que cede espaço ao botão circular de cadastro ao rolar, com transições sincronizadas e indicador contínuo.
+- Campos personalizados confidenciais por padrão, com edição, remoção, revelação e cópia. Persistência e backup cifrados no payload v3 com leitura de v1 e v2.
+- Espaçamento dos grupos de cadastro e edição alinhado ao design system.
+
 ## 0.6.0-dev.1 · 2026-12-12
 
 - Abertura em painel de marca, primeiro acesso e desbloqueio compactos com teclado, e estados de carregamento e erro compartilhados.

@@ -16,11 +16,11 @@ O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keys
 
 O shell reúne Cofre, Gerador e Configurações. A cápsula calcula sua posição compartilhada de seleção de forma independente da transição da aba. O Cofre usa a mesma fonte de dados para busca, filtros e acesso rápido. Os registros apresentados como favoritos na faixa de acesso rápido ficam fora da listagem abaixo.
 
-Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A animação de opacidade do cartão atua sobre a superfície separada da camada que lê o conteúdo anterior. Diálogos sobrepostos reutilizam o desfoque existente. O componente de autenticação recebe somente o estado da sessão, o progresso da leitura e os controles de autenticação.
+Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A sobreposição no topo produz o único desfoque de tela e inclui as superfícies anteriores na amostra. Seletores usam um painel inferior com gesto no puxador. O componente de autenticação recebe o estado da sessão, o progresso da leitura e os controles de autenticação.
 
 ## Persistência e migrações
 
-O leitor aceita o payload de contas v1 e v2. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. Ler uma conta antiga preserva todos os campos existentes e não regrava o instantâneo. A primeira gravação ou restauração escreve v2. Backups v1 passam pelo mesmo leitor. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
+O leitor aceita o payload de contas v1, v2 e v3. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. O v3 acrescenta uma lista de propriedades personalizadas ao registro. Ler uma conta antiga preserva os campos existentes e o instantâneo original. A gravação e o backup usam v3 quando o instantâneo contém campos personalizados e v2 nos demais casos. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
 
 
 `nevkey.db` fica no diretório privado de bancos de dados. A tabela `vault` guarda uma única linha com identificador constante, cabeçalho, conjunto cifrado das contas e envelope biométrico opcional. Todo o catálogo de contas, inclusive IDs, categorias, favoritos e datas, é serializado antes da cifra. O cabeçalho e o instantâneo inicial são gravados no mesmo INSERT. Atualizar o conteúdo, trocar o envelope da senha ou trocar o envelope biométrico são operações SQLite atômicas. Uma restauração válida substitui o instantâneo em uma instrução. Leituras grandes usam blocos dentro de uma transação para evitar os limites do CursorWindow.

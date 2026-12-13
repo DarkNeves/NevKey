@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -37,22 +39,16 @@ class AccountDetail extends StatefulWidget {
 }
 
 class _AccountDetailState extends State<AccountDetail> {
-  final _revealed = <VaultField>{};
+  final _revealed = <Object>{};
   bool _writing = false;
 
-  Future<void> _copy(VaultField field, String value) async {
+  Future<void> _copy(String value, String notice) async {
     final strings = AppLocalizations.of(context);
     try {
       await VaultClipboard(seconds: widget.clipboardSeconds).copy(value);
       if (!mounted) return;
       unawaited(widget.onFeedback());
-      showNevNotice(context, switch (field) {
-        VaultField.password ||
-        VaultField.twoStep => strings.noticePasswordCopied,
-        VaultField.email ||
-        VaultField.recoveryEmail => strings.noticeEmailCopied,
-        _ => strings.copied,
-      });
+      showNevNotice(context, notice);
     } on PlatformException {
       if (mounted) {
         showNevNotice(context, strings.copyFailed, kind: NevNoticeKind.error);
@@ -67,8 +63,12 @@ class _AccountDetailState extends State<AccountDetail> {
       context,
       AccountEditor(
         initial: account,
-        persist: (fields, profile) =>
-            widget.controller.save(fields, profile: profile, id: account.id),
+        persist: (fields, profile, customFields) => widget.controller.save(
+          fields,
+          profile: profile,
+          id: account.id,
+          customFields: customFields,
+        ),
         onFeedback: widget.onFeedback,
       ),
     );
@@ -110,28 +110,13 @@ class _AccountDetailState extends State<AccountDetail> {
     final strings = AppLocalizations.of(context);
     unawaited(widget.onFeedback());
     setState(_revealed.clear);
-    final confirmed = await showNevOverlay<bool>(
+    final confirmed = await showNevConfirmation(
       context,
-      builder: (context) => NevDialog(
-        title: Text(strings.deleteTitle),
-        content: Text(strings.deleteBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.palette.error,
-              foregroundColor: context.palette.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(strings.delete),
-          ),
-        ],
-      ),
+      title: strings.deleteTitle,
+      message: strings.deleteBody,
+      confirmLabel: strings.delete,
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !confirmed) return;
     setState(() => _writing = true);
     try {
       await widget.controller.delete(account.id);
@@ -189,7 +174,7 @@ class _AccountDetailState extends State<AccountDetail> {
                 ],
               ),
             ),
-            IconButton(
+            NevIconButton(
               onPressed: () => Navigator.of(context).pop(),
               tooltip: strings.close,
               icon: const NevIcon(NevIcons.x, size: 20),
@@ -226,6 +211,17 @@ class _AccountDetailState extends State<AccountDetail> {
                 const Divider(height: NevSize.outline),
                 _field(entry.key, entry.value),
               ],
+            for (final (index, custom) in account.customFields.indexed) ...[
+              const Divider(height: NevSize.outline),
+              _detailRow(
+                id: index,
+                label: custom.name,
+                value: custom.value,
+                secret: custom.confidential,
+                copyLabel: strings.copyField(custom.name),
+                notice: strings.copied,
+              ),
+            ],
             if (fields.notes.isNotEmpty) ...[
               const Divider(),
               Text(strings.storedNotes, style: context.type.labelLarge),
@@ -282,8 +278,38 @@ class _AccountDetailState extends State<AccountDetail> {
 
   Widget _field(VaultField field, String value) {
     final strings = AppLocalizations.of(context);
-    final revealed = _revealed.contains(field);
     final label = strings.fieldLabel(field);
+    return _detailRow(
+      id: field,
+      label: label,
+      value: value,
+      secret: field.secret,
+      copyLabel: switch (field) {
+        VaultField.username => strings.copyUsername,
+        VaultField.email => strings.copyEmail,
+        VaultField.password => strings.copyPassword,
+        _ => strings.copyField(label),
+      },
+      notice: switch (field) {
+        VaultField.password ||
+        VaultField.twoStep => strings.noticePasswordCopied,
+        VaultField.email ||
+        VaultField.recoveryEmail => strings.noticeEmailCopied,
+        _ => strings.copied,
+      },
+    );
+  }
+
+  Widget _detailRow({
+    required Object id,
+    required String label,
+    required String value,
+    required bool secret,
+    required String copyLabel,
+    required String notice,
+  }) {
+    final strings = AppLocalizations.of(context);
+    final revealed = _revealed.contains(id);
     return Row(
       children: [
         Expanded(
@@ -299,21 +325,25 @@ class _AccountDetailState extends State<AccountDetail> {
                   ),
                 ),
                 Text(
-                  !field.secret || revealed ? value : '••••••••••',
+                  !secret || revealed ? value : '••••••••••',
                   style: context.type.bodyLarge,
                 ),
               ],
             ),
           ),
         ),
-        if (field.secret)
-          IconButton(
-            tooltip: revealed ? strings.hidePassword : strings.showPassword,
+        if (secret)
+          NevIconButton(
+            tooltip: id is VaultField
+                ? (revealed ? strings.hidePassword : strings.showPassword)
+                : (revealed
+                      ? strings.customFieldHide
+                      : strings.customFieldReveal),
             onPressed: () => setState(() {
               if (revealed) {
-                _revealed.remove(field);
+                _revealed.remove(id);
               } else {
-                _revealed.add(field);
+                _revealed.add(id);
               }
             }),
             icon: NevIcon(
@@ -321,14 +351,9 @@ class _AccountDetailState extends State<AccountDetail> {
               size: NevSize.icon,
             ),
           ),
-        IconButton(
-          tooltip: switch (field) {
-            VaultField.username => strings.copyUsername,
-            VaultField.email => strings.copyEmail,
-            VaultField.password => strings.copyPassword,
-            _ => strings.copyField(label),
-          },
-          onPressed: () => _copy(field, value),
+        NevIconButton(
+          tooltip: copyLabel,
+          onPressed: () => _copy(value, notice),
           icon: const NevIcon(NevIcons.copy, size: NevSize.icon),
         ),
       ],

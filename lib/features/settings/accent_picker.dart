@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
@@ -112,7 +114,7 @@ class _AccentPickerState extends State<AccentPicker> {
               for (final accent in AccentColor.values)
                 Semantics(
                   selected: !_custom && accent == _preset,
-                  child: IconButton(
+                  child: NevIconButton(
                     tooltip: accentName(strings, accent),
                     constraints: const BoxConstraints.tightFor(
                       width: NevSize.touch,
@@ -142,7 +144,7 @@ class _AccentPickerState extends State<AccentPicker> {
             ],
           ),
           const SizedBox(height: 8),
-          SwitchListTile(
+          NevToggleRow(
             contentPadding: EdgeInsets.zero,
             title: Text(strings.colorCustom),
             value: _custom,
@@ -155,6 +157,7 @@ class _AccentPickerState extends State<AccentPicker> {
           if (_custom) ...[
             const SizedBox(height: 8),
             TextField(
+              contextMenuBuilder: nevTextMenu,
               key: const ValueKey('accent-hex'),
               controller: _hex,
               autocorrect: false,
@@ -180,7 +183,7 @@ class _AccentPickerState extends State<AccentPicker> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: context.type.labelMedium),
-                  Slider(
+                  NevSlider(
                     value: value,
                     max: max,
                     semanticFormatterCallback: (value) =>
@@ -210,16 +213,18 @@ class _AccentPickerState extends State<AccentPicker> {
               ),
             ),
           ),
-          TextButton(
-            onPressed: () => _selectPreset(AccentColor.blue),
-            child: Text(strings.colorReset),
+          NevAlertAction(
+            label: strings.colorReset,
+            color: context.palette.primary,
+            onTap: () => _selectPreset(AccentColor.blue),
           ),
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(strings.cancel),
+        NevAlertAction(
+          label: strings.cancel,
+          color: context.palette.onSurface,
+          onTap: () => Navigator.pop(context),
         ),
         NevAction(
           inline: true,

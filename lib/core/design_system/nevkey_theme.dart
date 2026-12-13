@@ -23,6 +23,11 @@ abstract final class NevSize {
   static const railAt = 720.0;
   static const railExpandedAt = 1060.0;
   static const dialogMax = 496.0;
+  static const alertMax = 368.0;
+  static const sheetMax = 560.0;
+  static const sheetHandleWidth = 36.0;
+  static const dockThreshold = 24.0;
+  static const dockReturnThreshold = 8.0;
   static const pill = 100.0;
   static const outline = 1.0;
   static const focusOutline = 2.0;
@@ -209,6 +214,10 @@ abstract final class NevKeyTheme {
       colorScheme: scheme,
       fontFamily: 'Manrope',
       scaffoldBackgroundColor: surface,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       extensions: [tokens],
     );
     final fieldBorder = OutlineInputBorder(
@@ -254,6 +263,9 @@ abstract final class NevKeyTheme {
         backgroundColor: surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -273,6 +285,17 @@ abstract final class NevKeyTheme {
         ),
         border: fieldBorder,
         enabledBorder: fieldBorder,
+        disabledBorder: fieldBorder,
+        errorBorder: fieldBorder.copyWith(
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: fieldBorder.copyWith(
+          borderSide: BorderSide(
+            color: scheme.error,
+            width: NevSize.focusOutline,
+          ),
+        ),
+        floatingLabelStyle: TextStyle(color: scheme.onSurfaceVariant),
         focusedBorder: fieldBorder.copyWith(
           borderSide: const BorderSide(width: NevSize.focusOutline)
               .copyWith(color: scheme.primary),

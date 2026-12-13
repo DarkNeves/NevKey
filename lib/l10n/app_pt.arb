@@ -286,5 +286,19 @@
   "storedNotes": "Observações existentes",
   "bankPassword": "Senha de acesso",
   "copyField": "Copiar {label}",
-  "@copyField": {"placeholders": {"label": {"type": "String"}}}
+  "@copyField": {"placeholders": {"label": {"type": "String"}}},
+  "customFieldAdd": "Adicionar campo",
+  "customFieldEdit": "Editar campo",
+  "customFieldDelete": "Excluir campo",
+  "customFieldDeleteTitle": "Excluir este campo?",
+  "customFieldDeleteBody": "O campo será removido ao salvar a conta.",
+  "customFieldsTitle": "Campos personalizados",
+  "customFieldName": "Nome do campo",
+  "customFieldValue": "Conteúdo",
+  "customFieldConfidential": "Conteúdo confidencial",
+  "customFieldSave": "Salvar campo",
+  "customFieldTooLong": "Reduza o comprimento deste campo.",
+  "customFieldLimit": "Limite de campos personalizados atingido.",
+  "customFieldReveal": "Mostrar conteúdo confidencial",
+  "customFieldHide": "Ocultar conteúdo confidencial"
 }

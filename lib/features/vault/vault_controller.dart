@@ -48,6 +48,7 @@ class VaultController extends ChangeNotifier {
     AccountFields fields, {
     int? id,
     AccountProfile? profile,
+    List<CustomField>? customFields,
   }) async {
     final now = DateTime.now();
     final next = [..._accounts];
@@ -64,6 +65,7 @@ class VaultController extends ChangeNotifier {
           createdAt: now,
           updatedAt: now,
           profile: profile,
+          customFields: customFields ?? const [],
         ),
       );
     } else {
@@ -75,6 +77,7 @@ class VaultController extends ChangeNotifier {
         fields: fields,
         createdAt: previous.createdAt,
         profile: profile ?? previous.profile,
+        customFields: customFields ?? previous.customFields,
         updatedAt: now.isBefore(previous.updatedAt) ? previous.updatedAt : now,
       );
     }

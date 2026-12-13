@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -26,22 +28,45 @@ class VaultScreen extends StatefulWidget {
     required this.onFeedback,
     required this.onLock,
     this.showAddButton = true,
+    this.useDockAction = false,
+    this.onDockCollapsed,
   });
   final VaultController controller;
   final int clipboardSeconds;
   final Future<void> Function() onFeedback;
   final bool showAddButton;
+  final bool useDockAction;
+  final ValueChanged<bool>? onDockCollapsed;
   final VoidCallback onLock;
 
   @override
-  State<VaultScreen> createState() => _VaultScreenState();
+  State<VaultScreen> createState() => VaultScreenState();
 }
 
-class _VaultScreenState extends State<VaultScreen> {
+class VaultScreenState extends State<VaultScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   bool _favorites = false;
+  bool _dockCollapsed = false;
+  bool _adding = false;
   AccountCategory? _category;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_updateDock);
+  }
+
+  void _updateDock() {
+    if (!_scroll.hasClients) return;
+    final offset = _scroll.offset - _scroll.position.minScrollExtent;
+    final compact = _dockCollapsed
+        ? offset > NevSize.dockReturnThreshold
+        : offset >= NevSize.dockThreshold;
+    if (compact == _dockCollapsed) return;
+    _dockCollapsed = compact;
+    widget.onDockCollapsed?.call(compact);
+  }
 
   @override
   void dispose() {
@@ -50,7 +75,17 @@ class _VaultScreenState extends State<VaultScreen> {
     super.dispose();
   }
 
-  Future<void> _add() async {
+  Future<void> addAccount() async {
+    if (_adding) return;
+    _adding = true;
+    try {
+      await _openEditor();
+    } finally {
+      _adding = false;
+    }
+  }
+
+  Future<void> _openEditor() async {
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(widget.onFeedback());
     final service = await pushNevKeyPage<ServiceSelection>(
@@ -62,8 +97,11 @@ class _VaultScreenState extends State<VaultScreen> {
       context,
       AccountEditor(
         selection: service,
-        persist: (fields, profile) =>
-            widget.controller.save(fields, profile: profile),
+        persist: (fields, profile, customFields) => widget.controller.save(
+          fields,
+          profile: profile,
+          customFields: customFields,
+        ),
         onFeedback: widget.onFeedback,
       ),
     );
@@ -101,7 +139,8 @@ class _VaultScreenState extends State<VaultScreen> {
       context,
       title: strings.selectCategory,
       selected: (category: _category),
-      leading: (value) => IconTile(vaultCategoryIcon(value.category), size: 32),
+      leading: (value) =>
+          NevIcon(vaultCategoryIcon(value.category), size: NevSize.icon),
       options: [
         (value: (category: null), label: strings.allCategories),
         for (final category in AccountCategory.values)
@@ -244,7 +283,7 @@ class _VaultScreenState extends State<VaultScreen> {
                             onChanged: (_) => setState(() {}),
                             trailing: _search.text.isEmpty
                                 ? null
-                                : IconButton(
+                                : NevIconButton(
                                     tooltip: strings.clearSearch,
                                     onPressed: () => setState(_search.clear),
                                     icon: const NevIcon(NevIcons.x, size: 18),
@@ -297,7 +336,10 @@ class _VaultScreenState extends State<VaultScreen> {
                         margin,
                         0,
                         margin,
-                        bottom + (widget.showAddButton ? 85 : 16),
+                        bottom +
+                            (widget.showAddButton && !widget.useDockAction
+                                ? 85
+                                : NevSpace.lg),
                       ),
                       sliver: matches.isEmpty
                           ? SliverToBoxAdapter(
@@ -306,7 +348,7 @@ class _VaultScreenState extends State<VaultScreen> {
                                 searching: searching,
                                 favorites: _favorites,
                                 category: _category,
-                                onAdd: widget.showAddButton ? _add : null,
+                                onAdd: widget.showAddButton ? addAccount : null,
                                 onReset:
                                     searching || _favorites || _category != null
                                     ? _reset
@@ -340,7 +382,7 @@ class _VaultScreenState extends State<VaultScreen> {
                     ),
                   ],
                 ),
-                if (widget.showAddButton)
+                if (widget.showAddButton && !widget.useDockAction)
                   PositionedDirectional(
                     end: margin,
                     bottom: bottom + 12,
@@ -348,7 +390,7 @@ class _VaultScreenState extends State<VaultScreen> {
                       key: const ValueKey('vault-add'),
                       label: strings.addAccount,
                       icon: NevIcons.plus,
-                      onTap: _add,
+                      onTap: addAccount,
                     ),
                   ),
               ],
@@ -373,7 +415,7 @@ class _VaultHeading extends StatelessWidget {
       trailing: Panel(
         radius: context.tokens.controlRadius,
         padding: EdgeInsets.zero,
-        child: IconButton(
+        child: NevIconButton(
           tooltip: strings.lockVault,
           onPressed: onLock,
           icon: const NevIcon(NevIcons.lock, size: NevSize.icon),

@@ -1,3 +1,5 @@
+import 'nev_interaction.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -23,15 +25,15 @@ class NevFloatingAction extends StatelessWidget {
     final palette = context.palette;
     return Tooltip(
       message: label,
-      child: Material(
-        color: palette.primary,
-        borderRadius: BorderRadius.circular(context.tokens.controlRadius),
-        elevation: 2,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          overlayColor: WidgetStatePropertyAll(
-            palette.onPrimary.withValues(alpha: .16),
+      excludeFromSemantics: true,
+      child: NevPressable(
+        onTap: onTap,
+        semanticLabel: label,
+        borderRadius: BorderRadius.circular(NevSize.pill),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.primary,
+            shape: BoxShape.circle,
           ),
           child: SizedBox.square(
             dimension: NevSize.action,
@@ -121,10 +123,9 @@ class NevAction extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: NevPressable(
             onTap: onTap,
             borderRadius: radius,
-            overlayColor: WidgetStatePropertyAll(ink.withValues(alpha: .10)),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: stacked ? 3 : 10,
@@ -272,6 +273,7 @@ class _NevFieldState extends State<NevField> {
         ),
       ),
       child: TextField(
+        contextMenuBuilder: nevTextMenu,
         key: widget.fieldKey,
         controller: widget.controller,
         focusNode: _focus,
@@ -305,7 +307,7 @@ class _NevFieldState extends State<NevField> {
                   color: focused ? palette.primary : palette.onSurfaceVariant,
                 ),
           suffixIcon: widget.canReveal
-              ? IconButton(
+              ? NevIconButton(
                   tooltip: _revealed
                       ? strings.hidePassword
                       : strings.showPassword,

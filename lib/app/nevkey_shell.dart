@@ -28,6 +28,14 @@ class NevKeyShell extends StatefulWidget {
 
 class _NevKeyShellState extends State<NevKeyShell> {
   int _selected = 0;
+  final _vaultKey = GlobalKey<VaultScreenState>();
+  final _collapsed = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _collapsed.dispose();
+    super.dispose();
+  }
 
   void _select(int index) {
     if (_selected == index) return;
@@ -76,26 +84,11 @@ class _NevKeyShellState extends State<NevKeyShell> {
                                   0,
                                   NevSpace.md,
                                 ),
-                                child: GlassSurface(
-                                  liveBlur: false,
-                                  radius: context.tokens.radius,
-                                  child: NavigationRail(
-                                    extended: expanded,
-                                    labelType: expanded
-                                        ? NavigationRailLabelType.none
-                                        : NavigationRailLabelType.all,
-                                    groupAlignment: -.85,
-                                    minWidth: 96,
-                                    selectedIndex: _selected,
-                                    onDestinationSelected: _select,
-                                    destinations: [
-                                      for (final tab in tabs)
-                                        NavigationRailDestination(
-                                          icon: NevIcon(tab.icon),
-                                          label: Text(tab.label),
-                                        ),
-                                    ],
-                                  ),
+                                child: NevNavigationRail(
+                                  destinations: tabs,
+                                  selected: _selected,
+                                  onSelected: _select,
+                                  expanded: expanded,
                                 ),
                               ),
                             Expanded(
@@ -105,6 +98,10 @@ class _NevKeyShellState extends State<NevKeyShell> {
                                 sizing: StackFit.expand,
                                 children: [
                                   VaultScreen(
+                                    key: _vaultKey,
+                                    useDockAction: !wide,
+                                    onDockCollapsed: (value) =>
+                                        _collapsed.value = value,
                                     controller: widget.session.controller!,
                                     showAddButton: !keyboardOpen,
                                     onLock: widget.session.lock,
@@ -134,10 +131,19 @@ class _NevKeyShellState extends State<NevKeyShell> {
             ),
             bottomNavigationBar: wide || keyboardOpen
                 ? null
-                : FloatingDock(
-                    destinations: tabs,
-                    selected: _selected,
-                    onSelected: _select,
+                : ValueListenableBuilder<bool>(
+                    valueListenable: _collapsed,
+                    builder: (context, collapsed, _) => FloatingDock(
+                      destinations: tabs,
+                      selected: _selected,
+                      onSelected: _select,
+                      availableWidth: constraints.maxWidth,
+                      collapsed: collapsed,
+                      onAdd: _selected == 0
+                          ? () => _vaultKey.currentState?.addAccount()
+                          : null,
+                      addLabel: strings.addAccount,
+                    ),
                   ),
           );
         },

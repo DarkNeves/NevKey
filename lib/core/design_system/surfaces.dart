@@ -1,3 +1,5 @@
+import 'nev_interaction.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -135,7 +137,7 @@ class FeaturePage extends StatelessWidget {
       title: Text(title),
       automaticallyImplyLeading: false,
       leading: Navigator.canPop(context)
-          ? IconButton(
+          ? NevIconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => Navigator.maybePop(context),
               icon: const NevIcon(

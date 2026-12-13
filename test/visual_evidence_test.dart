@@ -9,15 +9,18 @@ import 'package:nevkey/app/nevkey_app.dart';
 import 'package:nevkey/core/platform/native_feedback.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/settings/appearance_preferences.dart';
+import 'package:nevkey/features/vault/vault_account.dart';
 import 'package:nevkey/features/vault/vault_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/memory_vault.dart';
 import 'support/sample_vault.dart';
+import 'support/tooltips.dart';
 
 void main() {
   final output = Platform.environment['NEVKEY_VISUAL_EVIDENCE'];
   if (output == null) return;
+  final refinement = Platform.environment['NEVKEY_REFINEMENT_EVIDENCE'] == '1';
 
   testWidgets('registra a interface com um cofre fictício em memória', (
     tester,
@@ -95,6 +98,30 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await launch();
     await capture('cofre');
+    if (refinement) {
+      final vault = session.controller!;
+      final accounts = sampleVaultAccounts();
+      final sample = accounts[2];
+      vault.replaceFromStorage([
+        ...accounts,
+        for (var id = 10; id < 27; id++)
+          VaultAccount(
+            id: id,
+            fields: sample.fields,
+            createdAt: sample.createdAt,
+            updatedAt: sample.updatedAt,
+          ),
+      ]);
+      await tester.pumpAndSettle();
+      final scroll = tester
+          .widget<CustomScrollView>(find.byType(CustomScrollView))
+          .controller!;
+      scroll.jumpTo(105);
+      await capture('cofre-recolhido');
+      scroll.jumpTo(0);
+      vault.replaceFromStorage(accounts);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('ceu.de.papel'));
     await capture('detalhe');
     await tap(find.byKey(const ValueKey('detail-delete')));
@@ -102,8 +129,22 @@ void main() {
     await tap(find.text('Cancelar'));
     await tap(find.byKey(const ValueKey('detail-edit')));
     await capture('edicao');
-    await tap(find.byTooltip('Voltar'));
-    await tester.tap(find.byTooltip('Fechar'));
+    if (refinement) {
+      await tap(find.byKey(const ValueKey('add-custom-field')));
+      await tester.enterText(
+        find.byKey(const ValueKey('custom-field-name')),
+        'PIN fictício',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('custom-field-value')),
+        'Teste-Visual-2026',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await capture('campo-personalizado');
+      await tap(find.text('Cancelar'));
+    }
+    await tap(findNevTooltip('Voltar'));
+    await tester.tap(findNevTooltip('Fechar'));
     await tester.pumpAndSettle();
     await tap(find.byKey(const ValueKey('filter-category')));
     await capture('filtro');
@@ -113,14 +154,14 @@ void main() {
       'nao consta',
     );
     await capture('busca-vazia');
-    await tap(find.byTooltip('Limpar busca'));
+    await tap(findNevTooltip('Limpar busca'));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tap(find.byTooltip('Adicionar conta'));
+    await tap(findNevTooltip('Adicionar conta'));
     await capture('catalogo');
     await tap(find.text('Serviço personalizado'));
     await capture('cadastro');
-    await tap(find.byTooltip('Voltar'));
+    await tap(findNevTooltip('Voltar'));
     await tester.tap(find.byKey(const ValueKey('dock-destination-1')));
     await capture('gerador');
     await tester.tap(find.byKey(const ValueKey('dock-destination-2')));
@@ -130,7 +171,7 @@ void main() {
     await tap(find.text('Cancelar'));
     await tap(find.text('Opções de segurança'));
     await capture('seguranca');
-    await tap(find.byTooltip('Voltar'));
+    await tap(findNevTooltip('Voltar'));
     await preferences.setTheme(AppearanceTheme.dark);
     await capture('configuracoes-escuro');
     await preferences.setTheme(AppearanceTheme.amoled);

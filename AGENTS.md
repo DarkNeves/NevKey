@@ -8,7 +8,7 @@
 - Reutilize os tokens e componentes existentes. Verifique compactação, fontes ampliadas, rótulos semânticos, movimento reduzido e temas claro, escuro e AMOLED ao alterar a interface.
 - Mantenha o código, os ativos e a identidade do NevKey independentes da referência Streak.
 - Use Lucide SVG empacotado, superfícies neutras para leitura, cápsula com área segura e avisos genéricos de topo. Reutilize `NevDialog`, `NevSelector` e `NevChoice`. Preserve os controles nativos de autenticação e seleção de arquivos.
-- Centralize modais na área segura e compartilhe o progresso do cartão com o desfoque. Limite a composição a uma camada de desfoque de tela por pilha de diálogos.
+- Centralize confirmações na área segura com `NevConfirmation`. Abra seletores com `pickNevOption` em um painel inferior. Compartilhe o progresso da apresentação e do desfoque e mantenha somente uma camada de desfoque de tela ativa por pilha.
 - Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 
@@ -18,12 +18,14 @@
 - Projete cada tela como parte de um fluxo. Compare hierarquia, densidade, estados, navegação e ações com as telas relacionadas. Mantenha a identidade visual das funcionalidades existentes ao introduzir novas funcionalidades.
 - Use os tokens e componentes de `lib/core/design_system` em todas as telas. Evolua o componente compartilhado quando faltar uma variante recorrente. Concentre cores, espaçamentos, tipografia, tamanhos, bordas, elevação e movimento no tema ou no componente responsável pelo padrão. Evite estilos genéricos, improvisados ou inconsistentes e exceções locais sem finalidade documentada.
 - Adapte ao Flutter os princípios de hierarquia, clareza, acessibilidade e movimento das referências da Apple. Mantenha as convenções do Android, os controles nativos, a identidade independente do NevKey, o azul de marca `#2C67C5` e as opções de personalização.
+- Use a linguagem visual própria do NevKey em todos os controles, sem reproduzir aparência Material Design ou Material You. Use `NevPressable` para resposta discreta ao toque, foco visível e ativação por teclado. Evite ripple, splash, manchas de pressão e elevação transitória. Mantenha as dependências de infraestrutura e os diálogos nativos do Android para biometria e documentos.
 - Aplique o checklist obrigatório do [design system](docs/DESIGN_SYSTEM.md#checklist-obrigatório-de-validação-visual) a toda mudança de interface. Registre as verificações realizadas e as que dependerem de um dispositivo. Use somente dados fictícios em testes e evidências.
 
 ## Dados de desenvolvimento
 
 - Use apenas contas e observações fictícias na versão de desenvolvimento. Use domínios reservados `.example` nas amostras.
 - Persista credenciais somente por meio do repositório cifrado. SharedPreferences deve conter exclusivamente preferências. Faça a busca em memória e não acrescente cópias em claro ao armazenamento.
+- Considere nomes e valores de campos personalizados sensíveis. Mantenha ambos no payload cifrado, fora do índice de busca e da listagem do cofre. Crie campos como confidenciais por padrão e reaproveite a área de transferência sensível para a cópia explícita.
 - Mantenha o cofre vazio no primeiro acesso. Restrinja contas fictícias ao ambiente de teste. Preserve migrações e dados existentes em toda falha de leitura ou gravação.
 - Feche modais e limpe o estado de revelação ao bloquear. Verifique a versão do payload, a compatibilidade de backups e as permissões do manifesto quando esse fluxo mudar.
 - Atualize `docs/SECURITY.md` ao introduzir operações que possam ler, escrever ou transmitir dados sensíveis.

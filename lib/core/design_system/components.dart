@@ -1,3 +1,5 @@
+import 'nev_interaction.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/core/design_system/nev_icons.dart';
 
@@ -107,7 +109,7 @@ class Panel extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: NevPressable(
           borderRadius: corners,
           onTap: onTap,
           child: Padding(padding: padding, child: child),
@@ -169,7 +171,7 @@ class NevListRow extends StatelessWidget {
     final palette = context.palette;
     return Material(
       type: MaterialType.transparency,
-      child: InkWell(
+      child: NevPressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(context.tokens.controlRadius),
         child: ConstrainedBox(
@@ -267,7 +269,7 @@ class NevStatus extends StatelessWidget {
         ],
         if (busy && context.motion != Duration.zero) ...[
           const SizedBox(height: NevSpace.md),
-          const ExcludeSemantics(child: LinearProgressIndicator(minHeight: 2)),
+          const ExcludeSemantics(child: Center(child: NevActivityIndicator())),
         ],
         if (action case final control?) ...[
           const SizedBox(height: NevSpace.lg),

@@ -1,123 +1,452 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import 'components.dart';
-import 'nev_controls.dart';
 import 'nev_icons.dart';
+import 'nev_interaction.dart';
 import 'nevkey_theme.dart';
 
 Future<T?> showNevOverlay<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool dismissible = true,
+  bool sheet = false,
 }) {
   final duration = context.motion;
   final curve = context.tokens.curve;
-  final blurBackdrop =
-      context.getInheritedWidgetOfExactType<_NevOverlayScope>() == null;
-  return showGeneralDialog<T>(
-    context: context,
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final parent = context.getInheritedWidgetOfExactType<_NevOverlayScope>();
+  final covered = ValueNotifier(false);
+  final route = RawDialogRoute<T>(
     barrierDismissible: dismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
     transitionDuration: duration,
-    // The scrim samples the previous route directly. Only the card fades.
     transitionBuilder: (_, _, _, child) => child,
-    pageBuilder: (context, animation, _) {
-      final progress = duration == Duration.zero
-          ? const AlwaysStoppedAnimation(1.0)
-          : animation.drive(CurveTween(curve: curve));
-      return _NevOverlayScope(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: _NevScrim(progress: progress, blur: blurBackdrop),
+    pageBuilder: (context, animation, _) => _NevOverlayScope(
+      covered: covered,
+      child: _OverlayFrame(
+        progress: duration == Duration.zero
+            ? const AlwaysStoppedAnimation(1.0)
+            : animation.drive(CurveTween(curve: curve)),
+        covered: covered,
+        duration: duration,
+        curve: curve,
+        sheet: sheet,
+        builder: builder,
+      ),
+    ),
+  );
+  parent?.covered.value = true;
+  final result = navigator.push(route);
+  unawaited(route.completed.then((_) => parent?.covered.value = false));
+  return result;
+}
+
+class _NevOverlayScope extends InheritedWidget {
+  const _NevOverlayScope({required this.covered, required super.child});
+  final ValueNotifier<bool> covered;
+
+  @override
+  bool updateShouldNotify(_NevOverlayScope oldWidget) =>
+      covered != oldWidget.covered;
+}
+
+class _OverlayFrame extends StatefulWidget {
+  const _OverlayFrame({
+    required this.progress,
+    required this.covered,
+    required this.duration,
+    required this.curve,
+    required this.sheet,
+    required this.builder,
+  });
+  final Animation<double> progress;
+  final ValueNotifier<bool> covered;
+  final Duration duration;
+  final Curve curve;
+  final bool sheet;
+  final WidgetBuilder builder;
+
+  @override
+  State<_OverlayFrame> createState() => _OverlayFrameState();
+}
+
+class _OverlayFrameState extends State<_OverlayFrame>
+    with SingleTickerProviderStateMixin {
+  late final _drag = AnimationController.unbounded(vsync: this);
+
+  void _end(double velocity, double threshold) {
+    if (_drag.value >= threshold || (_drag.value > 16 && velocity > 700)) {
+      Navigator.of(context).pop();
+    } else if (widget.duration == Duration.zero) {
+      _drag.value = 0;
+    } else {
+      _drag.animateWith(
+        SpringSimulation(
+          const SpringDescription(mass: 1, stiffness: 420, damping: 42),
+          _drag.value,
+          0,
+          velocity.clamp(-1200, 1200).toDouble(),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.sheet) _drag.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final insets = MediaQuery.viewInsetsOf(context);
+    final child = Builder(builder: widget.builder);
+    if (!widget.sheet) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([widget.progress, widget.covered]),
+              builder: (context, _) => _NevScrim(
+                progress: widget.progress.value,
+                blur: !widget.covered.value,
               ),
             ),
-            SafeArea(
-              child: AnimatedPadding(
-                duration: duration,
-                curve: curve,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  12,
-                  16,
-                  12 + MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: NevSize.dialogMax,
-                    ),
-                    child: FadeTransition(
-                      opacity: progress,
-                      child: SlideTransition(
-                        position: progress.drive(
-                          Tween(
-                            begin: NevMotion.overlayOrigin,
-                            end: Offset.zero,
-                          ),
-                        ),
-                        child: ScaleTransition(
-                          scale: progress.drive(Tween(begin: .976, end: 1.0)),
-                          child: Builder(builder: builder),
-                        ),
+          ),
+          SafeArea(
+            child: AnimatedPadding(
+              duration: widget.duration,
+              curve: widget.curve,
+              padding: EdgeInsets.fromLTRB(
+                NevSpace.lg,
+                NevSpace.md,
+                NevSpace.lg,
+                NevSpace.md + insets.bottom,
+              ),
+              child: Align(
+                alignment: Alignment.center,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: NevSize.dialogMax,
+                  ),
+                  child: FadeTransition(
+                    opacity: widget.progress,
+                    child: ScaleTransition(
+                      scale: widget.progress.drive(
+                        Tween(begin: .965, end: 1.0),
                       ),
+                      child: child,
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
-      );
-    },
-  );
-}
-
-class _NevOverlayScope extends InheritedWidget {
-  const _NevOverlayScope({required super.child});
-
-  @override
-  bool updateShouldNotify(_NevOverlayScope oldWidget) => false;
-}
-
-class _NevScrim extends StatelessWidget {
-  const _NevScrim({required this.progress, required this.blur});
-
-  final Animation<double> progress;
-  final bool blur;
-
-  @override
-  Widget build(BuildContext context) {
-    final darkness = context.palette.brightness == Brightness.dark ? .31 : .23;
-    return AnimatedBuilder(
-      animation: progress,
-      builder: (context, _) {
-        final value = progress.value;
-        final shade = ColoredBox(
-          key: const ValueKey('nev-overlay-scrim'),
-          color: Colors.black.withValues(alpha: darkness * value),
-          child: const SizedBox.expand(),
-        );
-        if (!blur || value == 0) return shade;
-        final radius = (.5 + 5.5 * value * 2).round() / 2 + .5;
-        return ClipRect(
-          child: BackdropFilter(
-            key: const ValueKey('nev-overlay-blur'),
-            filter: ui.ImageFilter.blur(sigmaX: radius, sigmaY: radius),
-            child: shade,
           ),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxHeight - insets.bottom;
+        final threshold = (available * .15).clamp(60.0, 135.0);
+        return AnimatedBuilder(
+          animation: Listenable.merge([widget.progress, widget.covered, _drag]),
+          child: _SheetSurface(
+            onDragStart: (_) => _drag.stop(),
+            onDragUpdate: (event) => _drag.value =
+                (_drag.value + event.delta.dy).clamp(0.0, available),
+            onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
+            onDragCancel: () => _end(0, double.infinity),
+            child: child,
+          ),
+          builder: (context, sheet) {
+            final p = widget.progress.value;
+            final drag = _drag.value.clamp(0.0, available);
+            final backdrop = p * (1 - drag / threshold * .55).clamp(0.0, 1.0);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: _NevScrim(
+                    progress: backdrop,
+                    blur: !widget.covered.value,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(bottom: insets.bottom),
+                  child: SafeArea(
+                    bottom: false,
+                    left: false,
+                    right: false,
+                    minimum: const EdgeInsets.only(top: NevSpace.lg),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: FractionalTranslation(
+                        translation: Offset(0, 1 - p),
+                        child: Transform.translate(
+                          offset: Offset(0, drag * p),
+                          child: sheet,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
+}
+
+class _NevScrim extends StatelessWidget {
+  const _NevScrim({required this.progress, required this.blur});
+  final double progress;
+  final bool blur;
+
+  @override
+  Widget build(BuildContext context) {
+    final darkness = context.palette.brightness == Brightness.dark ? .10 : .06;
+    final shade = ColoredBox(
+      key: const ValueKey('nev-overlay-scrim'),
+      color: Colors.black.withValues(alpha: darkness * progress),
+      child: const SizedBox.expand(),
+    );
+    if (!blur || progress <= 0) return IgnorePointer(child: shade);
+    final sigma = (progress * 4).ceil().clamp(1, 4) * 1.3;
+    return IgnorePointer(
+      child: ClipRect(
+        child: BackdropFilter(
+          key: const ValueKey('nev-overlay-blur'),
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: shade,
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetSurface extends StatelessWidget {
+  const _SheetSurface({
+    required this.child,
+    required this.onDragStart,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+    required this.onDragCancel,
+  });
+  final Widget child;
+  final GestureDragStartCallback onDragStart;
+  final GestureDragUpdateCallback onDragUpdate;
+  final GestureDragEndCallback onDragEnd;
+  final VoidCallback onDragCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(
+      top: Radius.circular(context.tokens.modalRadius),
+    );
+    return ConstrainedBox(
+      key: const ValueKey('nev-sheet'),
+      constraints: const BoxConstraints(maxWidth: NevSize.sheetMax),
+      child: SizedBox(
+        width: double.infinity,
+        child: Material(
+          color: context.tokens.panel,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GestureDetector(
+                  key: const ValueKey('nev-sheet-handle'),
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragStart: onDragStart,
+                  onVerticalDragUpdate: onDragUpdate,
+                  onVerticalDragEnd: onDragEnd,
+                  onVerticalDragCancel: onDragCancel,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: NevSpace.md),
+                    child: Align(
+                      child: Container(
+                        width: NevSize.sheetHandleWidth,
+                        height: NevSpace.xs,
+                        decoration: BoxDecoration(
+                          color: context.tokens.line,
+                          borderRadius: BorderRadius.circular(NevSpace.xs),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Flexible(child: child),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool> showNevConfirmation(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  bool destructive = true,
+}) async =>
+    await showNevOverlay<bool>(
+      context,
+      builder: (context) => NevConfirmation(
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        destructive: destructive,
+      ),
+    ) ==
+    true;
+
+class NevConfirmation extends StatelessWidget {
+  const NevConfirmation({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    required this.destructive,
+  });
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final strings = AppLocalizations.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(14) > 19;
+    final actions = [
+      NevAlertAction(
+        label: strings.cancel,
+        color: palette.onSurface,
+        onTap: () => Navigator.pop(context, false),
+      ),
+      NevAlertAction(
+        label: confirmLabel,
+        color: destructive ? palette.error : palette.primary,
+        onTap: () => Navigator.pop(context, true),
+      ),
+    ];
+    return ConstrainedBox(
+      key: const ValueKey('nev-confirmation'),
+      constraints: const BoxConstraints(maxWidth: NevSize.alertMax),
+      child: Panel(
+        radius: context.tokens.modalRadius,
+        padding: EdgeInsets.zero,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(NevSpace.xl),
+                child: Column(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: context.type.titleLarge,
+                      ),
+                    ),
+                    const SizedBox(height: NevSpace.sm),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: context.type.bodyMedium?.copyWith(
+                        color: palette.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: NevSize.outline),
+              if (large)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    actions.first,
+                    const Divider(height: NevSize.outline),
+                    actions.last,
+                  ],
+                )
+              else
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: actions.first),
+                      const VerticalDivider(width: NevSize.outline),
+                      Expanded(child: actions.last),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NevAlertAction extends StatelessWidget {
+  const NevAlertAction({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => NevPressable(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: NevSize.touch,
+        minWidth: NevSize.touch,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: NevSpace.md,
+          vertical: NevSpace.sm,
+        ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: context.type.labelLarge?.copyWith(
+              color: onTap == null ? context.palette.onSurfaceVariant : color,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class NevDialog extends StatelessWidget {
@@ -184,63 +513,73 @@ Future<T?> pickNevOption<T>(
   required List<({T value, String label})> options,
   T? selected,
   Widget? Function(T value)? leading,
-}) => showNevOverlay<T>(
-  context,
-  builder: (context) => NevDialog(
-    title: Text(title),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final option in options)
-          Padding(
-            padding: const EdgeInsets.only(bottom: NevSpace.xs),
-            child: Semantics(
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showNevOverlay<T>(
+    context,
+    sheet: true,
+    builder: (context) => LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 240;
+        final header = Semantics(
+          header: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: NevSpace.xl,
+              vertical: NevSpace.sm,
+            ),
+            child: Text(title, style: context.type.titleLarge),
+          ),
+        );
+        final rows = [
+          for (final option in options)
+            Semantics(
               selected: option.value == selected,
-              button: true,
-              child: Panel(
-                radius: context.tokens.controlRadius,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                tint: option.value == selected ? context.palette.primary : null,
+              child: NevListRow(
+                title: option.label,
+                leading: leading?.call(option.value),
+                trailing: option.value == selected
+                    ? NevIcon(
+                        NevIcons.check,
+                        size: NevSize.icon,
+                        color: context.palette.primary,
+                      )
+                    : null,
                 onTap: () => Navigator.pop(context, option.value),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: NevSize.touch),
-                  child: Row(
-                    children: [
-                      if (leading?.call(option.value) case final icon?) ...[
-                        icon,
-                        const SizedBox(width: 9),
-                      ],
-                      Expanded(
-                        child: Text(
-                          option.label,
-                          style: context.type.bodyMedium,
-                        ),
-                      ),
-                      if (option.value == selected)
-                        NevIcon(
-                          NevIcons.check,
-                          size: 19,
-                          color: context.palette.primary,
-                        ),
-                    ],
-                  ),
-                ),
               ),
             ),
-          ),
-      ],
+        ];
+        final cancel = NevAlertAction(
+          label: AppLocalizations.of(context).cancel,
+          color: context.palette.primary,
+          onTap: () => Navigator.pop(context),
+        );
+        if (compact) {
+          return ListView(
+            shrinkWrap: true,
+            children: [header, ...rows, cancel],
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: NevSpace.sm),
+                children: rows,
+              ),
+            ),
+            const Divider(height: NevSize.outline),
+            cancel,
+          ],
+        );
+      },
     ),
-    actions: [
-      NevAction(
-        onTap: () => Navigator.pop(context),
-        label: AppLocalizations.of(context).cancel,
-      ),
-    ],
-  ),
-);
+  );
+}
 
 class NevSelector extends StatelessWidget {
   const NevSelector({
@@ -254,18 +593,18 @@ class NevSelector extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(context.tokens.radius * .72),
-      onTap: onTap,
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          suffixIcon: const NevIcon(NevIcons.chevronsUpDown, size: 18),
-        ),
-        child: Text(value),
+  Widget build(BuildContext context) => Panel(
+    radius: context.tokens.controlRadius,
+    padding: EdgeInsets.zero,
+    child: NevListRow(
+      title: label,
+      subtitle: value,
+      trailing: NevIcon(
+        NevIcons.chevronsUpDown,
+        size: NevSize.iconSmall,
+        color: context.palette.onSurfaceVariant,
       ),
+      onTap: onTap,
     ),
   );
 }
@@ -397,7 +736,7 @@ class _NevNoticeHostState extends State<NevNoticeHost> {
                                       Semantics(
                                         label: AppLocalizations.of(context)
                                             .close,
-                                        child: IconButton(
+                                        child: NevIconButton(
                                           key: const ValueKey('notice-close'),
                                           onPressed: _close,
                                           icon: const NevIcon(

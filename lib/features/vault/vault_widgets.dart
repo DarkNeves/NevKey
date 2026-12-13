@@ -102,11 +102,11 @@ Color vaultCategoryColor(AccountCategory category) => switch (category) {
 NevIcons vaultCategoryIcon(AccountCategory? category) => switch (category) {
   AccountCategory.social => NevIcons.usersRound,
   AccountCategory.email => NevIcons.mail,
-  AccountCategory.finance => NevIcons.landmark,
+  AccountCategory.finance => NevIcons.creditCard,
   AccountCategory.entertainment => NevIcons.clapperboard,
   AccountCategory.work => NevIcons.briefcase,
   AccountCategory.network => NevIcons.wifi,
-  AccountCategory.government => NevIcons.shield,
+  AccountCategory.government => NevIcons.landmark,
   AccountCategory.other => NevIcons.layers,
   null => NevIcons.layoutGrid,
 };

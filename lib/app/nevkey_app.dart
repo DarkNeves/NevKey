@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
@@ -73,6 +74,7 @@ class _NevKeyAppState extends State<NevKeyApp> {
         supportedLocales: const [Locale('pt', 'BR')],
         localizationsDelegates: const [
           AppLocalizations.delegate,
+          cupertino.GlobalCupertinoLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
         theme: NevKeyTheme.build(appearance, brightness: Brightness.light),

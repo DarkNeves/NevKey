@@ -1,3 +1,5 @@
+import '../../core/design_system/nev_interaction.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -161,7 +163,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
                   ],
                 ),
               ),
-              Slider(
+              NevSlider(
                 value: _length.toDouble(),
                 min: PasswordGenerator.minLength.toDouble(),
                 max: PasswordGenerator.maxLength.toDouble(),
@@ -189,7 +191,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
                     (strings.numbers, _numbers, (value) => _numbers = value),
                     (strings.symbols, _symbols, (value) => _symbols = value),
                   ])
-                SwitchListTile(
+                NevToggleRow(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   title: Text(label),
                   value: enabled,

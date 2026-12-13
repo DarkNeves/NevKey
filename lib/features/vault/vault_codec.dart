@@ -9,6 +9,9 @@ import 'vault_account.dart';
 Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
     Isolate.run(() {
       if (accounts.length > 10000) throw const FormatException();
+      final version = accounts.any((account) => account.customFields.isNotEmpty)
+          ? 3
+          : 2;
       final ids = <int>{};
       final rows = [
         for (final account in accounts)
@@ -34,13 +37,22 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
                   (field, value) => MapEntry(field.name, value),
                 ),
               },
+            if (account.customFields.isNotEmpty)
+              'customFields': [
+                for (final field in account.customFields)
+                  {
+                    'name': field.name,
+                    'value': field.value,
+                    'confidential': field.confidential,
+                  },
+              ],
           },
       ];
       for (final row in rows) {
-        _readAccount(row, ids);
+        _readAccount(row, ids, version);
       }
       final bytes = Uint8List.fromList(
-        utf8.encode(jsonEncode({'v': 2, 'accounts': rows})),
+        utf8.encode(jsonEncode({'v': version, 'accounts': rows})),
       );
       if (bytes.length > VaultCrypto.maxPayloadBytes) {
         wipeBytes(bytes);
@@ -55,16 +67,20 @@ Future<List<VaultAccount>> decodeAccounts(Uint8List source) => Isolate.run(() {
   }
   final data = jsonDecode(utf8.decode(source));
   if (data is! Map<String, dynamic> ||
-      (data['v'] != 1 && data['v'] != 2) ||
+      data['v'] is! int ||
+      !const [1, 2, 3].contains(data['v']) ||
       data['accounts'] is! List ||
       (data['accounts'] as List).length > 10000) {
     throw const FormatException();
   }
   final ids = <int>{};
-  return [for (final raw in data['accounts'] as List) _readAccount(raw, ids)];
+  return [
+    for (final raw in data['accounts'] as List)
+      _readAccount(raw, ids, data['v'] as int),
+  ];
 });
 
-VaultAccount _readAccount(Object? raw, Set<int> ids) {
+VaultAccount _readAccount(Object? raw, Set<int> ids, int version) {
   if (raw is! Map<String, dynamic>) throw const FormatException();
   final id = raw['id'];
   final favorite = raw['favorite'];
@@ -99,6 +115,9 @@ VaultAccount _readAccount(Object? raw, Set<int> ids) {
     createdAt: created.toLocal(),
     updatedAt: updated.toLocal(),
     profile: _readProfile(raw['access']),
+    customFields: raw.containsKey('customFields')
+        ? _readCustomFields(raw['customFields'], version)
+        : const [],
     fields: (
       service: service,
       serviceId: raw['serviceId'] == null ? null : text('serviceId', 160),
@@ -111,6 +130,30 @@ VaultAccount _readAccount(Object? raw, Set<int> ids) {
       favorite: favorite,
     ),
   );
+}
+
+List<CustomField> _readCustomFields(Object? raw, int version) {
+  if (version != 3 || raw is! List || raw.length > CustomFieldLimits.count) {
+    throw const FormatException();
+  }
+  final fields = <CustomField>[];
+  for (final item in raw) {
+    if (item is! Map<String, dynamic>) throw const FormatException();
+    final name = item['name'];
+    final value = item['value'];
+    final confidential = item['confidential'];
+    if (name is! String ||
+        name.trim().isEmpty ||
+        name.length > CustomFieldLimits.name ||
+        value is! String ||
+        value.isEmpty ||
+        value.length > CustomFieldLimits.value ||
+        confidential is! bool) {
+      throw const FormatException();
+    }
+    fields.add((name: name, value: value, confidential: confidential));
+  }
+  return fields;
 }
 
 AccountProfile? _readProfile(Object? raw) {

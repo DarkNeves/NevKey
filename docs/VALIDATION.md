@@ -1,5 +1,43 @@
 # Validação
 
+## Refinamento da Etapa 06 · 0.6.1-dev.1+8
+
+### Restauração e evidência visual
+
+- A tag local `nevkey-pre-refinamento-06`, no commit `b21bd5a`, registra o código da versão 0.6.0 antes do refinamento. Para gerar as vistas atuais, execute `test/visual_evidence_test.dart` com `NEVKEY_REFINEMENT_EVIDENCE=1` e `NEVKEY_VISUAL_EVIDENCE` apontando para a pasta de saída. As imagens anteriores e atuais usam o cofre fictício de widgets a 390 × 844 dp. A comparação inclui alerta, seletor de categorias, formulário e temas, além do editor de campo confidencial e dos dois estados da cápsula.
+- `apple-hig` orientou as ações proporcionais do alerta, o vermelho da ação destrutiva, o uso limitado de desfoque e o painel ancorado no rodapé. `apple-design` orientou o gesto direto, o retorno por mola, o feedback de toque discreto e a continuidade do indicador. A implementação aplica esses princípios aos componentes compartilhados do Flutter. [Design system](DESIGN_SYSTEM.md)
+
+### Testes locais e segurança
+
+- `dart format lib test` e `flutter analyze --no-pub` passaram. `flutter test --no-pub` passou nos 37 testes da suíte com as evidências habilitadas. Os testes exercitam a abertura e o fechamento de diálogos, o arraste curto e longo do painel, a transformação da cápsula, toques consecutivos, os quatro modos de aparência, texto a 200%, teclado, layout estreito e navegação lateral.
+- Os testes criam, editam e excluem campos fictícios, verificam ocultação e revelação e conferem cifragem, gravação, reabertura e restauração do conteúdo v3. A leitura de registros e backups v1 e v2 continua coberta. Os componentes de biometria, senha mestra, bloqueio, SQLite, Keystore, criptografia e envelope do backup permanecem em uso. O APK de distribuição segue sem permissão `INTERNET`. [Segurança](SECURITY.md)
+
+### Verificações funcionais no Samsung
+
+- Na instalação isolada do SM-S947B, com Android 17, um campo fictício nasceu confidencial, ficou oculto no detalhe, apareceu após a ação explícita de revelar e voltou a ser ocultado. O campo permaneceu salvo e oculto após encerrar o processo e desbloquear novamente. O nome e o conteúdo ficaram fora da listagem do Cofre. Os nomes dos editores apareceram nas dicas de acessibilidade do Android.
+- Em paisagem, os controles do trilho lateral e o detalhe permaneceram utilizáveis. A janela da instalação isolada manteve `FLAG_SECURE`, e a orientação original foi restaurada. A validação de acessibilidade usou a árvore Android e os testes semânticos e de texto ampliado do Flutter. A leitura em voz alta pelo TalkBack não foi aferida.
+
+### Desempenho em modo profile
+
+Os dois APKs profile ARM64 usaram o mesmo motor Flutter, o mesmo SM-S947B e instalações isoladas. O roteiro rodou a 1080 × 2340 px, 450 dpi, escala de fonte de 0,9 e três escalas de animação Android em 1,0. Passou por 12 toques entre abas, abertura e fechamento do seletor de categorias e do detalhe, e abertura de formulário com o teclado. A abertura a frio encerrou o processo antes de cada `am start -W`.
+
+| Medição | 0.6.0 histórico | 0.6.0 repetida | 0.6.1 |
+| --- | ---: | ---: | ---: |
+| Abertura a frio, mediana de 3 | 246 ms | 264 ms | 278 ms |
+| Abertura a frio, faixa | 246–259 ms | 261–343 ms | 274–348 ms |
+| Abertura a frio, mediana de 7 aberturas alternadas | — | 274 ms | 273 ms |
+| Abertura a frio, faixa das aberturas alternadas | — | 258–327 ms | 267–327 ms |
+| `Animator::BeginFrame`, p95 | 3,58 ms | 4,09 ms | 4,16 ms |
+| `GPURasterizer::Draw`, p95 | 9,43 ms | 9,76 ms | 9,57 ms |
+| Rasterização, máximo | 18,96 ms | 18,69 ms | 16,44 ms |
+
+O ensaio exploratório incompleto apontou custo alto de rasterização. A revisão limitou os níveis do desfoque de fundo e suspendeu o desfoque da cápsula enquanto uma rota superior está ativa, além de expor rótulos e ações dos controles à árvore de acessibilidade. No roteiro completo comparado com a repetição de 0.6.0, o p95 de rasterização caiu 1,9%, o pico caiu 12,0% e o p95 do Animator subiu 1,8%. A captura final observou 173 amostras do Animator e 169 da rasterização. Os percentis descrevem uma passagem por versão e medem o tempo das etapas do motor Flutter.
+
+### APK e atualização
+
+- A compilação de distribuição ARM64 foi feita offline. O manifesto preserva `allowBackup=false`, as regras Android de extração e `USE_BIOMETRIC`. O APK SHA-256 é `F03E2C21494498CAF1E8318B427744B6C1D51A079698B0F2B94C438A065F4330`.
+- O Android atualizou `br.com.nevkey` do código 7 para o 8 por `adb install -r`. O certificado, a data da primeira instalação e o identificador Android do aplicativo coincidiram antes e depois. O iniciador resolveu `br.com.nevkey/.MainActivity`. O app principal permaneceu fechado. A compilação de entrega também reabriu o campo persistido no cofre fictício, com o valor oculto e `FLAG_SECURE` ativo. Os pacotes de teste foram encerrados e desabilitados.
+
 ## Etapa 06 · 0.6.0-dev.1+7
 
 ### Linha de base e design
