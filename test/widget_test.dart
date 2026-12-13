@@ -201,7 +201,7 @@ void main() {
     final width = tester.getSize(indicator).width;
     await tester.tap(find.byKey(const ValueKey('dock-destination-2')));
     await tester.pump();
-    expect(find.byKey(const ValueKey('theme-selector')), findsOneWidget);
+    expect(find.text('Personalização'), findsOneWidget);
     expect(tabFade, findsNothing);
     await tester.pump(const Duration(milliseconds: 25));
     final moving = position();
@@ -457,9 +457,9 @@ void main() {
       expect(actions.last.width, closeTo(actions.first.width, .01));
       expect(actions.last.height, actions.first.height);
       await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
-      expect(find.text('Favoritar'), findsOneWidget);
+      expect(findNevTooltip('Favoritar'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
-      expect(find.text('Favoritado'), findsOneWidget);
+      expect(findNevTooltip('Favoritado'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('detail-delete')));
       expect(find.text('Excluir esta conta?'), findsOneWidget);
       expect(blur, findsOneWidget);
@@ -770,7 +770,7 @@ void main() {
     );
     await _tap(tester, find.text('Salvar conta'));
     await _tap(tester, find.text('Leituras fictícias'));
-    await _tap(tester, find.text('Editar'));
+    await _tap(tester, findNevTooltip('Editar'));
     await tester.enterText(
       find.byKey(const ValueKey('account-username')),
       'Leituras de teste',
@@ -782,7 +782,7 @@ void main() {
       tester,
       find.descendant(
         of: find.byType(AccountDetail),
-        matching: find.text('Excluir'),
+        matching: findNevTooltip('Excluir'),
       ),
     );
     await _tap(tester, find.text('Cancelar'));
@@ -791,7 +791,7 @@ void main() {
       tester,
       find.descendant(
         of: find.byType(AccountDetail),
-        matching: find.text('Excluir'),
+        matching: findNevTooltip('Excluir'),
       ),
     );
     await _tap(
@@ -852,6 +852,7 @@ void main() {
       expect(_background(tester), const Color(0xFF071123));
 
       await _tap(tester, find.text('Configurações'));
+      await _tap(tester, find.text('Personalização'));
       for (final (label, background) in [
         ('Claro', const Color(0xFFF1F6FF)),
         ('Escuro', const Color(0xFF071123)),
@@ -899,6 +900,41 @@ void main() {
   );
 
   testWidgets(
+    'persiste as opções de apresentação e restaura somente a aparência',
+    (tester) async {
+      final preferences = await _launch(tester);
+      await preferences.setAutoLockSeconds(300);
+      await preferences.setClipboardSeconds(15);
+      await preferences.setOnlineLogos(true);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Configurações'));
+      await _tap(tester, find.text('Personalização'));
+      await _tap(tester, find.text('Degradê mais intenso'));
+      await _tap(tester, find.text('Cartões mais compactos'));
+      await _tap(tester, find.text('Reduzir transparência'));
+
+      final reopened = AppearancePreferences(
+        await SharedPreferences.getInstance(),
+        feedback: _FeedbackRecorder(),
+      );
+      addTearDown(reopened.dispose);
+      expect(reopened.visualOptions.vividGradient, isFalse);
+      expect(reopened.visualOptions.compactCards, isTrue);
+      expect(reopened.visualOptions.reduceGlass, isTrue);
+
+      final reset = find.text('Restaurar aparência padrão');
+      await _tap(tester, reset);
+      await _tap(tester, reset.last);
+      expect(reopened.visualOptions.vividGradient, isTrue);
+      expect(reopened.visualOptions.compactCards, isFalse);
+      expect(reopened.visualOptions.reduceGlass, isFalse);
+      expect(reopened.autoLockSeconds, 300);
+      expect(reopened.clipboardSeconds, 15);
+      expect(reopened.onlineLogos, isTrue);
+    },
+  );
+
+  testWidgets(
     'flutua em tela estreita e adapta navegação e formulário com fonte ampliada',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 700));
@@ -931,6 +967,7 @@ void main() {
       await _tap(tester, findNevTooltip('Adicionar conta'));
       await _tap(tester, find.text('Serviço personalizado'));
       expect(find.text('Salvar conta'), findsOneWidget);
+      await _tap(tester, findNevTooltip('Voltar'));
       await _tap(tester, findNevTooltip('Voltar'));
       await _tap(tester, find.text('Gerador'));
       expect(find.text('Gerador de senhas'), findsOneWidget);

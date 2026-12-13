@@ -2,7 +2,7 @@
 
 ## Escopo e arquitetura
 
-- Mantenha o app Android, offline e em português brasileiro.
+- Mantenha o app Android e em português brasileiro. O cofre opera offline. A consulta opcional de logotipos é o único uso de rede autorizado.
 - Organize mudanças por funcionalidade em `lib/features`. Mantenha composição e navegação em `lib/app`, componentes compartilhados em `lib/core/design_system` e integrações do Android em `lib/core/platform`.
 - Concentre textos de interface no ARB e use as localizações geradas pelo Flutter. Mantenha nomes e comentários de código em inglês.
 - Reutilize os tokens e componentes existentes. Verifique compactação, fontes ampliadas, rótulos semânticos, movimento reduzido e temas claro, escuro e AMOLED ao alterar a interface.
@@ -12,7 +12,7 @@
 - Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 - Use `NevFormSections` para o espaçamento externo contínuo dos formulários. Use `NevScrollBehavior` como fonte da inércia e dos limites elásticos. Preserve a identidade dos campos focados durante reconstruções e transfira a posição e a velocidade do gesto ao encerrar um painel inferior.
-- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, restrinja o detalhe a uma conta central e use somente dados públicos do catálogo nas prévias laterais. Retire conteúdos revelados no início do deslocamento e ao bloquear.
+- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, restrinja o detalhe a uma conta central e use somente dados públicos do catálogo nas prévias laterais. Use a superfície de credencial para o detalhe, com ações iconográficas semânticas, e conserve as superfícies neutras da listagem. Retire conteúdos revelados no início do deslocamento e ao bloquear.
 
 ## Design system e revisão de interface
 
@@ -28,7 +28,7 @@
 - Use apenas contas e observações fictícias na versão de desenvolvimento. Use domínios reservados `.example` nas amostras.
 - Persista credenciais somente por meio do repositório cifrado. SharedPreferences deve conter exclusivamente preferências. Faça a busca em memória e não acrescente cópias em claro ao armazenamento.
 - Considere nomes e valores de campos personalizados sensíveis. Mantenha ambos no payload cifrado, fora do índice de busca e da listagem do cofre. Crie campos como confidenciais por padrão e reaproveite a área de transferência sensível para a cópia explícita.
-- Use identificação local por serviço, alias ou domínio. Mantenha sites informados, escolhas e imagens importadas no payload cifrado. A busca online começa desativada. Qualquer permissão de rede de release requer aprovação explícita. Preserve as verificações de conteúdo e use respostas simuladas até essa aprovação.
+- Use identificação local por serviço, alias ou domínio. Mantenha sites informados, escolhas e imagens importadas no payload cifrado. A busca online começa desativada. Use apenas o adaptador HTTPS de logotipos já autorizado. Restrinja a consulta a domínios públicos confirmados ou do catálogo, mantenha a busca desativada por padrão e preserve as validações TLS, de destino e de conteúdo. Outros usos de rede requerem aprovação explícita.
 - Mantenha o cofre vazio no primeiro acesso. Restrinja contas fictícias ao ambiente de teste. Preserve migrações e dados existentes em toda falha de leitura ou gravação.
 - Feche modais e limpe o estado de revelação ao bloquear. Verifique a versão do payload, a compatibilidade de backups e as permissões do manifesto quando esse fluxo mudar.
 - Atualize `docs/SECURITY.md` ao introduzir operações que possam ler, escrever ou transmitir dados sensíveis.

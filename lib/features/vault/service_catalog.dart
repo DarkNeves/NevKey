@@ -46,6 +46,115 @@ abstract final class ServiceCatalog {
     CatalogService('twitch', 'Twitch', AccountCategory.entertainment),
     CatalogService('riotgames', 'Riot Games', AccountCategory.entertainment),
     CatalogService('epicgames', 'Epic Games', AccountCategory.entertainment),
+    CatalogService('reddit', "Reddit", AccountCategory.social),
+    CatalogService('pinterest', "Pinterest", AccountCategory.social),
+    CatalogService('snapchat', "Snapchat", AccountCategory.social),
+    CatalogService('x', "X", AccountCategory.social),
+    CatalogService('bluesky', "Bluesky", AccountCategory.social),
+    CatalogService('mastodon', "Mastodon", AccountCategory.social),
+    CatalogService('threads', "Threads", AccountCategory.social),
+    CatalogService('tumblr', "Tumblr", AccountCategory.social),
+    CatalogService('vimeo', "Vimeo", AccountCategory.social),
+    CatalogService('apple', "Apple", AccountCategory.entertainment),
+    CatalogService('applemusic', "Apple Music", AccountCategory.entertainment),
+    CatalogService('appletv', "Apple TV", AccountCategory.entertainment),
+    CatalogService('icloud', "iCloud", AccountCategory.email),
+    CatalogService('duckduckgo', "DuckDuckGo", AccountCategory.work),
+    CatalogService('firefox', "Firefox", AccountCategory.work),
+    CatalogService('googledrive', "Google Drive", AccountCategory.work),
+    CatalogService('googlecalendar', "Google Calendar", AccountCategory.work),
+    CatalogService('googleplay', "Google Play", AccountCategory.entertainment),
+    CatalogService('googlephotos', "Google Photos", AccountCategory.work),
+    CatalogService('googledocs', "Google Docs", AccountCategory.work),
+    CatalogService('googlesheets', "Google Sheets", AccountCategory.work),
+    CatalogService('proton', "Proton", AccountCategory.email),
+    CatalogService('zoom', "Zoom", AccountCategory.work),
+    CatalogService('uber', "Uber", AccountCategory.other),
+    CatalogService('airbnb', "Airbnb", AccountCategory.other),
+    CatalogService('bookingdotcom', "Booking.com", AccountCategory.other),
+    CatalogService('ebay', "eBay", AccountCategory.other),
+    CatalogService('etsy', "Etsy", AccountCategory.other),
+    CatalogService('shopee', "Shopee", AccountCategory.other),
+    CatalogService('aliexpress', "AliExpress", AccountCategory.other),
+    CatalogService('alibabadotcom', "Alibaba.com", AccountCategory.other),
+    CatalogService('wish', "Wish", AccountCategory.other),
+    CatalogService('ifood', "iFood", AccountCategory.other),
+    CatalogService('pagseguro', "PagSeguro", AccountCategory.finance),
+    CatalogService('paypal', "PayPal", AccountCategory.finance),
+    CatalogService('wise', "Wise", AccountCategory.finance),
+    CatalogService('revolut', "Revolut", AccountCategory.finance),
+    CatalogService('stripe', "Stripe", AccountCategory.finance),
+    CatalogService('binance', "Binance", AccountCategory.finance),
+    CatalogService('visa', "Visa", AccountCategory.finance),
+    CatalogService('mastercard', "MasterCard", AccountCategory.finance),
+    CatalogService('vodafone', "Vodafone", AccountCategory.network),
+    CatalogService('vivo', "vivo", AccountCategory.network),
+    CatalogService('hbo', "HBO", AccountCategory.entertainment),
+    CatalogService('hbomax', "HBO Max", AccountCategory.entertainment),
+    CatalogService('crunchyroll', "Crunchyroll", AccountCategory.entertainment),
+    CatalogService(
+      'paramountplus',
+      "Paramount+",
+      AccountCategory.entertainment,
+    ),
+    CatalogService('soundcloud', "SoundCloud", AccountCategory.entertainment),
+    CatalogService('tidal', "TIDAL", AccountCategory.entertainment),
+    CatalogService('pandora', "Pandora", AccountCategory.entertainment),
+    CatalogService('bandcamp', "Bandcamp", AccountCategory.entertainment),
+    CatalogService('plex', "Plex", AccountCategory.entertainment),
+    CatalogService('kick', "Kick", AccountCategory.entertainment),
+    CatalogService('ea', "EA", AccountCategory.entertainment),
+    CatalogService('ubisoft', "Ubisoft", AccountCategory.entertainment),
+    CatalogService(
+      'rockstargames',
+      "Rockstar Games",
+      AccountCategory.entertainment,
+    ),
+    CatalogService(
+      'humblebundle',
+      "Humble Bundle",
+      AccountCategory.entertainment,
+    ),
+    CatalogService('itchdotio', "Itch.io", AccountCategory.entertainment),
+    CatalogService('curseforge', "CurseForge", AccountCategory.entertainment),
+    CatalogService('chessdotcom', "Chess.com", AccountCategory.entertainment),
+    CatalogService('duolingo', "Duolingo", AccountCategory.work),
+    CatalogService('coursera', "Coursera", AccountCategory.work),
+    CatalogService('udemy', "Udemy", AccountCategory.work),
+    CatalogService('edx', "edX", AccountCategory.work),
+    CatalogService('khanacademy', "Khan Academy", AccountCategory.work),
+    CatalogService('udacity', "Udacity", AccountCategory.work),
+    CatalogService('codecademy', "Codecademy", AccountCategory.work),
+    CatalogService('stackoverflow', "Stack Overflow", AccountCategory.work),
+    CatalogService('npm', "npm", AccountCategory.work),
+    CatalogService('docker', "Docker", AccountCategory.work),
+    CatalogService('kubernetes', "Kubernetes", AccountCategory.work),
+    CatalogService('jira', "Jira", AccountCategory.work),
+    CatalogService('confluence', "Confluence", AccountCategory.work),
+    CatalogService('trello', "Trello", AccountCategory.work),
+    CatalogService('asana', "Asana", AccountCategory.work),
+    CatalogService('linear', "Linear", AccountCategory.work),
+    CatalogService('figma', "Figma", AccountCategory.work),
+    CatalogService('bitbucket', "Bitbucket", AccountCategory.work),
+    CatalogService('codeberg', "Codeberg", AccountCategory.work),
+    CatalogService('gitbook', "GitBook", AccountCategory.work),
+    CatalogService('replit', "Replit", AccountCategory.work),
+    CatalogService('digitalocean', "DigitalOcean", AccountCategory.work),
+    CatalogService('cloudflare', "Cloudflare", AccountCategory.work),
+    CatalogService('vercel', "Vercel", AccountCategory.work),
+    CatalogService('netlify', "Netlify", AccountCategory.work),
+    CatalogService('firebase', "Firebase", AccountCategory.work),
+    CatalogService('supabase', "Supabase", AccountCategory.work),
+    CatalogService('anthropic', "Anthropic", AccountCategory.work),
+    CatalogService('googlegemini', "Google Gemini", AccountCategory.work),
+    CatalogService('perplexity', "Perplexity", AccountCategory.work),
+    CatalogService('ollama', "Ollama", AccountCategory.work),
+    CatalogService('bitwarden', "Bitwarden", AccountCategory.work),
+    CatalogService('dashlane', "Dashlane", AccountCategory.work),
+    CatalogService('lastpass', "LastPass", AccountCategory.work),
+    CatalogService('okta', "Okta", AccountCategory.work),
+    CatalogService('inter', "Inter", AccountCategory.finance),
+    CatalogService('bradesco', "Bradesco", AccountCategory.finance),
   ];
   static const _all = [...services, ..._moreServices];
   static final _byId = {for (final service in _all) service.id: service};
@@ -110,6 +219,155 @@ abstract final class ServiceCatalog {
     'riotgames': BrandMark(0xffeb0029, ['riotgames.com'], ['riot games']),
     'epicgames': BrandMark(0xff313131, ['epicgames.com'], ['epic games']),
     'bb': BrandMark(null, ['bb.com.br'], ['banco bb']),
+    'reddit': BrandMark(0xffff4500, ["reddit.com"], []),
+    'pinterest': BrandMark(0xffbd081c, ["pinterest.com"], []),
+    'snapchat': BrandMark(0xfffffc00, ["snapchat.com"], []),
+    'x': BrandMark(0xff000000, ["x.com", "twitter.com"], ["twitter"]),
+    'bluesky': BrandMark(0xff1185fe, ["bsky.app", "bsky.social"], []),
+    'mastodon': BrandMark(0xff6364ff, ["joinmastodon.org"], []),
+    'threads': BrandMark(0xff000000, ["threads.com", "threads.net"], []),
+    'tumblr': BrandMark(0xff36465d, ["tumblr.com"], []),
+    'vimeo': BrandMark(0xff1ab7ea, ["vimeo.com"], []),
+    'apple': BrandMark(0xff000000, ["apple.com"], []),
+    'applemusic': BrandMark(0xfffa243c, ["music.apple.com"], []),
+    'appletv': BrandMark(0xff000000, ["tv.apple.com"], []),
+    'icloud': BrandMark(0xff3693f3, ["icloud.com"], []),
+    'duckduckgo': BrandMark(0xffde5833, ["duckduckgo.com"], []),
+    'firefox': BrandMark(0xffff7139, ["mozilla.org"], []),
+    'googledrive': BrandMark(0xff4285f4, ["drive.google.com"], []),
+    'googlecalendar': BrandMark(0xff4285f4, ["calendar.google.com"], []),
+    'googleplay': BrandMark(0xff414141, ["play.google.com"], []),
+    'googlephotos': BrandMark(0xff4285f4, ["photos.google.com"], []),
+    'googledocs': BrandMark(0xff4285f4, ["docs.google.com"], []),
+    'googlesheets': BrandMark(0xff34a853, [], []),
+    'proton': BrandMark(0xff6d4aff, ["proton.me"], []),
+    'zoom': BrandMark(0xff0b5cff, ["zoom.us", "zoom.com"], []),
+    'uber': BrandMark(0xff000000, ["uber.com"], []),
+    'airbnb': BrandMark(0xffff5a5f, ["airbnb.com", "airbnb.com.br"], []),
+    'bookingdotcom': BrandMark(
+      0xff003a9a,
+      ["booking.com"],
+      ["booking.com", "booking"],
+    ),
+    'ebay': BrandMark(0xffe53238, ["ebay.com"], []),
+    'etsy': BrandMark(0xfff16521, ["etsy.com"], []),
+    'shopee': BrandMark(
+      0xffee4d2d,
+      ["shopee.com.br", "shopee.com"],
+      ["shopee brasil"],
+    ),
+    'aliexpress': BrandMark(0xffff4747, ["aliexpress.com"], []),
+    'alibabadotcom': BrandMark(0xffff6a00, ["alibaba.com"], []),
+    'wish': BrandMark(0xff32e476, ["wish.com"], []),
+    'ifood': BrandMark(0xffea1d2c, ["ifood.com.br"], []),
+    'pagseguro': BrandMark(
+      0xffffc801,
+      ["pagseguro.uol.com.br", "pagbank.com.br"],
+      ["pag bank", "pagbank"],
+    ),
+    'paypal': BrandMark(0xff002991, ["paypal.com"], []),
+    'wise': BrandMark(0xff9fe870, ["wise.com"], []),
+    'revolut': BrandMark(0xff191c1f, ["revolut.com"], []),
+    'stripe': BrandMark(0xff635bff, ["stripe.com"], []),
+    'binance': BrandMark(0xfff0b90b, ["binance.com"], []),
+    'visa': BrandMark(0xff1a1f71, ["visa.com"], []),
+    'mastercard': BrandMark(0xffeb001b, ["mastercard.com"], []),
+    'vodafone': BrandMark(0xffe60000, ["vodafone.com"], []),
+    'vivo': BrandMark(0xff415fff, ["vivo.com.br"], []),
+    'hbo': BrandMark(0xff000000, ["hbo.com"], []),
+    'hbomax': BrandMark(
+      0xff000000,
+      ["hbomax.com", "max.com"],
+      ["max streaming", "hbo max"],
+    ),
+    'crunchyroll': BrandMark(0xffff5e00, ["crunchyroll.com"], []),
+    'paramountplus': BrandMark(0xff0064ff, ["paramountplus.com"], []),
+    'soundcloud': BrandMark(0xffff5500, ["soundcloud.com"], []),
+    'tidal': BrandMark(0xff000000, ["tidal.com"], []),
+    'pandora': BrandMark(0xff224099, ["pandora.com"], []),
+    'bandcamp': BrandMark(0xff408294, ["bandcamp.com"], []),
+    'plex': BrandMark(0xffebaf00, ["plex.tv"], []),
+    'kick': BrandMark(0xff53fc19, ["kick.com"], []),
+    'ea': BrandMark(0xff000000, ["ea.com"], []),
+    'ubisoft': BrandMark(0xff000000, ["ubisoft.com"], []),
+    'rockstargames': BrandMark(0xfffcaf17, ["rockstargames.com"], []),
+    'humblebundle': BrandMark(0xffcc2929, ["humblebundle.com"], []),
+    'itchdotio': BrandMark(0xfffa5c5c, ["itch.io"], []),
+    'curseforge': BrandMark(0xfff16436, ["curseforge.com"], []),
+    'chessdotcom': BrandMark(0xff81b64c, ["chess.com"], []),
+    'duolingo': BrandMark(0xff58cc02, ["duolingo.com"], []),
+    'coursera': BrandMark(0xff0056d2, ["coursera.org"], []),
+    'udemy': BrandMark(0xffa435f0, ["udemy.com"], []),
+    'edx': BrandMark(0xff02262b, ["edx.org"], []),
+    'khanacademy': BrandMark(0xff14bf96, ["khanacademy.org"], []),
+    'udacity': BrandMark(0xff02b3e4, ["udacity.com"], []),
+    'codecademy': BrandMark(0xff1f4056, ["codecademy.com"], []),
+    'stackoverflow': BrandMark(0xfff58025, ["stackoverflow.com"], []),
+    'npm': BrandMark(0xffcb3837, ["npmjs.com"], []),
+    'docker': BrandMark(0xff2496ed, ["docker.com"], []),
+    'kubernetes': BrandMark(0xff326ce5, ["kubernetes.io"], []),
+    'jira': BrandMark(0xff0052cc, ["jira.com"], []),
+    'confluence': BrandMark(0xff172b4d, ["confluence.com"], []),
+    'trello': BrandMark(0xff0052cc, ["trello.com"], []),
+    'asana': BrandMark(0xfff06a6a, ["asana.com"], []),
+    'linear': BrandMark(0xff5e6ad2, ["linear.app"], []),
+    'figma': BrandMark(0xfff24e1e, ["figma.com"], []),
+    'bitbucket': BrandMark(0xff0052cc, ["bitbucket.org"], []),
+    'codeberg': BrandMark(0xff2185d0, ["codeberg.org"], []),
+    'gitbook': BrandMark(0xffbbdde5, ["gitbook.com"], []),
+    'replit': BrandMark(0xfff26207, ["replit.com"], []),
+    'digitalocean': BrandMark(0xff0080ff, ["digitalocean.com"], []),
+    'cloudflare': BrandMark(0xfff38020, ["cloudflare.com"], []),
+    'vercel': BrandMark(0xff000000, ["vercel.com"], []),
+    'netlify': BrandMark(0xff00c7b7, ["netlify.com"], []),
+    'firebase': BrandMark(0xffdd2c00, ["firebase.google.com"], []),
+    'supabase': BrandMark(0xff3fcf8e, ["supabase.com"], []),
+    'anthropic': BrandMark(
+      0xff191919,
+      ["anthropic.com", "claude.ai"],
+      ["claude"],
+    ),
+    'googlegemini': BrandMark(0xff8e75b2, ["gemini.google.com"], ["gemini"]),
+    'perplexity': BrandMark(0xff1fb8cd, ["perplexity.ai"], []),
+    'ollama': BrandMark(0xff000000, ["ollama.com"], []),
+    'bitwarden': BrandMark(0xff175ddc, ["bitwarden.com"], []),
+    'dashlane': BrandMark(0xff0e353d, ["dashlane.com"], []),
+    'lastpass': BrandMark(0xffd32d27, ["lastpass.com"], []),
+    'okta': BrandMark(0xff007dc1, ["okta.com"], []),
+    'amazon': BrandMark(
+      null,
+      [
+        "www.amazon.com.br",
+        "amazon.com",
+        "amazon.com.br",
+        "amazon.co.uk",
+        "amazon.de",
+        "amazon.es",
+        "amazon.fr",
+        "amazon.ca",
+        "amazon.com.mx",
+        "amazon.it",
+        "amazon.com.au",
+        "amazon.co.jp",
+      ],
+      ["amazon brasil", "amazon shopping", "amazon br"],
+    ),
+    'inter': BrandMark(
+      null,
+      ["inter.co", "bancointer.com.br"],
+      ["banco inter", "inter bank"],
+    ),
+    'bradesco': BrandMark(
+      null,
+      ["banco.bradesco", "bradesco.com.br"],
+      ["banco bradesco"],
+    ),
+    'govbr': BrandMark(
+      null,
+      ["gov.br", "acesso.gov.br"],
+      ["gov br", "portal gov br", "governo digital"],
+      assetExtension: 'png',
+    ),
   };
 
   static BrandMark? mark(String? id) => _logos[id];
@@ -120,6 +378,52 @@ abstract final class ServiceCatalog {
   static String _nameKey(String value) =>
       normalizeVaultQuery(value).replaceAll(RegExp(r'[^a-z0-9]'), '');
 
+  static final _names = _index(
+    (service) => [service.name, ...?_logos[service.id]?.aliases],
+    _nameKey,
+  );
+  static final _domains = _index(
+    (service) => _logos[service.id]?.domains ?? const [],
+    (name) => name,
+  );
+
+  static Map<String, Set<CatalogService>> _index(
+    Iterable<String> Function(CatalogService) values,
+    String Function(String) normalize,
+  ) {
+    final index = <String, Set<CatalogService>>{};
+    for (final service in _all) {
+      for (final value in values(service)) {
+        (index[normalize(value)] ??= {}).add(service);
+      }
+    }
+    return index;
+  }
+
+  static Set<CatalogService> _hostCandidates(String? host) {
+    if (host == null) return const {};
+    final labels = host.split('.');
+    for (var i = 0; i < labels.length - 1; i++) {
+      final suffix = labels.skip(i).join('.');
+      if (suffix == 'gov.br' && host != 'gov.br' && host != 'www.gov.br') {
+        continue;
+      }
+      final match = _domains[suffix];
+      if (match != null) return match;
+    }
+    return const {};
+  }
+
+  static String? publicSite({String? id, String? name}) {
+    final identities = _names[_nameKey(name ?? '')];
+    final identity =
+        id ?? (identities?.length == 1 ? identities!.single.id : null);
+    return switch (identity) {
+      'outlook' => 'outlook.live.com',
+      _ => _logos[identity]?.domains.firstOrNull,
+    };
+  }
+
   static CatalogService? identify({String? id, String? name, String? website}) {
     final explicit = _byId[id];
     if (explicit != null &&
@@ -127,29 +431,20 @@ abstract final class ServiceCatalog {
         website == null) {
       return explicit;
     }
-    final nameKey = _nameKey(name ?? '');
     final host = publicServiceHost(website ?? name ?? '');
-    final websiteSupplied = website?.isNotEmpty ?? false;
+    final hostMatches = _hostCandidates(host);
+    if (website?.isNotEmpty == true &&
+        hostMatches.isEmpty &&
+        explicit == null) {
+      return null;
+    }
     final candidates = <CatalogService>{
       if (explicit != null && _logos.containsKey(explicit.id)) explicit,
+      ...?_names[_nameKey(name ?? '')]?.where(
+        (candidate) => _logos.containsKey(candidate.id),
+      ),
+      ...hostMatches,
     };
-    final hostMatches = <CatalogService>{};
-    for (final candidate in withLogos) {
-      final mark = _logos[candidate.id]!;
-      if (nameKey.isNotEmpty &&
-          (_nameKey(candidate.name) == nameKey ||
-              mark.aliases.any((alias) => _nameKey(alias) == nameKey))) {
-        candidates.add(candidate);
-      }
-      if (host != null &&
-          mark.domains.any(
-            (domain) => domain == host || host.endsWith('.$domain'),
-          )) {
-        hostMatches.add(candidate);
-      }
-    }
-    if (websiteSupplied && hostMatches.isEmpty && explicit == null) return null;
-    candidates.addAll(hostMatches);
     return candidates.length == 1 ? candidates.single : null;
   }
 
@@ -161,15 +456,25 @@ abstract final class ServiceCatalog {
       ..._all.where(
         (service) =>
             service != identified &&
-            normalizeVaultQuery(service.name).contains(term),
+            (normalizeVaultQuery(service.name).contains(term) ||
+                (_logos[service.id]?.aliases.any(
+                      (alias) => normalizeVaultQuery(alias).contains(term),
+                    ) ??
+                    false)),
       ),
     ];
   }
 }
 
 class BrandMark {
-  const BrandMark(this.argb, this.domains, this.aliases);
+  const BrandMark(
+    this.argb,
+    this.domains,
+    this.aliases, {
+    this.assetExtension = "svg",
+  });
   final int? argb;
   final List<String> domains;
   final List<String> aliases;
+  final String assetExtension;
 }

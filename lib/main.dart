@@ -6,6 +6,7 @@ import 'core/platform/native_feedback.dart';
 import 'core/platform/vault_platform.dart';
 import 'core/security/vault_session.dart';
 import 'features/settings/appearance_preferences.dart';
+import 'features/vault/logo_discovery.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,11 @@ Future<void> main() async {
     autoLockSeconds: preferences.autoLockSeconds,
   );
   runApp(
-    NevKeyApp(preferences: preferences, session: session, loadOnStart: true),
+    NevKeyApp(
+      preferences: preferences,
+      session: session,
+      loadOnStart: true,
+      logoDiscovery: const LogoDiscovery.direct(),
+    ),
   );
 }

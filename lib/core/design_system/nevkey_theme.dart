@@ -48,7 +48,10 @@ abstract final class NevMotion {
   static const themeChange = Duration(milliseconds: 200);
   static const resultNotice = Duration(seconds: 3);
   static const pageOrigin = Offset(.018, .008);
+  static const pageForward = Offset(.09, 0);
+  static const pageUnder = Offset(-.032, 0);
   static const overlayOrigin = Offset(0, .022);
+  static const carouselSpring = (mass: 1.0, stiffness: 385.0, damping: 39.0);
 }
 
 @immutable
@@ -82,7 +85,7 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
   double get controlRadius => radius * .68;
   double get modalRadius => radius + NevSpace.xs;
   double get contentGap => spacing + NevSpace.sm;
-  double get formSectionGap => contentGap;
+  double get formSectionGap => spacing;
 
   List<BoxShadow> elevation(Brightness brightness) => [
     BoxShadow(
@@ -140,8 +143,38 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
   }
 }
 
+class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
+  const NevVisualOptions({
+    this.seed = const Color(0xff2c67c5),
+    this.vividGradient = true,
+    this.compactCards = false,
+    this.reduceGlass = false,
+  });
+
+  final Color seed;
+  final bool vividGradient;
+  final bool compactCards;
+  final bool reduceGlass;
+
+  @override
+  NevVisualOptions copyWith({Color? seed}) => NevVisualOptions(
+    seed: seed ?? this.seed,
+    vividGradient: vividGradient,
+    compactCards: compactCards,
+    reduceGlass: reduceGlass,
+  );
+
+  @override
+  NevVisualOptions lerp(covariant NevVisualOptions? other, double t) =>
+      other == null
+      ? this
+      : (t < .5 ? this : other).copyWith(seed: Color.lerp(seed, other.seed, t));
+}
+
 extension NevKeyThemeContext on BuildContext {
   NevKeyTokens get tokens => Theme.of(this).extension<NevKeyTokens>()!;
+  NevVisualOptions get visual =>
+      Theme.of(this).extension<NevVisualOptions>() ?? const NevVisualOptions();
   ColorScheme get palette => Theme.of(this).colorScheme;
   TextTheme get type => Theme.of(this).textTheme;
   Duration get motion =>
@@ -153,6 +186,7 @@ abstract final class NevKeyTheme {
     Appearance appearance, {
     required Brightness brightness,
     bool amoled = false,
+    NevVisualOptions visual = const NevVisualOptions(),
   }) {
     final dark = brightness == Brightness.dark;
     final style = appearance.style;
@@ -223,7 +257,10 @@ abstract final class NevKeyTheme {
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
-      extensions: [tokens],
+      extensions: [
+        tokens,
+        visual.copyWith(seed: seed),
+      ],
     );
     final fieldBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(tokens.controlRadius),

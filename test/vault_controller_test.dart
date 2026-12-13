@@ -40,6 +40,9 @@ void main() {
     expect(find('redes sociais').single.id, 0);
     expect(find('Exemplo!Azul#1'), isEmpty);
     expect(ServiceCatalog.search('gov').single.id, 'govbr');
-    expect(ServiceCatalog.search('BÂNCO').single.id, 'bb');
+    expect(
+      ServiceCatalog.search('BÂNCO').map((item) => item.id),
+      contains('bb'),
+    );
   });
 }

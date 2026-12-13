@@ -291,7 +291,9 @@ class _NevScrim extends StatelessWidget {
       color: Colors.black.withValues(alpha: darkness * progress),
       child: const SizedBox.expand(),
     );
-    if (!blur || progress <= 0) return IgnorePointer(child: shade);
+    if (!blur || context.visual.reduceGlass || progress <= 0) {
+      return IgnorePointer(child: shade);
+    }
     final sigma = (progress * 4).ceil().clamp(1, 4) * 1.3;
     return IgnorePointer(
       child: ClipRect(
@@ -622,10 +624,27 @@ Future<T?> pickNevOption<T>(
               ),
             ),
         ];
-        final cancel = NevAlertAction(
-          label: AppLocalizations.of(context).cancel,
-          color: context.palette.primary,
-          onTap: () => Navigator.pop(context),
+        final cancel = Padding(
+          padding: const EdgeInsets.fromLTRB(
+            NevSpace.lg,
+            NevSpace.xs,
+            NevSpace.lg,
+            NevSpace.sm,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(
+                context.palette.primary.withValues(alpha: .08),
+                context.tokens.panel,
+              ),
+              borderRadius: BorderRadius.circular(NevSize.pill),
+            ),
+            child: NevAlertAction(
+              label: AppLocalizations.of(context).cancel,
+              color: context.palette.onSurface,
+              onTap: () => Navigator.pop(context),
+            ),
+          ),
         );
         if (compact) {
           return ListView(
@@ -645,7 +664,6 @@ Future<T?> pickNevOption<T>(
                 children: rows,
               ),
             ),
-            const Divider(height: NevSize.outline),
             cancel,
           ],
         );

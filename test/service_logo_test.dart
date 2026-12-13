@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -14,17 +15,20 @@ class _Transport implements LogoTransport {
     this.ip = '93.184.216.34',
     this.redirect,
     this.contentType = 'image/png',
+    this.resolveGate,
   });
 
   final String ip;
   final String? redirect;
   final String contentType;
+  final Future<void>? resolveGate;
   final hosts = <String>[];
   final requests = <(Uri, String)>[];
 
   @override
   Future<List<InternetAddress>> resolve(String host) async {
     hosts.add(host);
+    await resolveGate;
     return [InternetAddress(ip)];
   }
 
@@ -49,6 +53,39 @@ class _Transport implements LogoTransport {
 }
 
 void main() {
+  test('cancelar uma resolução pendente impede a requisição HTTP', () async {
+    final gate = Completer<void>();
+    final transport = _Transport(resolveGate: gate.future);
+    final cancellation = LogoCancellation();
+    final lookup = LogoDiscovery(transport)
+        .find('servico.example', cancellation: cancellation);
+    expect(transport.hosts, ['servico.example']);
+    cancellation.cancel();
+    gate.complete();
+    expect(await lookup, isNull);
+    expect(transport.requests, isEmpty);
+  });
+
+  test('Amazon é reconhecida offline por nome e domínio brasileiro', () {
+    expect(ServiceCatalog.identify(name: 'AMAZON BRASIL')?.id, 'amazon');
+    expect(
+      ServiceCatalog.identify(website: 'https://www.amazon.com.br/loja')?.id,
+      'amazon',
+    );
+    expect(
+      ServiceCatalog.identify(name: 'Amazon', website: 'instagram.com'),
+      isNull,
+    );
+    expect(ServiceCatalog.mark('amazon'), isNotNull);
+    expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(120));
+  });
+
+  test('consulta real ao favicon público da Amazon Brasil', () async {
+    final logo = await const LogoDiscovery.direct().find('www.amazon.com.br');
+    expect(logo, isNotNull);
+    expect(LogoImage.fromPng(logo!.bytes).bytes.length, greaterThan(64));
+  }, skip: Platform.environment['NEVKEY_LIVE_LOGO_TEST'] != '1');
+
   test(
     'localiza marcas por alias, URL e nome e preserva entradas ambíguas',
     () {

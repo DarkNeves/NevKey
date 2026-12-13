@@ -14,6 +14,7 @@ import 'accent_picker.dart';
 import 'appearance_preferences.dart';
 import 'security_screen.dart';
 import '../vault/logo_discovery.dart';
+import '../generator/generator_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -24,6 +25,90 @@ class SettingsScreen extends StatelessWidget {
 
   final AppearancePreferences preferences;
   final VaultSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return ScreenBody(
+      children: [
+        ScreenHeading(
+          title: strings.settings,
+          subtitle: strings.settingsSubtitle,
+        ),
+        const SizedBox(height: NevSpace.section),
+        Panel(
+          padding: const EdgeInsets.symmetric(horizontal: NevSpace.sm),
+          child: Column(
+            children: [
+              _SettingsLink(
+                icon: NevIcons.palette,
+                title: strings.settingsPersonalize,
+                subtitle: strings.settingsPersonalizeBody,
+                open: () => pushNevKeyPage<void>(
+                  context,
+                  _AppearancePage(preferences: preferences),
+                ),
+              ),
+              const Divider(height: NevSize.outline),
+              _SettingsLink(
+                icon: NevIcons.globe,
+                title: strings.settingsVaultServices,
+                subtitle: strings.settingsVaultServicesBody,
+                open: () => pushNevKeyPage<void>(
+                  context,
+                  _ServicesPage(preferences: preferences),
+                ),
+              ),
+              const Divider(height: NevSize.outline),
+              _SettingsLink(
+                icon: NevIcons.shield,
+                title: strings.securityOptions,
+                subtitle: strings.securityDescription,
+                open: () => pushNevKeyPage<void>(
+                  context,
+                  SecurityScreen(session: session, preferences: preferences),
+                ),
+              ),
+              const Divider(height: NevSize.outline),
+              _SettingsLink(
+                icon: NevIcons.info,
+                title: strings.settingsAbout,
+                subtitle: strings.settingsAboutBody,
+                open: () => pushNevKeyPage<void>(context, const _AboutPage()),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsLink extends StatelessWidget {
+  const _SettingsLink({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.open,
+  });
+  final NevIcons icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback open;
+
+  @override
+  Widget build(BuildContext context) => NevListRow(
+    leading: IconTile(icon),
+    title: title,
+    subtitle: subtitle,
+    trailing: const NevIcon(NevIcons.chevronRight, size: NevSize.iconSmall),
+    onTap: open,
+  );
+}
+
+class _AppearancePage extends StatelessWidget {
+  const _AppearancePage({required this.preferences});
+  final AppearancePreferences preferences;
 
   Future<void> _selectAccent(
     BuildContext context,
@@ -45,7 +130,6 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final appearance = preferences.value;
-    final logoLookup = LogoLookupScope.of(context);
     final themeOptions = {
       AppearanceTheme.system: strings.system,
       AppearanceTheme.light: strings.light,
@@ -63,132 +147,201 @@ class SettingsScreen extends StatelessWidget {
       VisualStyle.express => strings.expressDescription,
     };
 
-    return ScreenBody(
-      children: [
-        ScreenHeading(
-          title: strings.settings,
-          subtitle: strings.settingsSubtitle,
-        ),
-        SizedBox(height: context.tokens.contentGap),
-        SectionTitle(strings.appearance),
-        const SizedBox(height: 9),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _PreferenceLabel(icon: NevIcons.sunMoon, label: strings.theme),
-              const SizedBox(height: 8),
-              Wrap(
-                key: const ValueKey('theme-selector'),
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final option in themeOptions.entries)
-                    NevAction(
-                      label: option.value,
-                      inline: true,
-                      selected: option.key == appearance.theme,
-                      onTap: () => preferences.setTheme(option.key),
-                    ),
-                ],
-              ),
-              const Divider(height: NevSpace.section),
-              _PreferenceLabel(
-                icon: NevIcons.layers,
-                label: strings.visualStyle,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                key: const ValueKey('style-selector'),
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final (style, icon, label) in styles)
-                    NevAction(
-                      label: label,
-                      icon: icon,
-                      inline: true,
-                      selected: style == appearance.style,
-                      onTap: () => preferences.setStyle(style),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                description,
-                style: context.type.bodySmall?.copyWith(
-                  color: context.palette.onSurfaceVariant,
+    return FeaturePage(
+      title: strings.settingsPersonalize,
+      child: ScreenBody(
+        children: [
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _PreferenceLabel(icon: NevIcons.sunMoon, label: strings.theme),
+                const SizedBox(height: 8),
+                Wrap(
+                  key: const ValueKey('theme-selector'),
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final option in themeOptions.entries)
+                      NevAction(
+                        label: option.value,
+                        inline: true,
+                        selected: option.key == appearance.theme,
+                        onTap: () => preferences.setTheme(option.key),
+                      ),
+                  ],
                 ),
-              ),
-              const Divider(height: NevSpace.section),
-              NevListRow(
-                key: const ValueKey('accent-selector'),
-                leading: const IconTile(NevIcons.palette),
-                title: strings.accent,
-                subtitle: appearance.customAccent == null
-                    ? accentName(strings, appearance.accent)
-                    : strings.colorCustom,
-                trailing: CircleAvatar(
-                  radius: NevSpace.sm,
-                  backgroundColor:
-                      appearance.customAccent ?? appearance.accent.color,
+                const Divider(height: NevSpace.section),
+                _PreferenceLabel(
+                  icon: NevIcons.layers,
+                  label: strings.visualStyle,
                 ),
-                onTap: () => _selectAccent(context, appearance),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: context.tokens.contentGap),
-        SectionTitle(strings.securityTitle),
-        const SizedBox(height: 9),
-        Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: NevListRow(
-            leading: const IconTile(NevIcons.shield),
-            trailing: const NevIcon(
-              NevIcons.chevronRight,
-              size: NevSize.iconSmall,
-            ),
-            title: strings.securityOptions,
-            subtitle: strings.securityDescription,
-            onTap: () => pushNevKeyPage<void>(
-              context,
-              SecurityScreen(session: session, preferences: preferences),
+                const SizedBox(height: 8),
+                Wrap(
+                  key: const ValueKey('style-selector'),
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final (style, icon, label) in styles)
+                      NevAction(
+                        label: label,
+                        icon: icon,
+                        inline: true,
+                        selected: style == appearance.style,
+                        onTap: () => preferences.setStyle(style),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  style: context.type.bodySmall?.copyWith(
+                    color: context.palette.onSurfaceVariant,
+                  ),
+                ),
+                const Divider(height: NevSpace.section),
+                NevListRow(
+                  key: const ValueKey('accent-selector'),
+                  leading: const IconTile(NevIcons.palette),
+                  title: strings.accent,
+                  subtitle: appearance.customAccent == null
+                      ? accentName(strings, appearance.accent)
+                      : strings.colorCustom,
+                  trailing: CircleAvatar(
+                    radius: NevSpace.sm,
+                    backgroundColor:
+                        appearance.customAccent ?? appearance.accent.color,
+                  ),
+                  onTap: () => _selectAccent(context, appearance),
+                ),
+              ],
             ),
           ),
-        ),
-        SizedBox(height: context.tokens.contentGap),
-        SectionTitle(strings.preferencesTitle),
-        const SizedBox(height: 9),
-        Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Column(
-            children: [
-              NevToggleRow(
-                secondary: const IconTile(NevIcons.vibrate, size: 36),
-                title: Text(strings.haptics),
-                subtitle: Text(strings.hapticsDescription),
-                value: appearance.haptics,
-                onChanged: preferences.setHaptics,
-              ),
-              const Divider(height: NevSize.outline),
-              NevToggleRow(
-                secondary: const IconTile(NevIcons.globe, size: 36),
-                title: Text(strings.logosOnline),
-                subtitle: Text(
-                  logoLookup?.discovery == null
-                      ? strings.logosOnlineOffline
-                      : strings.logosOnlinePrivacy,
+          const SizedBox(height: NevSpace.section),
+          Panel(
+            child: Column(
+              children: [
+                NevToggleRow(
+                  title: Text(strings.gradientVivid),
+                  subtitle: Text(strings.gradientVividBody),
+                  value: context.visual.vividGradient,
+                  onChanged: preferences.setGradient,
                 ),
-                value: logoLookup?.enabled ?? false,
-                onChanged: logoLookup?.discovery == null
-                    ? null
-                    : preferences.setOnlineLogos,
-              ),
-            ],
+                NevToggleRow(
+                  title: Text(strings.compactCardsOption),
+                  subtitle: Text(strings.compactCardsBody),
+                  value: context.visual.compactCards,
+                  onChanged: preferences.setDensity,
+                ),
+                NevToggleRow(
+                  title: Text(strings.reduceGlassOption),
+                  subtitle: Text(strings.reduceGlassBody),
+                  value: context.visual.reduceGlass,
+                  onChanged: preferences.setReducedGlass,
+                ),
+                NevToggleRow(
+                  title: Text(strings.haptics),
+                  subtitle: Text(strings.hapticsDescription),
+                  value: appearance.haptics,
+                  onChanged: preferences.setHaptics,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: NevSpace.section),
+          NevAction(
+            label: strings.resetAppearance,
+            icon: NevIcons.refreshCw,
+            onTap: () async {
+              final reset = await showNevConfirmation(
+                context,
+                title: strings.resetAppearance,
+                message: strings.resetAppearanceBody,
+                confirmLabel: strings.resetAppearance,
+                destructive: false,
+              );
+              if (reset) await preferences.resetAppearance();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ServicesPage extends StatelessWidget {
+  const _ServicesPage({required this.preferences});
+  final AppearancePreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final lookup = LogoLookupScope.of(context);
+    return FeaturePage(
+      title: strings.settingsVaultServices,
+      child: ScreenBody(
+        children: [
+          Panel(
+            child: NevToggleRow(
+              secondary: const IconTile(NevIcons.globe, size: 36),
+              title: Text(strings.logosOnline),
+              subtitle: Text(strings.logosOnlinePrivacy),
+              value: lookup?.enabled ?? false,
+              onChanged: lookup?.discovery == null
+                  ? null
+                  : preferences.setOnlineLogos,
+            ),
+          ),
+          const SizedBox(height: NevSpace.section),
+          Panel(
+            padding: const EdgeInsets.symmetric(horizontal: NevSpace.sm),
+            child: _SettingsLink(
+              icon: NevIcons.shuffle,
+              title: strings.generator,
+              open: () => pushNevKeyPage<void>(
+                context,
+                FeaturePage(
+                  title: strings.generator,
+                  child: GeneratorScreen(
+                    clipboardSeconds: preferences.clipboardSeconds,
+                    onFeedback: preferences.pulse,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutPage extends StatelessWidget {
+  const _AboutPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return FeaturePage(
+      title: strings.settingsAbout,
+      child: ScreenBody(
+        children: [
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NevSpace.md,
+              children: [
+                Text(strings.appVersion, style: context.type.titleMedium),
+                const Text('0.8.0-dev.1+10'),
+                Text(strings.privacyLabel, style: context.type.titleMedium),
+                Text(strings.privacySummary),
+                Text(strings.licenseLabel, style: context.type.titleMedium),
+                Text(strings.licensesSummary),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

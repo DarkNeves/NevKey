@@ -1,5 +1,60 @@
 # Validação
 
+## Etapa 08 · 0.8.0-dev.1+10
+
+### Escopo e decisões
+
+| Solicitação | Resultado |
+| --- | --- |
+| 01 · Pilha de cartões | Cartão central em primeiro plano, bordas das contas vizinhas atrás dele e transição contínua de posição, escala e desfoque. Só a conta selecionada monta o detalhe. As prévias usam marcas e nomes públicos do catálogo, com cache restrito às vizinhas. O gesto retira imediatamente a revelação. |
+| 02 · Credenciais | `NevCredentialSurface` deriva o degradê do acento e preserva contraste. `NevCredentialAction` uniformiza ações Lucide com área de toque, rótulos semânticos e confirmação de exclusão. |
+| 03 · Logotipos | Catálogo local de 126 serviços, com Amazon, GOV.BR e cobertura de nomes, aliases e domínios. A consulta HTTPS do próprio site usa favicons, manifesto e metadados, com validação e persistência cifrada v4. |
+| 04 · Cancelar | O seletor compartilhado usa uma cápsula arredondada e translúcida. O gesto anterior de fechar permanece disponível. |
+| 05 · Movimento | `pushNevKeyPage` usa deslocamento direcional e profundidade discreta, com padrões em `NevMotion`. Voltar do cadastro retorna ao seletor com a busca preservada. O movimento reduzido encurta a apresentação. |
+| 06 · Personalização | Configurações organizadas em Personalização, Cofre e serviços, Opções de segurança e Sobre. Paleta de 41 cores em oito famílias, hexadecimal, prévia, quatro modos e restauração visual. `NevVisualOptions` aplica densidade, intensidade do degradê e transparência. |
+| 07 · Formulários | `NevFormSections` reduz a distância entre seções para o token de espaçamento do tema e preserva o espaço interno de cada grupo. |
+| 08 · Extremidades | `NevScrollEdges` limita o desfoque progressivo às faixas de 24 dp e aos recuos seguros aplicáveis junto ao cabeçalho e ao rodapé fixos. O gradiente assume o efeito quando o filtro está indisponível. Alta legibilidade e redução de transparência evitam o filtro. |
+| 09 · Pesquisa | O campo compacto de uma linha usa a mesma altura com texto, cursor, lupa, botão de limpar ou placeholder. A causa era a decoração de rótulo com espaço reservado dentro do campo compacto. |
+| 10 · Fundo do Cofre | `BlueprintBackdrop` usa iluminação radial de baixa intensidade, derivada do acento, na região do título. O cabeçalho conserva a geometria. |
+
+`apple-hig` orientou hierarquia, contraste, rótulos das ações e uso de material junto aos controles fixos. `apple-design` orientou a continuidade do seletor ao editor, a reversão da transição e a mola interrompível do carrossel. [Design system](DESIGN_SYSTEM.md) · [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/motion) · [UIKit](https://developer.apple.com/documentation/uikit/enhancing-your-app-with-fluid-transitions)
+
+### Evidências e verificação local
+
+- A tag `nevkey-pre-etapa-08` aponta para `f8c3f5a`. As imagens comparativas usam a mesma amostra fictícia em memória em 390 × 844 dp. Para gerar as capturas atuais, execute `test/visual_evidence_test.dart` com `NEVKEY_VISUAL_EVIDENCE` apontando para a pasta de saída e `NEVKEY_REFINEMENT_EVIDENCE=1`. A proteção de captura do Android permaneceu ativa durante os testes no Samsung.
+- Formatação, `flutter analyze` sem apontamentos e 47 testes aprovados com `NEVKEY_LIVE_LOGO_TEST=1`. O teste com o transporte de produção consultou o favicon oficial da Amazon Brasil e validou a conversão de ICO. Os demais cenários usam dados fictícios e verificam foco da busca, transições, teclado, semântica, os quatro temas, cor hexadecimal, restauração visual, fonte ampliada, tela estreita, movimento reduzido, catálogo local, cancelamento de DNS obsoleto, destinos proibidos e validação de imagens.
+- Os testes de regressão cobrem cifragem, migrações v1–v4, backup e restauração v4 offline, bloqueio em segundo plano, biometria simulada e deduplicação. A busca de logotipos vem desligada. `INTERNET` foi a única permissão de distribuição acrescentada, para essa função. O manifesto rejeita tráfego em texto claro. As bibliotecas existentes atendem o recurso. [Arquitetura](ARCHITECTURE.md) · [Segurança](SECURITY.md) · [Fontes dos logotipos](../assets/brands/SOURCES.json)
+
+### Desempenho físico em modo profile
+
+Duas rodadas por versão no mesmo Samsung SM-S947B, Android 17, com 1080 × 2340 px, 450 dpi, escala de fonte 0,9 e escalas de animação Android 1,0. As versões usaram pacotes isolados ARM64 com duas contas fictícias e um campo personalizado. Cada rodada mediu três aberturas a frio e repetiu o mesmo roteiro de 12 toques entre abas, filtro de categoria, detalhe e teclado. A primeira execução da candidata, com uma conta, serviu para verificar o roteiro e ficou fora da tabela.
+
+| Métrica | 0.7.0, rodadas 1 / 2 | 0.8.0, rodadas 1 / 2 |
+| --- | ---: | ---: |
+| Abertura a frio, mediana | 271 / 251 ms | 255 / 254 ms |
+| Abertura a frio, faixa conjunta | 249–302 ms | 253–256 ms |
+| `Animator::BeginFrame`, p95 | 4,96 / 4,17 ms | 4,13 / 4,07 ms |
+| `Animator::BeginFrame`, máximo | 12,96 / 11,31 ms | 7,69 / 7,81 ms |
+| `GPURasterizer::Draw`, p95 | 9,45 / 9,64 ms | 10,34 / 10,12 ms |
+| `GPURasterizer::Draw`, máximo | 16,67 / 14,74 ms | 15,46 / 14,79 ms |
+| PSS após o desbloqueio | 497,1 / 483,7 MiB | 478,8 / 484,8 MiB |
+| Tamanho do APK ARM64 assinado | 19.004.011 bytes | 19.803.897 bytes (+4,2%) |
+
+O p95 de rasterização subiu entre 0,48 e 0,89 ms no roteiro. O maior pico das duas rodadas caiu de 16,67 para 15,46 ms. As trilhas dos picos atuais concentram tempo em `SurfaceFrame::Submit`, com `Canvas::saveLayer` em alguns quadros e espera por superfície em outros. A atribuição a um widget específico ficou indeterminada. O roteiro mede etapas do motor Flutter, o PSS é uma leitura pontual, e o tamanho mede o APK inteiro. O catálogo renderiza as linhas sob demanda, e o desfoque das extremidades se limita à área de transição.
+
+### Validação física
+
+- O Samsung executou trocas rápidas de abas, filtro, botão Cancelar, detalhe e abertura do teclado no pacote fictício. `FLAG_SECURE` permaneceu ativo. O carrossel passou nos dois sentidos e retirou a revelação da senha fictícia ao deslocar o cartão.
+- Voltar do formulário restaurou a busca no seletor de serviços. Na trilha específica do carrossel, com os mesmos dois gestos do ensaio anterior, o p95 do Animator foi de 2,48 para 2,41 ms. O p95 de rasterização foi de 14,12 para 8,54 ms e o máximo, de 20,31 para 17,37 ms. Essa linha de base do carrossel vem da Etapa 07.
+- Quatro gestos iguais de rolagem no editor do Instagram mantiveram o último grupo acessível e o botão Salvar ativo. O p95 de rasterização passou de 3,51 para 4,67 ms e o máximo de 5,89 para 12,76 ms. O p95 do Animator ficou em 1,74 e 1,75 ms, respectivamente. Nos três maiores quadros da versão atual, `Canvas::saveLayer` ocupou 9,24–9,72 ms. A medição inclui toda a composição do editor. O efeito de borda tem uma variante em gradiente para redução de transparência. O log do processo fictício ficou sem erros de shader ou overflow nesse percurso.
+- A busca de logotipos apareceu desligada na instalação isolada. Após ativação, o editor da conta fictícia consultou o domínio público da Amazon Brasil e aplicou o favicon. A marca continuou disponível após salvar, desligar a consulta e reiniciar. As preferências de degradê, densidade e transparência persistiram após reiniciar. A confirmação de restauração repôs os padrões de aparência.
+- TalkBack em voz alta e autenticação biométrica com presença física ficam pendentes. Os testes Flutter verificam a semântica e a autenticação simulada. A importação da galeria usa uma amostra fictícia em um canal simulado. A interação física com a galeria pessoal ficou fora do ensaio.
+
+### Instalação no Samsung
+
+- O `adb install -r` atualizou `br.com.nevkey` do código 9 para o 10 e manteve o identificador Android `10531`, a data da primeira instalação e o certificado SHA-256 `534450c19fc568dafda8245541d8dddaa749bfb9e5674926c660a41af40f6922`.
+- O APK instalado corresponde ao SHA-256 `ef28c0cb3934943d4f0f6d54a5fbf3be212161884a1cf27d5eb7c62abfefc325`. A atividade resolveu pelo iniciador, o cofre principal permaneceu fechado e os dois pacotes fictícios ficaram desativados. O manifesto de distribuição mantém a biometria, a exclusão de backup Android e o bloqueio de tráfego em texto claro.
+
 ## Etapa 07 · 0.7.0-dev.1+9
 
 ### Linha de base e verificações locais

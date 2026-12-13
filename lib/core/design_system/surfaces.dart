@@ -5,10 +5,13 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'nevkey_theme.dart';
+import 'nev_scroll_edges.dart';
 import 'nev_icons.dart';
 
 class BlueprintBackdrop extends StatelessWidget {
-  const BlueprintBackdrop({super.key});
+  const BlueprintBackdrop({super.key, this.vault = false});
+
+  final bool vault;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -16,10 +19,26 @@ class BlueprintBackdrop extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.palette.surface,
         gradient: RadialGradient(
-          center: const Alignment(.70, -.98),
-          radius: .94,
-          colors: [context.tokens.glow, Colors.transparent],
-          stops: const [0, .91],
+          center: vault
+              ? const Alignment(-.42, -.95)
+              : const Alignment(.70, -.98),
+          radius: vault ? .82 : .94,
+          colors: [
+            if (vault)
+              Color.alphaBlend(
+                context.palette.primary.withValues(
+                  alpha: context.palette.brightness == Brightness.dark
+                      ? .20
+                      : .17,
+                ),
+                context.palette.surface,
+              )
+            else
+              context.tokens.glow,
+            if (vault) context.tokens.glow else Colors.transparent,
+            if (vault) Colors.transparent,
+          ],
+          stops: vault ? const [0, .52, 1] : const [0, .91],
         ),
       ),
       child: const SizedBox.expand(),
@@ -47,7 +66,10 @@ class GlassSurface extends StatelessWidget {
     final corners = BorderRadius.circular(radius);
     final tokens = context.tokens;
     final palette = context.palette;
-    final blur = liveBlur && !MediaQuery.highContrastOf(context);
+    final blur =
+        liveBlur &&
+        !MediaQuery.highContrastOf(context) &&
+        !context.visual.reduceGlass;
     final surface = DecoratedBox(
       decoration: BoxDecoration(
         color: fill ?? (blur ? tokens.glass : tokens.panel),
@@ -84,13 +106,22 @@ Future<T?> pushNevKeyPage<T>(BuildContext context, Widget page) {
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         if (duration == Duration.zero) return child;
         final motion = animation.drive(CurveTween(curve: curve));
-        return FadeTransition(
-          opacity: motion,
+        final forward = Directionality.of(context);
+        final behind = secondaryAnimation.drive(CurveTween(curve: curve));
+        return SlideTransition(
+          textDirection: forward,
+          position: behind.drive(
+            Tween(begin: Offset.zero, end: NevMotion.pageUnder),
+          ),
           child: SlideTransition(
+            textDirection: forward,
             position: motion.drive(
-              Tween(begin: NevMotion.pageOrigin, end: Offset.zero),
+              Tween(begin: NevMotion.pageForward, end: Offset.zero),
             ),
-            child: child,
+            child: ScaleTransition(
+              scale: motion.drive(Tween(begin: .986, end: 1.0)),
+              child: child,
+            ),
           ),
         );
       },
@@ -156,7 +187,11 @@ class FeaturePage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         const BlueprintBackdrop(),
-        SafeArea(top: false, child: child),
+        SafeArea(
+          top: false,
+          bottom: false,
+          child: NevScrollEdges(footer: footer != null, child: child),
+        ),
       ],
     ),
     bottomNavigationBar: switch (footer) {

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/platform/native_feedback.dart';
 
 import '../../core/design_system/appearance.dart';
+import '../../core/design_system/nevkey_theme.dart';
 
 export '../../core/design_system/appearance.dart';
 
@@ -14,6 +15,39 @@ class AppearancePreferences extends ChangeNotifier {
   static const styleKey = 'appearance.style';
   static const accentKey = 'appearance.accent';
   static const hapticsKey = 'appearance.haptics';
+  static const gradientKey = 'appearance.vividGradient';
+  static const densityKey = 'appearance.compactCards';
+  static const glassKey = 'appearance.reduceGlass';
+
+  NevVisualOptions get visualOptions => NevVisualOptions(
+    vividGradient: _store.getBool(gradientKey) ?? true,
+    compactCards: _store.getBool(densityKey) ?? false,
+    reduceGlass: _store.getBool(glassKey) ?? false,
+  );
+
+  Future<void> setGradient(bool value) => _setVisual(gradientKey, value);
+  Future<void> setDensity(bool value) => _setVisual(densityKey, value);
+  Future<void> setReducedGlass(bool value) => _setVisual(glassKey, value);
+
+  Future<void> _setVisual(String key, bool value) async {
+    await _store.setBool(key, value);
+    notifyListeners();
+  }
+
+  Future<void> resetAppearance() async {
+    for (final key in [
+      themeKey,
+      styleKey,
+      accentKey,
+      hapticsKey,
+      gradientKey,
+      densityKey,
+      glassKey,
+    ]) {
+      await _store.remove(key);
+    }
+    notifyListeners();
+  }
 
   static const autoLockKey = 'security.autoLockSeconds';
   static const clipboardKey = 'security.clipboardSeconds';

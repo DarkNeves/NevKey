@@ -85,10 +85,15 @@ class _NevKeyAppState extends State<NevKeyApp> {
           cupertino.GlobalCupertinoLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: NevKeyTheme.build(appearance, brightness: Brightness.light),
+        theme: NevKeyTheme.build(
+          appearance,
+          brightness: Brightness.light,
+          visual: preferences.visualOptions,
+        ),
         darkTheme: NevKeyTheme.build(
           appearance,
           brightness: Brightness.dark,
+          visual: preferences.visualOptions,
           amoled: appearance.theme == AppearanceTheme.amoled,
         ),
         themeMode: switch (appearance.theme) {

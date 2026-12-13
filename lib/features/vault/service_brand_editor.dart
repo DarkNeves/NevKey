@@ -48,12 +48,133 @@ class ServiceBrandEditor extends StatefulWidget {
 class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
   bool _fetching = false;
   String? _attemptedHost;
+  String? _confirmedHost;
+  Timer? _settling;
+  LogoCancellation? _request;
+  final _siteFocus = FocusNode();
+  bool _enabled = false;
 
-  String? get _host => publicServiceHost(
-    widget.website.text.trim().isEmpty
-        ? widget.service.text
-        : widget.website.text,
-  );
+  String? get _host => publicServiceHost(widget.website.text);
+
+  bool get _siteConflicts {
+    final host = _host;
+    if (host == null) return false;
+    final named = ServiceCatalog.identify(
+      id: widget.serviceId,
+      name: widget.service.text,
+    );
+    return named != null &&
+        ServiceCatalog.identify(website: host)?.id != named.id;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.service.addListener(_changed);
+    widget.website.addListener(_changed);
+    _siteFocus.addListener(_websiteEditing);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final enabled = LogoLookupScope.of(context)?.enabled == true;
+    if (enabled != _enabled) {
+      _enabled = enabled;
+      _changed();
+    }
+  }
+
+  void _websiteEditing() {
+    if (!_siteFocus.hasFocus && _host != null) {
+      _confirmedHost = _host;
+      _schedule();
+    }
+  }
+
+  void _changed() {
+    _request?.cancel();
+    _request = null;
+    _attemptedHost = null;
+    if (_host != _confirmedHost) _confirmedHost = null;
+    if (_fetching) setState(() => _fetching = false);
+    _schedule();
+  }
+
+  void _schedule() {
+    _settling?.cancel();
+    if (!_enabled) return;
+    _settling = Timer(const Duration(milliseconds: 520), () {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        unawaited(_online(manual: false));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _settling?.cancel();
+    _request?.cancel();
+    widget.service.removeListener(_changed);
+    widget.website.removeListener(_changed);
+    _siteFocus.dispose();
+    super.dispose();
+  }
+
+  Future<String?> _askForDomain(String? suggested) async {
+    final strings = AppLocalizations.of(context);
+    var domain = suggested ?? "";
+    final form = GlobalKey<FormState>();
+    final result = await showNevOverlay<String>(
+      context,
+      builder: (context) => NevDialog(
+        title: Text(strings.logoConfirmDomainTitle),
+        content: Form(
+          key: form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(strings.logoConfirmDomainBody),
+              const SizedBox(height: NevSpace.md),
+              TextFormField(
+                key: const ValueKey('logo-public-domain'),
+                initialValue: domain,
+                onChanged: (value) => domain = value,
+                autocorrect: false,
+                enableSuggestions: false,
+                enableIMEPersonalizedLearning: false,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: strings.logoPublicDomain,
+                ),
+                validator: (value) => publicServiceHost(value ?? '') == null
+                    ? strings.serviceLogoInvalidSite
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          NevAlertAction(
+            label: strings.cancel,
+            color: context.palette.onSurface,
+            onTap: () => Navigator.pop(context),
+          ),
+          NevAction(
+            label: strings.logoConfirmDomainAction,
+            inline: true,
+            tone: NevActionTone.accent,
+            onTap: () {
+              if (form.currentState!.validate()) {
+                Navigator.pop(context, publicServiceHost(domain));
+              }
+            },
+          ),
+        ],
+      ),
+    );
+    return result;
+  }
 
   Future<void> _preview(AccountLogo logo, {String? host}) async {
     final strings = AppLocalizations.of(context);
@@ -92,41 +213,50 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
 
   Future<void> _online({required bool manual}) async {
     final lookup = LogoLookupScope.of(context);
-    final host = _host;
     final strings = AppLocalizations.of(context);
-    if (lookup?.enabled != true || _fetching) return;
-    if (host == null) {
-      if (manual) {
-        showNevNotice(
-          context,
-          strings.serviceLogoInvalidSite,
-          kind: NevNoticeKind.warning,
-        );
-      }
-      return;
-    }
+    if (lookup?.enabled != true) return;
     final known = ServiceCatalog.identify(
       id: widget.serviceId,
       name: widget.service.text,
-      website: host,
+      website: _host,
     );
     if (!manual &&
         (known != null ||
-            _attemptedHost == host ||
+            _siteConflicts ||
             widget.logo.source != AccountLogoSource.automatic)) {
       return;
     }
+
+    final official = ServiceCatalog.publicSite(
+      id: widget.serviceId,
+      name: widget.service.text,
+    );
+    var host = _host == null ? official : _confirmedHost;
+    if (manual) {
+      host = await _askForDomain(_host ?? official);
+      if (!mounted ||
+          host == null ||
+          LogoLookupScope.of(context)?.enabled != true) {
+        return;
+      }
+    }
+    if (host == null || (!manual && _attemptedHost == host)) return;
+
+    _request?.cancel();
     _attemptedHost = host;
     final cached = widget.cachedLogo(host);
     if (cached != null) {
-      await _preview(cached, host: host);
+      _applyOnline(cached, host);
       return;
     }
+    final request = LogoCancellation();
+    _request = request;
     setState(() => _fetching = true);
-    final logo = await lookup!.discovery!.find(host);
-    if (!mounted) return;
+    final logo = await lookup!.discovery!.find(host, cancellation: request);
+    if (!mounted || _request != request) return;
+    _request = null;
     setState(() => _fetching = false);
-    if (_host != host || LogoLookupScope.of(context)?.enabled != true) return;
+    if (LogoLookupScope.of(context)?.enabled != true) return;
     if (logo == null) {
       if (manual) {
         showNevNotice(
@@ -137,7 +267,12 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
       }
       return;
     }
-    await _preview(AccountLogo.downloaded(logo), host: host);
+    _applyOnline(AccountLogo.downloaded(logo), host);
+  }
+
+  void _applyOnline(AccountLogo logo, String host) {
+    if (_host != host) widget.website.text = host;
+    widget.onLogo(logo);
   }
 
   Future<void> _pickLogo() async {
@@ -165,8 +300,10 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
     switch (choice) {
       case _LogoAction.automatic:
         widget.onLogo(const AccountLogo.automatic());
-        unawaited(_online(manual: false));
+        _attemptedHost = null;
+        _schedule();
       case _LogoAction.generic:
+        _changed();
         widget.onLogo(const AccountLogo.generic());
       case _LogoAction.online:
         await _online(manual: true);
@@ -185,10 +322,12 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
           ],
         );
         if (mounted && picked != null) {
+          _changed();
           widget.onLogo(AccountLogo.catalog(picked.id));
         }
       case _LogoAction.gallery:
         try {
+          _changed();
           final raw = await const LogoGallery().pick();
           if (mounted && raw != null) {
             await _preview(AccountLogo.gallery(LogoImage.fromPng(raw)));
@@ -270,6 +409,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
           TextFormField(
             key: const ValueKey('account-website'),
             controller: widget.website,
+            focusNode: _siteFocus,
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
             autocorrect: false,
@@ -282,7 +422,34 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
                     publicServiceHost(text!) == null
                 ? strings.serviceLogoInvalidSite
                 : null,
-            onFieldSubmitted: (_) => _online(manual: false),
+            onFieldSubmitted: (_) {
+              _confirmedHost = _host;
+              _schedule();
+            },
+          ),
+          ListenableBuilder(
+            listenable: Listenable.merge([widget.service, widget.website]),
+            builder: (context, _) {
+              final needsHost =
+                  _host == null &&
+                  widget.service.text.trim().isNotEmpty &&
+                  ServiceCatalog.identify(
+                        id: widget.serviceId,
+                        name: widget.service.text,
+                      ) ==
+                      null;
+              if (!_enabled || (!needsHost && !_siteConflicts)) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(top: NevSpace.sm),
+                child: NevAction(
+                  label: strings.logoConfirmDomainTitle,
+                  inline: true,
+                  onTap: () => _online(manual: true),
+                ),
+              );
+            },
           ),
         ],
       ),

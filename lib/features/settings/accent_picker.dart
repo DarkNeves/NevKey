@@ -28,6 +28,33 @@ String accentName(AppLocalizations strings, AccentColor accent) =>
       AccentColor.coral => strings.accentCoral,
       AccentColor.red => strings.accentRed,
       AccentColor.amber => strings.accentAmber,
+      AccentColor.sapphire => strings.accentSapphire,
+      AccentColor.royal => strings.accentRoyal,
+      AccentColor.sky => strings.accentSky,
+      AccentColor.denim => strings.accentDenim,
+      AccentColor.mint => strings.accentMint,
+      AccentColor.jade => strings.accentJade,
+      AccentColor.forest => strings.accentForest,
+      AccentColor.olive => strings.accentOlive,
+      AccentColor.plum => strings.accentPlum,
+      AccentColor.amethyst => strings.accentAmethyst,
+      AccentColor.orchid => strings.accentOrchid,
+      AccentColor.raspberry => strings.accentRaspberry,
+      AccentColor.rose => strings.accentRose,
+      AccentColor.magenta => strings.accentMagenta,
+      AccentColor.ruby => strings.accentRuby,
+      AccentColor.garnet => strings.accentGarnet,
+      AccentColor.scarlet => strings.accentScarlet,
+      AccentColor.tangerine => strings.accentTangerine,
+      AccentColor.apricot => strings.accentApricot,
+      AccentColor.copper => strings.accentCopper,
+      AccentColor.gold => strings.accentGold,
+      AccentColor.marigold => strings.accentMarigold,
+      AccentColor.sand => strings.accentSand,
+      AccentColor.slate => strings.accentSlate,
+      AccentColor.graphite => strings.accentGraphite,
+      AccentColor.stone => strings.accentStone,
+      AccentColor.ink => strings.accentInk,
     };
 
 class AccentPicker extends StatefulWidget {
@@ -102,48 +129,134 @@ class _AccentPickerState extends State<AccentPicker> {
       amoled: appearance.theme == AppearanceTheme.amoled,
     );
 
+    final groups = [
+      (
+        strings.colorBlues,
+        <AccentColor>[
+          AccentColor.blue,
+          AccentColor.ocean,
+          AccentColor.indigo,
+          AccentColor.sapphire,
+          AccentColor.royal,
+          AccentColor.sky,
+          AccentColor.denim,
+        ],
+      ),
+      (
+        strings.colorGreens,
+        <AccentColor>[
+          AccentColor.teal,
+          AccentColor.emerald,
+          AccentColor.petroleum,
+          AccentColor.turquoise,
+          AccentColor.mint,
+          AccentColor.jade,
+          AccentColor.forest,
+          AccentColor.olive,
+        ],
+      ),
+      (
+        strings.colorPurples,
+        <AccentColor>[
+          AccentColor.violet,
+          AccentColor.purple,
+          AccentColor.lavender,
+          AccentColor.plum,
+          AccentColor.amethyst,
+          AccentColor.orchid,
+        ],
+      ),
+      (
+        strings.colorPinks,
+        <AccentColor>[
+          AccentColor.pink,
+          AccentColor.raspberry,
+          AccentColor.rose,
+          AccentColor.magenta,
+        ],
+      ),
+      (
+        strings.colorReds,
+        <AccentColor>[
+          AccentColor.red,
+          AccentColor.ruby,
+          AccentColor.garnet,
+          AccentColor.scarlet,
+        ],
+      ),
+      (
+        strings.colorOranges,
+        <AccentColor>[
+          AccentColor.coral,
+          AccentColor.tangerine,
+          AccentColor.apricot,
+          AccentColor.copper,
+        ],
+      ),
+      (
+        strings.colorYellows,
+        <AccentColor>[
+          AccentColor.amber,
+          AccentColor.gold,
+          AccentColor.marigold,
+          AccentColor.sand,
+        ],
+      ),
+      (
+        strings.colorNeutrals,
+        <AccentColor>[
+          AccentColor.slate,
+          AccentColor.graphite,
+          AccentColor.stone,
+          AccentColor.ink,
+        ],
+      ),
+    ];
     return NevDialog(
       title: Text(strings.accent),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final accent in AccentColor.values)
-                Semantics(
-                  selected: !_custom && accent == _preset,
-                  child: NevIconButton(
-                    tooltip: accentName(strings, accent),
-                    constraints: const BoxConstraints.tightFor(
-                      width: NevSize.touch,
-                      height: NevSize.touch,
-                    ),
-                    onPressed: () => _selectPreset(accent),
-                    icon: Container(
-                      width: 31,
-                      height: 31,
-                      decoration: BoxDecoration(
-                        color: accent.color,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: context.tokens.line),
+          for (final (family, accents) in groups) ...[
+            Text(family, style: context.type.labelLarge),
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final accent in accents)
+                  Semantics(
+                    selected: !_custom && accent == _preset,
+                    child: NevIconButton(
+                      tooltip: accentName(strings, accent),
+                      constraints: const BoxConstraints.tightFor(
+                        width: NevSize.touch,
+                        height: NevSize.touch,
                       ),
-                      child: !_custom && accent == _preset
-                          ? NevIcon(
-                              NevIcons.check,
-                              size: 19,
-                              color: accent.color.computeLuminance() > .28
-                                  ? Colors.black
-                                  : Colors.white,
-                            )
-                          : null,
+                      onPressed: () => _selectPreset(accent),
+                      icon: Container(
+                        width: 31,
+                        height: 31,
+                        decoration: BoxDecoration(
+                          color: accent.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: context.tokens.line),
+                        ),
+                        child: !_custom && accent == _preset
+                            ? NevIcon(
+                                NevIcons.check,
+                                size: 19,
+                                color: accent.color.computeLuminance() > .28
+                                    ? Colors.black
+                                    : Colors.white,
+                              )
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
+              ],
+            ),
+            const SizedBox(height: NevSpace.md),
+          ],
           NevToggleRow(
             contentPadding: EdgeInsets.zero,
             title: Text(strings.colorCustom),

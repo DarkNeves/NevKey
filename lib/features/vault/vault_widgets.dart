@@ -103,6 +103,12 @@ class ServiceBadge extends StatelessWidget {
                       fit: BoxFit.contain,
                       cacheWidth: LogoImage.maxEdge,
                     )
+                  : mark?.assetExtension == 'png'
+                  ? Image.asset(
+                      'assets/brands/$markId.png',
+                      fit: BoxFit.contain,
+                      cacheWidth: 128,
+                    )
                   : SvgPicture.asset(
                       'assets/brands/$markId.svg',
                       fit: BoxFit.contain,

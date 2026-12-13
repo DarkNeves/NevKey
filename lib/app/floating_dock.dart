@@ -37,7 +37,8 @@ class FloatingDock extends StatelessWidget {
     final duration = context.motion;
     final liveBlur =
         (ModalRoute.isCurrentOf(context) ?? true) &&
-        !MediaQuery.highContrastOf(context);
+        !MediaQuery.highContrastOf(context) &&
+        !context.visual.reduceGlass;
     final media = MediaQuery.of(context);
     final lines = media.textScaler.scale(11) > 15 ? 3 : 2;
     final action = onAdd;

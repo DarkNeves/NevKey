@@ -95,24 +95,24 @@ class VaultScreenState extends State<VaultScreen> {
   Future<void> _openEditor() async {
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(widget.onFeedback());
-    final service = await pushNevKeyPage<ServiceSelection>(
-      context,
-      const ServicePicker(),
-    );
-    if (!mounted || service == null) return;
     final saved = await pushNevKeyPage<bool>(
       context,
-      AccountEditor(
-        selection: service,
-        cachedLogo: widget.controller.cachedWebsiteLogo,
-        persist: (fields, profile, customFields, appearance) =>
-            widget.controller.save(
-              fields,
-              profile: profile,
-              customFields: customFields,
-              appearance: appearance,
-            ),
-        onFeedback: widget.onFeedback,
+      ServicePicker(
+        onSelect: (picker, service) => pushNevKeyPage<bool>(
+          picker,
+          AccountEditor(
+            selection: service,
+            cachedLogo: widget.controller.cachedWebsiteLogo,
+            persist: (fields, profile, customFields, appearance) =>
+                widget.controller.save(
+                  fields,
+                  profile: profile,
+                  customFields: customFields,
+                  appearance: appearance,
+                ),
+            onFeedback: widget.onFeedback,
+          ),
+        ),
       ),
     );
     if (!mounted || saved != true) return;
@@ -133,7 +133,9 @@ class VaultScreenState extends State<VaultScreen> {
       fullWidth: ordered.length > 1,
       builder: (_) => ordered.length > 1
           ? AccountCarousel(
-              accounts: ordered,
+              accountIds: ordered
+                  .map((account) => account.id)
+                  .toList(growable: false),
               initialIndex: ordered.indexWhere(
                 (entry) => entry.id == account.id,
               ),
@@ -475,7 +477,7 @@ class _AccountTile extends StatelessWidget {
       title: fields.service,
       subtitle: identifier,
       onTap: onTap,
-      compact: compact,
+      compact: compact || context.visual.compactCards,
       leading: ServiceBadge(
         category: fields.category,
         serviceId: fields.serviceId,

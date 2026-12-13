@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -5,6 +7,8 @@ import 'package:flutter/widgets.dart';
 
 import 'logo_image.dart';
 import 'service_host.dart';
+import 'pinned_logo_transport.dart';
+import 'public_logo_image.dart';
 
 typedef LogoReply = ({
   int status,
@@ -20,62 +24,198 @@ abstract interface class LogoTransport {
   Future<LogoReply> get(Uri uri, InternetAddress address);
 }
 
+class LogoCancellation {
+  bool _cancelled = false;
+  final _listeners = <void Function()>{};
+
+  bool get cancelled => _cancelled;
+
+  void Function() onCancel(void Function() listener) {
+    if (_cancelled) {
+      listener();
+      return () {};
+    }
+    _listeners.add(listener);
+    return () => _listeners.remove(listener);
+  }
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    for (final listener in _listeners.toList()) {
+      listener();
+    }
+    _listeners.clear();
+  }
+}
+
 class LogoDiscovery {
   const LogoDiscovery(this._transport);
+  const LogoDiscovery.direct() : _transport = null;
 
-  final LogoTransport _transport;
+  final LogoTransport? _transport;
 
-  Future<LogoImage?> find(String input) async {
+  Future<LogoImage?> find(
+    String input, {
+    LogoCancellation? cancellation,
+  }) async {
     final host = publicServiceHost(input);
     if (host == null) return null;
+    final token = cancellation ?? LogoCancellation();
+    final transport = _transport ?? PinnedLogoTransport(token);
+    final live = _transport == null;
     final elapsed = Stopwatch()..start();
-    const timeout = Duration(seconds: 6);
+    const timeout = Duration(seconds: 7);
     try {
-      final addresses = await _transport.resolve(host).timeout(timeout);
-      if (addresses.isEmpty || !addresses.every(_isPublic)) return null;
-      for (final endpoint in [
-        '/favicon.png',
-        '/apple-touch-icon.png',
-        '/favicon.ico',
-      ]) {
-        var uri = Uri.https(host, endpoint);
+      if (token.cancelled) return null;
+      final addresses = await transport.resolve(host).timeout(timeout);
+      if (token.cancelled || addresses.isEmpty || !addresses.every(_isPublic)) {
+        return null;
+      }
+      final address = addresses.firstWhere(
+        (candidate) => candidate.type == InternetAddressType.IPv4,
+        orElse: () => addresses.first,
+      );
+      Uri? checked(Uri base, String? location) {
+        if (location == null ||
+            location.length > 256 ||
+            location.contains(RegExp(r'[\\\x00-\x1f\x7f]'))) {
+          return null;
+        }
+        final next = base.resolve(location);
+        if (next.scheme != 'https' ||
+            next.host != host ||
+            next.userInfo.isNotEmpty ||
+            next.hasPort ||
+            next.hasQuery ||
+            next.hasFragment ||
+            next.path.length > 256) {
+          return null;
+        }
+        return next;
+      }
+
+      Future<LogoReply?> load(Uri uri) async {
         for (var hop = 0; hop <= 2; hop++) {
           final left = timeout - elapsed.elapsed;
-          if (left <= Duration.zero) return null;
-          final reply = await _transport
-              .get(uri, addresses.first)
-              .timeout(left);
+          if (token.cancelled || left <= Duration.zero) return null;
+          final reply = await transport.get(uri, address).timeout(left);
+          if (token.cancelled) return null;
           if (const [301, 302, 303, 307, 308].contains(reply.status)) {
-            final next = reply.location == null
-                ? null
-                : uri.resolve(reply.location!);
-            if (next == null ||
-                next.scheme != 'https' ||
-                next.host != host ||
-                next.userInfo.isNotEmpty ||
-                next.hasPort ||
-                next.hasQuery ||
-                next.hasFragment ||
-                next.path.length > 256 ||
-                next.path.contains('\\')) {
-              return null;
+            final next = checked(uri, reply.location);
+            if (next == null) {
+              throw StateError('Logo redirect leaves the approved origin');
             }
             uri = next;
             continue;
           }
-          if (reply.status == 200 &&
-              reply.contentType?.split(';').first.trim().toLowerCase() ==
-                  'image/png') {
-            return LogoImage.fromPng(reply.bytes);
+          return reply.status == 200 ? reply : null;
+        }
+        return null;
+      }
+
+      Future<LogoImage?> image(Uri uri) async {
+        try {
+          final result = await load(uri);
+          final type = result?.contentType
+              ?.split(';')
+              .first
+              .trim()
+              .toLowerCase();
+          if (result == null || token.cancelled) return null;
+          if (!live) {
+            return type == 'image/png' ? LogoImage.fromPng(result.bytes) : null;
           }
-          break;
+          if (!const {
+            'image/png',
+            'image/x-icon',
+            'image/vnd.microsoft.icon',
+            'image/jpeg',
+            'image/webp',
+            'application/octet-stream',
+          }.contains(type)) {
+            return null;
+          }
+          final normalized = await normalizePublicLogo(result.bytes);
+          return token.cancelled ? null : normalized;
+        } on FormatException {
+          return null;
+        }
+      }
+
+      final endpoints = live
+          ? ['/favicon.ico', '/apple-touch-icon.png', '/favicon.png']
+          : ['/favicon.png', '/apple-touch-icon.png', '/favicon.ico'];
+      for (final endpoint in endpoints) {
+        final icon = await image(Uri.https(host, endpoint));
+        if (icon != null) return icon;
+      }
+      if (!live || token.cancelled) return null;
+      final origin = Uri.https(host, '/');
+      final home = await load(origin);
+      if (home == null ||
+          !(home.contentType?.startsWith('text/html') ?? false)) {
+        return null;
+      }
+      final markup = utf8.decode(
+        home.bytes.take(64 * 1024).toList(),
+        allowMalformed: true,
+      );
+      final links = _logoLinks(markup).take(12).toList(growable: false);
+      for (final link in links.where((link) => !link.manifest).take(4)) {
+        final uri = checked(origin, link.href);
+        if (uri == null) continue;
+        final icon = await image(uri);
+        if (icon != null) return icon;
+      }
+      final manifest = links.where((link) => link.manifest).firstOrNull;
+      final manifestUri = checked(origin, manifest?.href);
+      if (manifestUri != null) {
+        final response = await load(manifestUri);
+        if (response != null &&
+            response.bytes.length <= 48 * 1024 &&
+            (response.contentType?.contains('json') ?? false)) {
+          final json = jsonDecode(utf8.decode(response.bytes));
+          if (json is Map && json['icons'] is List) {
+            for (final item in (json['icons'] as List).take(4)) {
+              if (item is! Map || item['src'] is! String) continue;
+              final uri = checked(manifestUri, item['src'] as String);
+              if (uri == null) continue;
+              final icon = await image(uri);
+              if (icon != null) return icon;
+            }
+          }
         }
       }
     } catch (_) {
       // Provider failures are deliberately generic and carry no account data.
-      return null;
+    } finally {
+      if (live) token.cancel();
     }
     return null;
+  }
+
+  Iterable<({bool manifest, String href})> _logoLinks(String html) sync* {
+    final elements = RegExp(r'<link\b[^>]{0,768}>', caseSensitive: false);
+    final attributes = RegExp(
+      r"""\b(rel|href)\s*=\s*(?:"([^"]{0,256})"|'([^']{0,256})'|([^\s>]{1,256}))""",
+      caseSensitive: false,
+    );
+    for (final element in elements.allMatches(html).take(80)) {
+      final values = {
+        for (final attr in attributes.allMatches(element[0]!))
+          attr[1]!.toLowerCase(): attr[2] ?? attr[3] ?? attr[4]!,
+      };
+      final rel =
+          values['rel']?.toLowerCase().split(RegExp(r'\s+')) ?? const [];
+      final href = values['href'];
+      if (href != null &&
+          (rel.contains('icon') ||
+              rel.contains('apple-touch-icon') ||
+              rel.contains('manifest'))) {
+        yield (manifest: rel.contains('manifest'), href: href);
+      }
+    }
   }
 
   bool _isPublic(InternetAddress address) {
@@ -101,7 +241,7 @@ class LogoDiscovery {
   }
 }
 
-/// Release has no transport. An isolated harness can supply simulated replies.
+/// The active session gates the optional direct or simulated transport.
 class LogoLookupScope extends InheritedWidget {
   const LogoLookupScope({
     super.key,

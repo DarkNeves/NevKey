@@ -67,7 +67,7 @@ class _NevKeyShellState extends State<NevKeyShell> {
             body: Stack(
               fit: StackFit.expand,
               children: [
-                const BlueprintBackdrop(),
+                BlueprintBackdrop(vault: _selected == 0),
                 SafeArea(
                   bottom: wide,
                   child: Column(

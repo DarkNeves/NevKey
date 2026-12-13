@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.0-dev.1 · 2026-12-13
+
+- Credenciais com degradê de acento e ações por ícones, carrossel com cartões sobrepostos e prévias públicas locais.
+- Entrada contínua entre seletor e cadastro, botão Cancelar integrado ao painel, bordas de rolagem foscas e campo de busca alinhado ao centro.
+- Configurações separadas por finalidade, 41 cores em oito famílias e controles de densidade, degradê e transparência com restauração independente do cofre.
+- Catálogo ampliado com Amazon, bancos e Gov.br. Consulta HTTPS direta de logotipos habilitável nas preferências, desativada por padrão.
+
 ## 0.7.0-dev.1 · 2026-12-12
 
 - A pesquisa mantém foco durante a digitação e a atualização dos resultados. O detalhe virou um carrossel filtrado com prévias protegidas. A tela de entrada separa marca e autenticação e abre o campo de senha sob demanda.

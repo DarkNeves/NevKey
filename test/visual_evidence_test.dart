@@ -169,13 +169,17 @@ void main() {
     await tap(find.text('Serviço personalizado'));
     await capture('cadastro');
     await tap(findNevTooltip('Voltar'));
+    await tap(findNevTooltip('Voltar'));
     await tester.tap(find.byKey(const ValueKey('dock-destination-1')));
     await capture('gerador');
     await tester.tap(find.byKey(const ValueKey('dock-destination-2')));
     await capture('configuracoes');
+    await tap(find.text('Personalização'));
+    await capture('personalizacao');
     await tap(find.byKey(const ValueKey('accent-selector')));
     await capture('paleta');
     await tap(find.text('Cancelar'));
+    await tap(findNevTooltip('Voltar'));
     await tap(find.text('Opções de segurança'));
     await capture('seguranca');
     await tap(findNevTooltip('Voltar'));

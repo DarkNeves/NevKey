@@ -1,11 +1,9 @@
-import '../../core/design_system/nev_interaction.dart';
-
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/design_system/nev_controls.dart';
+import '../../core/design_system/nev_credential.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -152,130 +150,146 @@ class _AccountDetailState extends State<AccountDetail> {
         VaultField.email: fields.email,
         VaultField.password: fields.password,
       };
-      return NevDialog(
-        title: Row(
-          children: [
-            ServiceBadge(
-              category: fields.category,
-              serviceId: fields.serviceId,
-              serviceName: fields.service,
-              appearance: account.appearance,
-              size: 47,
-            ),
-            const SizedBox(width: NevSpace.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(fields.service),
-                  Text(
-                    account.identifier.isNotEmpty
-                        ? account.identifier
-                        : fields.name,
-                    style: context.type.bodySmall?.copyWith(
-                      color: context.palette.onSurfaceVariant,
+      final heading = Row(
+        children: [
+          ServiceBadge(
+            category: fields.category,
+            serviceId: fields.serviceId,
+            serviceName: fields.service,
+            appearance: account.appearance,
+            size: 56,
+          ),
+          const SizedBox(width: NevSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    fields.service,
+                    style: context.type.titleLarge?.copyWith(
+                      color: NevCredentialSurface.ink,
                     ),
                   ),
-                ],
-              ),
-            ),
-            NevIconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              tooltip: strings.close,
-              icon: const NevIcon(NevIcons.x, size: 20),
-            ),
-          ],
-        ),
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (account.profile case final profile?)
-              if (profile.method != SignInMethod.password)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    strings.signInLabel(profile.method),
-                    style: context.type.labelLarge,
+                ),
+                Text(
+                  account.identifier.isNotEmpty
+                      ? account.identifier
+                      : fields.name,
+                  style: context.type.bodySmall?.copyWith(
+                    color: NevCredentialSurface.mutedInk,
                   ),
                 ),
-            if (fields.name != fields.service &&
-                fields.name !=
-                    accountIdentifier(
-                      fields,
-                      account.profile,
-                      maskCpf: false,
-                    ) &&
-                (account.profile?.keepLegacyLabel ?? true)) ...[
-              Text(strings.accountName, style: context.type.labelLarge),
-              Text(fields.name),
-              const SizedBox(height: 6),
-            ],
-            for (final entry in details.entries)
-              if (entry.value.isNotEmpty) ...[
-                const Divider(height: NevSize.outline),
-                _field(entry.key, entry.value),
               ],
-            for (final (index, custom) in account.customFields.indexed) ...[
-              const Divider(height: NevSize.outline),
-              _detailRow(
-                id: index,
-                label: custom.name,
-                value: custom.value,
-                secret: custom.confidential,
-                copyLabel: strings.copyField(custom.name),
-                notice: strings.copied,
-              ),
-            ],
-            if (fields.notes.isNotEmpty) ...[
-              const Divider(),
-              Text(strings.storedNotes, style: context.type.labelLarge),
-              Text(fields.notes),
-            ],
-            const SizedBox(height: 10),
+            ),
+          ),
+          NevCredentialAction(
+            label: strings.close,
+            icon: NevIcons.x,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+      final small = context.type.bodySmall?.copyWith(
+        color: NevCredentialSurface.mutedInk,
+      );
+      final content = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: context.visual.compactCards ? NevSpace.xs : NevSpace.sm,
+        children: [
+          if (account.profile case final profile?)
+            if (profile.method != SignInMethod.password)
+              Text(strings.signInLabel(profile.method), style: small),
+          if (fields.name != fields.service &&
+              fields.name !=
+                  accountIdentifier(fields, account.profile, maskCpf: false) &&
+              (account.profile?.keepLegacyLabel ?? true))
+            _readingNote(strings.accountName, fields.name),
+          for (final entry in details.entries)
+            if (entry.value.isNotEmpty) _field(entry.key, entry.value),
+          for (final (index, custom) in account.customFields.indexed)
+            _detailRow(
+              id: index,
+              label: custom.name,
+              value: custom.value,
+              secret: custom.confidential,
+              copyLabel: strings.copyField(custom.name),
+              notice: strings.copied,
+            ),
+          if (fields.notes.isNotEmpty)
+            _readingNote(strings.storedNotes, fields.notes),
+          Text(
+            strings.createdDate(dates.formatMediumDate(account.createdAt)),
+            style: small,
+          ),
+          if (account.createdAt != account.updatedAt)
             Text(
-              strings.createdDate(dates.formatMediumDate(account.createdAt)),
-              style: context.type.bodySmall?.copyWith(
-                color: context.palette.onSurfaceVariant,
-              ),
+              strings.updatedDate(dates.formatMediumDate(account.updatedAt)),
+              style: small,
             ),
-            if (account.createdAt != account.updatedAt)
-              Text(
-                strings.updatedDate(dates.formatMediumDate(account.updatedAt)),
-                style: context.type.bodySmall?.copyWith(
-                  color: context.palette.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
-        actionBar: NevActionStrip(
-          actions: [
-            NevAction(
-              key: const ValueKey('detail-delete'),
-              onTap: _writing ? null : () => _delete(account),
-              tone: NevActionTone.danger,
-              icon: NevIcons.trash2,
-              label: strings.delete,
-              stacked: true,
-            ),
-            NevAction(
-              key: const ValueKey('detail-edit'),
-              onTap: _writing ? null : () => _edit(account),
-              icon: NevIcons.pencil,
-              label: strings.edit,
-              stacked: true,
-            ),
-            NevAction(
-              key: const ValueKey('detail-favorite'),
-              onTap: _writing ? null : () => _favorite(account),
-              icon: fields.favorite ? NevIcons.check : NevIcons.star,
-              selected: fields.favorite,
-              label: fields.favorite
-                  ? strings.accountFavoriteOn
-                  : strings.accountFavoriteAction,
-              stacked: true,
-            ),
-          ],
+        ],
+      );
+      final actions = Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          NevCredentialAction(
+            key: const ValueKey('detail-delete'),
+            onPressed: _writing ? null : () => _delete(account),
+            icon: NevIcons.trash2,
+            label: strings.delete,
+            destructive: true,
+          ),
+          NevCredentialAction(
+            key: const ValueKey('detail-edit'),
+            onPressed: _writing ? null : () => _edit(account),
+            icon: NevIcons.pencil,
+            label: strings.edit,
+          ),
+          NevCredentialAction(
+            key: const ValueKey('detail-favorite'),
+            onPressed: _writing ? null : () => _favorite(account),
+            icon: NevIcons.star,
+            selected: fields.favorite,
+            label: fields.favorite
+                ? strings.accountFavoriteOn
+                : strings.accountFavoriteAction,
+          ),
+        ],
+      );
+      return NevCredentialSurface(
+        key: const ValueKey('nev-overlay-card'),
+        child: Padding(
+          padding: EdgeInsets.all(
+            context.visual.compactCards ? NevSpace.md : NevSpace.lg,
+          ),
+          child: LayoutBuilder(
+            builder: (context, size) {
+              final together =
+                  size.maxHeight < 310 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 20;
+              if (together) {
+                return SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: NevSpace.md,
+                    children: [heading, content, actions],
+                  ),
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: NevSpace.md,
+                children: [
+                  heading,
+                  Flexible(child: SingleChildScrollView(child: content)),
+                  actions,
+                ],
+              );
+            },
+          ),
         ),
       );
     },
@@ -305,6 +319,30 @@ class _AccountDetailState extends State<AccountDetail> {
     );
   }
 
+  Widget _readingNote(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: NevSpace.sm,
+      vertical: NevSpace.xs,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: context.type.labelMedium?.copyWith(
+            color: NevCredentialSurface.mutedInk,
+          ),
+        ),
+        Text(
+          value,
+          style: context.type.bodyMedium?.copyWith(
+            color: NevCredentialSurface.ink,
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _detailRow({
     required Object id,
     required String label,
@@ -315,53 +353,68 @@ class _AccountDetailState extends State<AccountDetail> {
   }) {
     final strings = AppLocalizations.of(context);
     final revealed = _revealed.contains(id);
-    return Row(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: NevSpace.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: context.type.labelMedium?.copyWith(
-                    color: context.palette.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  !secret || revealed ? value : '••••••••••',
-                  style: context.type.bodyLarge,
-                ),
-              ],
-            ),
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: NevCredentialSurface.fieldFill,
+        borderRadius: BorderRadius.circular(context.tokens.controlRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: NevSpace.md,
+          end: NevSpace.xs,
         ),
-        if (secret)
-          NevIconButton(
-            tooltip: id is VaultField
-                ? (revealed ? strings.hidePassword : strings.showPassword)
-                : (revealed
-                      ? strings.customFieldHide
-                      : strings.customFieldReveal),
-            onPressed: () => setState(() {
-              if (revealed) {
-                _revealed.remove(id);
-              } else {
-                _revealed.add(id);
-              }
-            }),
-            icon: NevIcon(
-              revealed ? NevIcons.eyeOff : NevIcons.eye,
-              size: NevSize.icon,
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: context.visual.compactCards
+                      ? NevSpace.xs
+                      : NevSpace.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: context.type.labelMedium?.copyWith(
+                        color: NevCredentialSurface.mutedInk,
+                      ),
+                    ),
+                    Text(
+                      !secret || revealed ? value : '••••••••••',
+                      style: context.type.bodyMedium?.copyWith(
+                        color: NevCredentialSurface.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        NevIconButton(
-          tooltip: copyLabel,
-          onPressed: () => _copy(value, notice),
-          icon: const NevIcon(NevIcons.copy, size: NevSize.icon),
+            if (secret)
+              NevCredentialAction(
+                label: id is VaultField
+                    ? (revealed ? strings.hidePassword : strings.showPassword)
+                    : (revealed
+                          ? strings.customFieldHide
+                          : strings.customFieldReveal),
+                onPressed: () => setState(() {
+                  if (revealed) {
+                    _revealed.remove(id);
+                  } else {
+                    _revealed.add(id);
+                  }
+                }),
+                icon: revealed ? NevIcons.eyeOff : NevIcons.eye,
+              ),
+            NevCredentialAction(
+              label: copyLabel,
+              onPressed: () => _copy(value, notice),
+              icon: NevIcons.copy,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

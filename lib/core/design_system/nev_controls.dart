@@ -28,7 +28,8 @@ class NevFloatingAction extends StatelessWidget {
     final palette = context.palette;
     final liveBlur =
         (ModalRoute.isCurrentOf(context) ?? true) &&
-        !MediaQuery.highContrastOf(context);
+        !MediaQuery.highContrastOf(context) &&
+        !context.visual.reduceGlass;
     final light = palette.brightness == Brightness.light;
     final glassAccent = Color.alphaBlend(
       palette.primary.withValues(alpha: light ? .23 : .32),
@@ -298,6 +299,9 @@ class _NevFieldState extends State<NevField> {
         key: widget.fieldKey,
         controller: widget.controller,
         focusNode: _focus,
+        maxLines: 1,
+        textAlignVertical: widget.compact ? TextAlignVertical.center : null,
+        style: widget.compact ? context.type.bodyMedium : null,
         autofocus: widget.autofocus,
         onSubmitted: widget.onSubmitted,
         enabled: widget.enabled,
@@ -315,10 +319,31 @@ class _NevFieldState extends State<NevField> {
           focusedBorder: InputBorder.none,
           disabledBorder: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(
-            vertical: widget.compact ? NevSpace.md : NevSpace.lg,
+            vertical: widget.compact ? 0 : NevSpace.lg,
             horizontal: widget.icon == null ? NevSpace.lg : 0,
           ),
-          labelText: widget.label,
+          labelText: widget.compact ? null : widget.label,
+          hintText: widget.compact ? widget.label : null,
+          hintStyle: widget.compact
+              ? context.type.bodyMedium?.copyWith(
+                  color: palette.onSurfaceVariant,
+                )
+              : null,
+          constraints: widget.compact
+              ? const BoxConstraints(minHeight: NevSize.touch)
+              : null,
+          prefixIconConstraints: widget.compact
+              ? const BoxConstraints.tightFor(
+                  width: NevSize.touch,
+                  height: NevSize.touch,
+                )
+              : null,
+          suffixIconConstraints: widget.compact
+              ? const BoxConstraints.tightFor(
+                  width: NevSize.touch,
+                  height: NevSize.touch,
+                )
+              : null,
           floatingLabelBehavior: widget.compact
               ? FloatingLabelBehavior.never
               : FloatingLabelBehavior.auto,
