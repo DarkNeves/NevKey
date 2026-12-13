@@ -9,7 +9,8 @@ import 'package:nevkey/core/design_system/nevkey_theme.dart';
 import 'package:nevkey/core/design_system/nev_overlays.dart';
 import 'package:nevkey/core/design_system/nev_interaction.dart';
 import 'package:nevkey/features/vault/account_detail.dart';
-import 'package:nevkey/core/design_system/surfaces.dart';
+import 'package:nevkey/features/vault/account_carousel.dart';
+import 'package:nevkey/features/vault/service_appearance.dart';
 import 'package:nevkey/core/platform/native_feedback.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/vault/vault_controller.dart';
@@ -20,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/memory_vault.dart';
 import 'support/sample_vault.dart';
+import 'support/sample_logo.dart';
 import 'support/tooltips.dart';
 
 class _FeedbackRecorder extends NativeFeedback {
@@ -77,6 +79,104 @@ class _UnlockProbeSession extends VaultSession {
 }
 
 void main() {
+  testWidgets('mantém o campo e a conexão de pesquisa ao digitar e limpar', (
+    tester,
+  ) async {
+    await _launch(tester);
+    final field = find.byKey(const ValueKey('vault-search'));
+    await _tap(tester, field);
+    final original = tester.widget<TextField>(field).focusNode!;
+    for (final term in ['g', 'gm', 'gmail']) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: term,
+          selection: TextSelection.collapsed(offset: term.length),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).focusNode, same(original));
+      expect(original.hasFocus, isTrue);
+      expect(tester.widget<TextField>(field).controller!.text, term);
+    }
+    expect(find.text('Gmail'), findsOneWidget);
+    await _tap(tester, findNevTooltip('Limpar busca'));
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    await _tap(tester, find.byKey(const ValueKey('filter-favorite')));
+    await _tap(tester, field);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: 'nubank'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nubank'), findsOneWidget);
+    expect(find.text('Gmail'), findsNothing);
+  });
+
+  testWidgets('carrossel troca de conta sem expor dados das vizinhas', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 820));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester);
+    await _tap(tester, find.text('ceu.de.papel'));
+    final tray = find.byType(AccountCarousel);
+    Finder inside(String text) =>
+        find.descendant(of: tray, matching: find.text(text));
+    expect(inside('viajante.lume'), findsNothing);
+    await _tap(tester, findNevTooltip('Mostrar senha'));
+    expect(inside('Exemplo!Azul#1'), findsOneWidget);
+    final swipe = await tester.startGesture(tester.getCenter(tray));
+    await swipe.moveBy(const Offset(-175, 0));
+    await tester.pump();
+    expect(inside('Exemplo!Azul#1'), findsNothing);
+    expect(inside('viajante.lume'), findsNothing);
+    await swipe.moveBy(const Offset(-105, 0));
+    await swipe.up();
+    await tester.pumpAndSettle();
+    expect(inside('viajante.lume'), findsWidgets);
+    expect(inside('ceu.de.papel'), findsNothing);
+    await tester.drag(tray, const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(inside('ceu.de.papel'), findsWidgets);
+    expect(inside('Exemplo!Azul#1'), findsNothing);
+  });
+
+  testWidgets(
+    'seleciona marca local e pré-visualiza imagem fictícia da galeria',
+    (tester) async {
+      const gallery = MethodChannel('br.com.nevkey/logo-picker');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(gallery, (call) async {
+        expect(call.method, 'pick');
+        return sampleLogo();
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(gallery, null));
+      await tester.binding.setSurfaceSize(const Size(430, 860));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _launch(tester);
+      await _tap(tester, find.text('ceu.de.papel'));
+      await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+      final logo = find.byKey(const ValueKey('account-logo'));
+      await _tap(tester, logo);
+      await _tap(tester, find.text('Escolher do catálogo'));
+      await _tap(tester, find.text('Gmail').last);
+      expect(
+        find.descendant(of: logo, matching: find.text('Gmail')),
+        findsOneWidget,
+      );
+      await _tap(tester, logo);
+      await _tap(tester, find.text('Escolher da galeria'));
+      expect(find.text('Usar esta imagem?'), findsOneWidget);
+      await _tap(tester, find.text('Usar imagem'));
+      await _tap(tester, find.text('Salvar conta'));
+      final session = tester.widget<NevKeyApp>(find.byType(NevKeyApp)).session;
+      final account = session.controller!.accounts.firstWhere(
+        (account) => account.identifier == 'ceu.de.papel',
+      );
+      expect(account.appearance.logo.source, AccountLogoSource.gallery);
+      expect(account.appearance.logo.image!.bytes, sampleLogo());
+    },
+  );
+
   testWidgets('o indicador retoma da posição corrente em toques rápidos', (
     tester,
   ) async {
@@ -125,6 +225,21 @@ void main() {
     await _launch(tester);
     final session = tester.widget<NevKeyApp>(find.byType(NevKeyApp)).session;
     final sample = sampleVaultAccounts().first;
+    final scroll = tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!;
+    final dock = find.byKey(const ValueKey('dock-surface'));
+    session.controller!.replaceFromStorage(const []);
+    await tester.pumpAndSettle();
+    final expandedWidth = tester.getSize(dock).width;
+    final elastic = await tester.startGesture(const Offset(170, 320));
+    await elastic.moveBy(const Offset(0, 135));
+    await tester.pump();
+    expect(scroll.offset, lessThan(0));
+    expect(tester.getSize(dock).width, expandedWidth);
+    await elastic.up();
+    await tester.pumpAndSettle();
+    expect(scroll.offset, closeTo(0, .1));
     session.controller!.replaceFromStorage([
       for (var i = 0; i < 24; i++)
         VaultAccount(
@@ -135,13 +250,9 @@ void main() {
         ),
     ]);
     await tester.pumpAndSettle();
-    final dock = find.byKey(const ValueKey('dock-surface'));
     final add = find.byKey(const ValueKey('vault-add'));
     final original = tester.getRect(dock);
     expect(tester.getRect(add).bottom, lessThan(original.top));
-    final scroll = tester
-        .widget<CustomScrollView>(find.byType(CustomScrollView))
-        .controller!;
     scroll.jumpTo(12);
     await tester.pumpAndSettle();
     expect(tester.getSize(dock).width, original.width);
@@ -179,7 +290,14 @@ void main() {
       await drag.up();
       await tester.pumpAndSettle();
       expect(tester.getRect(sheet).top, closeTo(original.top, 1));
-      await tester.drag(handle, const Offset(0, 260));
+      final dismiss = await tester.startGesture(tester.getCenter(handle));
+      await dismiss.moveBy(const Offset(0, 260));
+      await tester.pump(const Duration(milliseconds: 80));
+      final released = tester.getRect(sheet).top;
+      await dismiss.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(tester.getRect(sheet).top, greaterThan(released));
       await tester.pumpAndSettle();
       expect(sheet, findsNothing);
     },
@@ -372,7 +490,7 @@ void main() {
     expect(find.byType(AccountDetail), findsNothing);
     expect(find.text('ceu.de.papel'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('master-password')), findsOneWidget);
+    expect(find.text('Inserir senha mestra'), findsOneWidget);
   });
 
   testWidgets(
@@ -458,7 +576,7 @@ void main() {
       await tester.pumpWidget(NevKeyApp(preferences: prefs, session: session));
       await tester.pumpAndSettle();
       expect(session.prompts, 1);
-      expect(find.text('Senha mestra'), findsOneWidget);
+      expect(find.text('Inserir senha mestra'), findsOneWidget);
       expect(
         find.text('Use sua senha mestra ou tente a biometria novamente.'),
         findsOneWidget,
@@ -795,10 +913,7 @@ void main() {
       });
       await _launch(tester);
       final dock = find.byType(FloatingDock);
-      final glass = find.descendant(
-        of: dock,
-        matching: find.byType(GlassSurface),
-      );
+      final glass = find.byKey(const ValueKey('dock-surface'));
       expect(tester.getRect(glass).bottom, lessThan(690));
       expect(tester.getRect(glass).left, greaterThan(10));
       expect(
@@ -841,6 +956,6 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(findNevTooltip('Copiar nome de usuário'), findsNothing);
-    expect(find.text('Senha mestra'), findsOneWidget);
+    expect(find.text('Inserir senha mestra'), findsOneWidget);
   });
 }

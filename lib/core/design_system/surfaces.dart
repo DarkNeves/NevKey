@@ -33,10 +33,14 @@ class GlassSurface extends StatelessWidget {
     required this.child,
     this.radius = 29,
     this.liveBlur = true,
+    this.externalFilter = false,
+    this.fill,
   });
   final Widget child;
   final double radius;
   final bool liveBlur;
+  final bool externalFilter;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -44,26 +48,27 @@ class GlassSurface extends StatelessWidget {
     final tokens = context.tokens;
     final palette = context.palette;
     final blur = liveBlur && !MediaQuery.highContrastOf(context);
-    Widget surface = DecoratedBox(
+    final surface = DecoratedBox(
       decoration: BoxDecoration(
-        color: blur ? tokens.glass : tokens.panel,
+        color: fill ?? (blur ? tokens.glass : tokens.panel),
         borderRadius: corners,
         border: Border.all(color: tokens.line),
       ),
       child: child,
     );
-    if (blur) {
-      surface = BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: tokens.blur, sigmaY: tokens.blur),
-        child: surface,
-      );
-    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: corners,
         boxShadow: liveBlur ? tokens.elevation(palette.brightness) : null,
       ),
-      child: ClipRRect(borderRadius: corners, child: surface),
+      child: ClipRRect(
+        borderRadius: corners,
+        child: BackdropFilter(
+          enabled: blur && !externalFilter,
+          filter: ui.ImageFilter.blur(sigmaX: tokens.blur, sigmaY: tokens.blur),
+          child: surface,
+        ),
+      ),
     );
   }
 }

@@ -37,7 +37,7 @@ A tabela registra as cores-base atuais. O tema resolve as variações finais de 
 
 - Use fundo, listas, cartões, campos e conteúdo de diálogos com superfícies neutras e legíveis. Restrinja os tons de categoria a placas de ícones ou marcadores discretos. Um gradiente só se justifica quando reforça a marca na abertura ou melhora a separação de uma camada funcional.
 - Reserve a sombra curta e suave para superfícies suspensas. Em cartões de leitura, use o contorno fino e a diferença tonal. Use o mesmo material para superfícies com a mesma função.
-- Limite a translucidez de navegação à cápsula, com recorte na própria forma e alternativa opaca quando o fundo prejudicar contraste ou fluidez. O trilho prioriza uma superfície estável. No modal, use um cartão legível sobre o fundo escurecido e apenas uma camada de desfoque de tela por pilha. Avisos de topo usam superfície elevada sem desfoque adicional.
+- Reserve a translucidez de navegação à cápsula e à ação circular de cadastro. As duas formas compartilham um filtro de fundo, com preenchimentos próprios e alternativa opaca em alto contraste e quando houver uma rota superior. O trilho prioriza uma superfície estável. No modal, use um cartão legível e apenas uma camada de desfoque de tela por pilha. Avisos de topo usam superfície elevada sem desfoque adicional.
 - Use um único efeito de separação por borda sobreposta quando houver conteúdo rolando atrás da navegação. Preserve a legibilidade com e sem o efeito e evite sobrepor vidro a vidro. [HIG › Materials](https://developer.apple.com/design/human-interface-guidelines/materials) · [HIG › Color](https://developer.apple.com/design/human-interface-guidelines/color)
 
 ## Tipografia, espaço e geometria
@@ -79,6 +79,14 @@ Preserve os três estilos como variações da mesma linguagem. As escolhas visua
 - Use `Panel` como superfície de grupos e cartões. Compartilhe a geometria de linhas acionáveis, divisórias, placas de ícones e cabeçalhos. Permita densidade compacta e padrão pelo mesmo contrato visual.
 - No Cofre, priorize o serviço e o identificador independente da senha. Agrupe busca, filtros e até dois favoritos em Acesso rápido, sem repetir os favoritos visíveis na lista principal. Em busca ativa, deixe o cabeçalho e o acesso rápido cederem espaço aos resultados.
 - No detalhe, apresente apenas campos preenchidos e preserve ações explícitas para revelar ou copiar. Mantenha as ações de mesmo nível em uma única família visual e destaque Excluir com discrição. Preserve a confirmação e a máscara de segredos. [HIG › Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+- Apresente o carrossel na ordem dos controles visíveis do Cofre, dentro do filtro atual. Aplique escala e desfoque leves às prévias conforme sua distância do centro. Durante o gesto mostre apenas a marca pública, ou uma referência genérica. Monte o detalhe completo somente na conta central assentada. Mantenha ações semânticas para passar à conta anterior ou seguinte.
+- Concentre a cor original da marca na placa de `ServiceBadge`, com margem interna proporcional em lista, seleção, formulário e detalhe. Use ícones Lucide quando a associação for ambígua ou o usuário escolher o ícone genérico. Preserve a hierarquia da leitura mesmo se o logotipo faltar ou for substituído.
+
+### Entrada, formulários e rolagem
+
+- Separe a entrada em uma capa da marca e uma região curva de autenticação. Mantenha a ação de senha ao alcance do dedo e abra o formulário na mesma composição. Compacte a capa com teclado ou pouca altura e preserve primeiro acesso, texto ampliado e biometria nativa.
+- Use `NevFormSections` para os grupos de cadastro e edição. `NevKeyTokens.formSectionGap` governa intervalo externo uniforme e `NevSpace.md` governa a distância entre campos dentro de um cartão. Condições de modelo acrescentam ou removem grupos completos. A pesquisa mantém uma posição estável na árvore para conservar a conexão com o teclado.
+- `NevScrollBehavior` aplica a inércia e os limites elásticos no aplicativo, inclusive em superfícies curtas. Movimento reduzido usa limites firmes e transições imediatas. No gesto de fechar um seletor, use a posição e a velocidade atuais até o painel sair e reduza o desfoque conforme ele desce. Reserve o gesto vertical ao puxador para manter a rolagem da lista independente. [HIG › Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views) · [HIG › Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
 
 ### Navegação e composição
 

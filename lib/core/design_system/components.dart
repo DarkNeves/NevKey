@@ -5,6 +5,19 @@ import 'package:nevkey/core/design_system/nev_icons.dart';
 
 import 'nevkey_theme.dart';
 
+class NevFormSections extends StatelessWidget {
+  const NevFormSections({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.tokens.formSectionGap,
+    children: children,
+  );
+}
+
 class ScreenBody extends StatelessWidget {
   const ScreenBody({super.key, required this.children});
   final List<Widget> children;

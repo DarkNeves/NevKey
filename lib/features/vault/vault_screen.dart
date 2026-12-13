@@ -13,6 +13,7 @@ import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'account_carousel.dart';
 import 'account_detail.dart';
 import 'account_editor.dart';
 import 'service_picker.dart';
@@ -59,7 +60,13 @@ class VaultScreenState extends State<VaultScreen> {
 
   void _updateDock() {
     if (!_scroll.hasClients) return;
-    final offset = _scroll.offset - _scroll.position.minScrollExtent;
+    final position = _scroll.position;
+    final offset =
+        position.pixels.clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ) -
+        position.minScrollExtent;
     final compact = _dockCollapsed
         ? offset > NevSize.dockReturnThreshold
         : offset >= NevSize.dockThreshold;
@@ -97,11 +104,14 @@ class VaultScreenState extends State<VaultScreen> {
       context,
       AccountEditor(
         selection: service,
-        persist: (fields, profile, customFields) => widget.controller.save(
-          fields,
-          profile: profile,
-          customFields: customFields,
-        ),
+        cachedLogo: widget.controller.cachedWebsiteLogo,
+        persist: (fields, profile, customFields, appearance) =>
+            widget.controller.save(
+              fields,
+              profile: profile,
+              customFields: customFields,
+              appearance: appearance,
+            ),
         onFeedback: widget.onFeedback,
       ),
     );
@@ -115,17 +125,28 @@ class VaultScreenState extends State<VaultScreen> {
     showNevNotice(context, AppLocalizations.of(context).accountSaved);
   }
 
-  Future<void> _open(VaultAccount account) async {
+  Future<void> _open(VaultAccount account, List<VaultAccount> ordered) async {
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(widget.onFeedback());
     final result = await showNevOverlay<AccountDetailResult>(
       context,
-      builder: (_) => AccountDetail(
-        controller: widget.controller,
-        accountId: account.id,
-        clipboardSeconds: widget.clipboardSeconds,
-        onFeedback: widget.onFeedback,
-      ),
+      fullWidth: ordered.length > 1,
+      builder: (_) => ordered.length > 1
+          ? AccountCarousel(
+              accounts: ordered,
+              initialIndex: ordered.indexWhere(
+                (entry) => entry.id == account.id,
+              ),
+              controller: widget.controller,
+              clipboardSeconds: widget.clipboardSeconds,
+              onFeedback: widget.onFeedback,
+            )
+          : AccountDetail(
+              controller: widget.controller,
+              accountId: account.id,
+              clipboardSeconds: widget.clipboardSeconds,
+              onFeedback: widget.onFeedback,
+            ),
     );
     if (mounted && result == AccountDetailResult.deleted) {
       showNevNotice(context, AppLocalizations.of(context).accountDeleted);
@@ -245,6 +266,7 @@ class VaultScreenState extends State<VaultScreen> {
         final accounts = matches
             .where((account) => !pinned.contains(account))
             .toList();
+        final ordered = [...pinned, ...accounts];
         return LayoutBuilder(
           builder: (context, constraints) {
             final margin = math.max(
@@ -270,11 +292,17 @@ class VaultScreenState extends State<VaultScreen> {
                       ),
                       sliver: SliverList.list(
                         children: [
-                          if (!searching) ...[
-                            heading,
-                            const SizedBox(height: NevSpace.lg),
-                          ],
+                          if (searching)
+                            const SizedBox.shrink()
+                          else
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: NevSpace.lg,
+                              ),
+                              child: heading,
+                            ),
                           NevField(
+                            key: const ValueKey('vault-search-control'),
                             fieldKey: const ValueKey('vault-search'),
                             controller: _search,
                             label: strings.search,
@@ -305,7 +333,7 @@ class VaultScreenState extends State<VaultScreen> {
                                       child: _AccountTile(
                                         account: account,
                                         compact: true,
-                                        onTap: () => _open(account),
+                                        onTap: () => _open(account, ordered),
                                       ),
                                     ),
                                   ],
@@ -318,7 +346,7 @@ class VaultScreenState extends State<VaultScreen> {
                                   child: _AccountTile(
                                     account: account,
                                     compact: true,
-                                    onTap: () => _open(account),
+                                    onTap: () => _open(account, ordered),
                                   ),
                                 ),
                           ],
@@ -374,7 +402,7 @@ class VaultScreenState extends State<VaultScreen> {
                                   return _AccountTile(
                                     key: ValueKey(account.id),
                                     account: account,
-                                    onTap: () => _open(account),
+                                    onTap: () => _open(account, ordered),
                                   );
                                 },
                               ),
@@ -451,6 +479,8 @@ class _AccountTile extends StatelessWidget {
       leading: ServiceBadge(
         category: fields.category,
         serviceId: fields.serviceId,
+        serviceName: fields.service,
+        appearance: account.appearance,
         size: compact ? 32 : 40,
       ),
       trailing: fields.favorite

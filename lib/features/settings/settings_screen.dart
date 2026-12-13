@@ -13,6 +13,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'accent_picker.dart';
 import 'appearance_preferences.dart';
 import 'security_screen.dart';
+import '../vault/logo_discovery.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -44,6 +45,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final appearance = preferences.value;
+    final logoLookup = LogoLookupScope.of(context);
     final themeOptions = {
       AppearanceTheme.system: strings.system,
       AppearanceTheme.light: strings.light,
@@ -160,12 +162,30 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 9),
         Panel(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: NevToggleRow(
-            secondary: const IconTile(NevIcons.vibrate, size: 36),
-            title: Text(strings.haptics),
-            subtitle: Text(strings.hapticsDescription),
-            value: appearance.haptics,
-            onChanged: preferences.setHaptics,
+          child: Column(
+            children: [
+              NevToggleRow(
+                secondary: const IconTile(NevIcons.vibrate, size: 36),
+                title: Text(strings.haptics),
+                subtitle: Text(strings.hapticsDescription),
+                value: appearance.haptics,
+                onChanged: preferences.setHaptics,
+              ),
+              const Divider(height: NevSize.outline),
+              NevToggleRow(
+                secondary: const IconTile(NevIcons.globe, size: 36),
+                title: Text(strings.logosOnline),
+                subtitle: Text(
+                  logoLookup?.discovery == null
+                      ? strings.logosOnlineOffline
+                      : strings.logosOnlinePrivacy,
+                ),
+                value: logoLookup?.enabled ?? false,
+                onChanged: logoLookup?.discovery == null
+                    ? null
+                    : preferences.setOnlineLogos,
+              ),
+            ],
           ),
         ),
       ],

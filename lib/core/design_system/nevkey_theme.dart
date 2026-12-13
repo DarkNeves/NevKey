@@ -13,6 +13,10 @@ abstract final class NevSpace {
 }
 
 abstract final class NevSize {
+  static const double entryCurve = 36;
+  static const double entryMark = 90;
+  static const double carouselInset = 12;
+  static const double carouselPeek = .88;
   static const iconSmall = 16.0;
   static const icon = 20.0;
   static const iconLarge = 24.0;
@@ -78,6 +82,7 @@ class NevKeyTokens extends ThemeExtension<NevKeyTokens> {
   double get controlRadius => radius * .68;
   double get modalRadius => radius + NevSpace.xs;
   double get contentGap => spacing + NevSpace.sm;
+  double get formSectionGap => contentGap;
 
   List<BoxShadow> elevation(Brightness brightness) => [
     BoxShadow(

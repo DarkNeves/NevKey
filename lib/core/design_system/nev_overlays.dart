@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,13 +16,14 @@ Future<T?> showNevOverlay<T>(
   required WidgetBuilder builder,
   bool dismissible = true,
   bool sheet = false,
+  bool fullWidth = false,
 }) {
   final duration = context.motion;
   final curve = context.tokens.curve;
   final navigator = Navigator.of(context, rootNavigator: true);
   final parent = context.getInheritedWidgetOfExactType<_NevOverlayScope>();
   final covered = ValueNotifier(false);
-  final route = RawDialogRoute<T>(
+  final route = _NevOverlayRoute<T>(
     barrierDismissible: dismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
@@ -37,6 +39,7 @@ Future<T?> showNevOverlay<T>(
         duration: duration,
         curve: curve,
         sheet: sheet,
+        fullWidth: fullWidth,
         builder: builder,
       ),
     ),
@@ -45,6 +48,22 @@ Future<T?> showNevOverlay<T>(
   final result = navigator.push(route);
   unawaited(route.completed.then((_) => parent?.covered.value = false));
   return result;
+}
+
+class _NevOverlayRoute<T> extends RawDialogRoute<T> {
+  _NevOverlayRoute({
+    required super.pageBuilder,
+    required super.barrierDismissible,
+    required super.barrierLabel,
+    required super.barrierColor,
+    required super.transitionDuration,
+    required super.transitionBuilder,
+  });
+
+  void finishDrag() {
+    controller?.reverseDuration = Duration.zero;
+    navigator?.pop();
+  }
 }
 
 class _NevOverlayScope extends InheritedWidget {
@@ -63,6 +82,7 @@ class _OverlayFrame extends StatefulWidget {
     required this.duration,
     required this.curve,
     required this.sheet,
+    required this.fullWidth,
     required this.builder,
   });
   final Animation<double> progress;
@@ -70,6 +90,7 @@ class _OverlayFrame extends StatefulWidget {
   final Duration duration;
   final Curve curve;
   final bool sheet;
+  final bool fullWidth;
   final WidgetBuilder builder;
 
   @override
@@ -79,10 +100,37 @@ class _OverlayFrame extends StatefulWidget {
 class _OverlayFrameState extends State<_OverlayFrame>
     with SingleTickerProviderStateMixin {
   late final _drag = AnimationController.unbounded(vsync: this);
+  final _sheetKey = GlobalKey();
+  bool _committed = false;
+  double? _dragExtent;
 
-  void _end(double velocity, double threshold) {
+  Future<void> _end(double velocity, double threshold) async {
+    if (_committed) return;
+    final springVelocity = velocity.clamp(-1800, 1800).toDouble();
     if (_drag.value >= threshold || (_drag.value > 16 && velocity > 700)) {
-      Navigator.of(context).pop();
+      final route = ModalRoute.of(context);
+      final height = _dragExtent ?? threshold;
+      _committed = true;
+      if (widget.duration != Duration.zero && _drag.value < height) {
+        try {
+          await _drag
+              .animateWith(
+                SpringSimulation(
+                  const SpringDescription(mass: 1, stiffness: 430, damping: 42),
+                  _drag.value,
+                  height + NevSpace.sm,
+                  springVelocity,
+                  tolerance: const Tolerance(distance: 1, velocity: 8),
+                ),
+              )
+              .orCancel;
+        } on TickerCanceled {
+          return;
+        }
+      }
+      if (mounted && route is _NevOverlayRoute && route.isCurrent) {
+        route.finishDrag();
+      }
     } else if (widget.duration == Duration.zero) {
       _drag.value = 0;
     } else {
@@ -91,7 +139,7 @@ class _OverlayFrameState extends State<_OverlayFrame>
           const SpringDescription(mass: 1, stiffness: 420, damping: 42),
           _drag.value,
           0,
-          velocity.clamp(-1200, 1200).toDouble(),
+          springVelocity,
         ),
       );
     }
@@ -125,16 +173,18 @@ class _OverlayFrameState extends State<_OverlayFrame>
               duration: widget.duration,
               curve: widget.curve,
               padding: EdgeInsets.fromLTRB(
-                NevSpace.lg,
+                widget.fullWidth ? 0 : NevSpace.lg,
                 NevSpace.md,
-                NevSpace.lg,
+                widget.fullWidth ? 0 : NevSpace.lg,
                 NevSpace.md + insets.bottom,
               ),
               child: Align(
                 alignment: Alignment.center,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: NevSize.dialogMax,
+                  constraints: BoxConstraints(
+                    maxWidth: widget.fullWidth
+                        ? NevSize.contentMax
+                        : NevSize.dialogMax,
                   ),
                   child: FadeTransition(
                     opacity: widget.progress,
@@ -154,14 +204,29 @@ class _OverlayFrameState extends State<_OverlayFrame>
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        final available = constraints.maxHeight - insets.bottom;
+        final available = (constraints.maxHeight - insets.bottom).clamp(
+          0.0,
+          double.infinity,
+        );
         final threshold = (available * .15).clamp(60.0, 135.0);
         return AnimatedBuilder(
           animation: Listenable.merge([widget.progress, widget.covered, _drag]),
           child: _SheetSurface(
-            onDragStart: (_) => _drag.stop(),
-            onDragUpdate: (event) => _drag.value =
-                (_drag.value + event.delta.dy).clamp(0.0, available),
+            key: _sheetKey,
+            onDragDown: (_) {
+              if (!_committed) {
+                _dragExtent = _sheetKey.currentContext?.size?.height;
+                _drag.stop();
+              }
+            },
+            onDragUpdate: (event) {
+              if (!_committed) {
+                _drag.value = (_drag.value + event.delta.dy).clamp(
+                  0.0,
+                  available,
+                );
+              }
+            },
             onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
             onDragCancel: () => _end(0, double.infinity),
             child: child,
@@ -169,7 +234,13 @@ class _OverlayFrameState extends State<_OverlayFrame>
           builder: (context, sheet) {
             final p = widget.progress.value;
             final drag = _drag.value.clamp(0.0, available);
-            final backdrop = p * (1 - drag / threshold * .55).clamp(0.0, 1.0);
+            final sheetHeight = _dragExtent ?? available;
+            final backdrop =
+                p *
+                (1 - drag / sheetHeight.clamp(1.0, double.infinity)).clamp(
+                  0.0,
+                  1.0,
+                );
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -236,14 +307,15 @@ class _NevScrim extends StatelessWidget {
 
 class _SheetSurface extends StatelessWidget {
   const _SheetSurface({
+    super.key,
     required this.child,
-    required this.onDragStart,
+    required this.onDragDown,
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onDragCancel,
   });
   final Widget child;
-  final GestureDragStartCallback onDragStart;
+  final GestureDragDownCallback onDragDown;
   final GestureDragUpdateCallback onDragUpdate;
   final GestureDragEndCallback onDragEnd;
   final VoidCallback onDragCancel;
@@ -271,7 +343,8 @@ class _SheetSurface extends StatelessWidget {
                 GestureDetector(
                   key: const ValueKey('nev-sheet-handle'),
                   behavior: HitTestBehavior.opaque,
-                  onVerticalDragStart: onDragStart,
+                  dragStartBehavior: DragStartBehavior.down,
+                  onVerticalDragDown: onDragDown,
                   onVerticalDragUpdate: onDragUpdate,
                   onVerticalDragEnd: onDragEnd,
                   onVerticalDragCancel: onDragCancel,

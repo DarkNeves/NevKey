@@ -63,12 +63,15 @@ class _AccountDetailState extends State<AccountDetail> {
       context,
       AccountEditor(
         initial: account,
-        persist: (fields, profile, customFields) => widget.controller.save(
-          fields,
-          profile: profile,
-          id: account.id,
-          customFields: customFields,
-        ),
+        cachedLogo: widget.controller.cachedWebsiteLogo,
+        persist: (fields, profile, customFields, appearance) =>
+            widget.controller.save(
+              fields,
+              profile: profile,
+              id: account.id,
+              customFields: customFields,
+              appearance: appearance,
+            ),
         onFeedback: widget.onFeedback,
       ),
     );
@@ -155,6 +158,8 @@ class _AccountDetailState extends State<AccountDetail> {
             ServiceBadge(
               category: fields.category,
               serviceId: fields.serviceId,
+              serviceName: fields.service,
+              appearance: account.appearance,
               size: 47,
             ),
             const SizedBox(width: NevSpace.md),

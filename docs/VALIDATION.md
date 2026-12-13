@@ -1,5 +1,36 @@
 # Validação
 
+## Etapa 07 · 0.7.0-dev.1+9
+
+### Linha de base e verificações locais
+
+- A tag `nevkey-pre-etapa-07` aponta para `5f9717f`, que registra o estado entregue na versão 0.6.1. Para reproduzir as capturas de 390 × 844 dp, execute `test/visual_evidence_test.dart` com `NEVKEY_VISUAL_EVIDENCE` e `NEVKEY_REFINEMENT_EVIDENCE=1`. A comparação usa a mesma amostra fictícia em memória. Mostra a entrada, o detalhe, o acréscimo de marcas, os formulários, o seletor e os dois estados da cápsula.
+- Formatação e `flutter analyze --no-pub` concluíram sem apontamentos. Os 44 testes com evidências habilitadas verificam digitação contínua, limpeza e busca combinada com filtros, navegação do carrossel com ocultação durante o gesto, fonte ampliada, teclado, redução de movimento, confirmação, painel, temas e importação de imagem fictícia via canal simulado.
+- A abertura surge por ação explícita da senha, sobre a mesma composição, com primeiro acesso e tentativa biométrica automática preservados. O catálogo estático contém 27 marcas de fontes documentadas. A suíte cobre aliases, domínios conflitantes, regras do transporte simulado, bloqueio de endereços privados, formatos inválidos, cifra, deduplicação, migração e restauração v4 offline. A distribuição usa as bibliotecas existentes. [Arquitetura](ARCHITECTURE.md) · [Segurança](SECURITY.md)
+- `apple-hig` orientou a estabilidade da pesquisa, as duas áreas da entrada, os materiais funcionais e as ações acessíveis do detalhe. `apple-design` orientou a resistência elástica, a transferência de velocidade no seletor e a mola interrompível no carrossel. O gesto horizontal opera fora da árvore de rolagem vertical do detalhe, mantendo revelar, copiar e editar independentes do deslocamento. [Design system](DESIGN_SYSTEM.md)
+
+### Desempenho físico em modo profile
+
+Os APKs isolados ARM64 executaram no SM-S947B em Android 17, a 1080 × 2340 px e 450 dpi, com fonte 0,9 e escalas de animação Android 1,0. Ambos repetiram abertura a frio, desbloqueio fictício, 12 toques entre abas, seletor, detalhe e teclado. O cenário equivalente usou uma conta fictícia com o mesmo campo personalizado. A pressão de memória é o PSS do processo após o desbloqueio, no mesmo ponto do roteiro.
+
+| Medida | 0.6.1 repetida | 0.7.0 |
+| --- | ---: | ---: |
+| Abertura a frio, mediana de três | 274 ms | 271 ms |
+| Abertura a frio, faixa | 264–314 ms | 270–273 ms |
+| Desbloqueio até o detector de Cofre | 2.771 ms | 2.838 ms |
+| `Animator::BeginFrame`, p95 / máximo | 3,92 / 13,01 ms | 4,62 / 15,89 ms |
+| `GPURasterizer::Draw`, p95 / máximo | 9,72 / 17,75 ms | 8,20 / 20,55 ms |
+| Memória PSS após desbloquear | 483,6 MiB | 474,9 MiB |
+
+O p95 da rasterização caiu 15,6% e o do Animator subiu 0,70 ms. O pico de rasterização subiu 2,80 ms. O PSS observado caiu 8,7 MiB. A medição de desbloqueio inclui o atraso do UIAutomator. Cada percentil descreve uma passagem pelo roteiro, e cada PSS é uma observação no processo profile. Os tempos são durações de etapas do motor Flutter.
+
+### Testes físicos e instalação
+
+- No cofre isolado, a digitação contínua de uma consulta conservou o foco enquanto a lista mudava. O botão de limpeza restabeleceu o Cofre. O painel de categorias fechou pelo puxador. A ampliação a 200%, o formato compacto e o retorno elástico com o cofre vazio foram verificados por teste Flutter.
+- Duas contas fictícias permitiram deslizar entre cartões nos dois sentidos. A senha explicitamente revelada desapareceu no deslocamento e continuou mascarada ao voltar. A sequência física de gestos registrou p95 de 2,48 ms no Animator e 14,12 ms na rasterização, com máximos respectivos de 10,23 ms e 20,31 ms. Essa sequência avalia apenas o carrossel da Etapa 07.
+- Uma marca escolhida no catálogo permaneceu na conta após reiniciar e desbloquear. O controle de consulta externa apareceu desativado na versão de teste e `FLAG_SECURE` permaneceu ativo. A galeria foi exercitada com imagem fictícia via canal simulado e o seletor nativo foi compilado. A leitura em voz alta pelo TalkBack e a autenticação biométrica física autorizada pelo proprietário ficaram fora deste ensaio.
+- O APK ARM64 de distribuição preserva `allowBackup=false`, as regras Android de extração e `USE_BIOMETRIC`, com `INTERNET` ausente. A atualização `adb install -r` passou do código 8 para o 9 no pacote `br.com.nevkey`. O certificado, o identificador Android e a data da primeira instalação foram preservados. A atividade ficou disponível no iniciador. O cofre principal permaneceu fechado e os pacotes de teste foram encerrados e desabilitados. SHA-256 do APK `C4D5034AB56B7AD4B2A2CB76343342DC74A7BCD15C803D06039C7A0EAE7EA9B8`.
+
 ## Refinamento da Etapa 06 · 0.6.1-dev.1+8
 
 ### Restauração e evidência visual

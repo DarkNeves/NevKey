@@ -9,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nevkey/core/security/vault_crypto.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/vault/vault_account.dart';
+import 'package:nevkey/features/vault/logo_image.dart';
+import 'package:nevkey/features/vault/service_appearance.dart';
 import 'package:nevkey/features/vault/vault_codec.dart';
 import 'package:nevkey/features/vault/service_templates.dart';
 
 import 'support/memory_vault.dart';
+import 'support/sample_logo.dart';
 import 'support/sample_vault.dart';
 
 const _master = 'Senha-Teste-Offline-03';
@@ -32,6 +35,94 @@ VaultSession start(MemoryVault store, {int autoLock = 60}) {
 }
 
 void main() {
+  test(
+    'guarda e deduplica imagens cifradas v4 e restaura sem provedor',
+    () async {
+      final store = MemoryVault();
+      final session = start(store);
+      await session.load();
+      await session.create(_master);
+      final fixture = sampleVaultAccounts().first.fields;
+      final image = LogoImage.fromPng(sampleLogo());
+      const site = 'marca-ficticia.example';
+      final appearance = ServiceAppearance(
+        website: site,
+        logo: AccountLogo.downloaded(image),
+      );
+      await session.controller!.save(fixture);
+      final legacy = session.controller!.accounts.single.id;
+      expect(
+        session.controller!.accounts.single.appearance.customized,
+        isFalse,
+      );
+      await session.controller!.save(
+        fixture,
+        id: legacy,
+        appearance: appearance,
+      );
+      await session.controller!.save(
+        fixture,
+        appearance: const ServiceAppearance(logo: AccountLogo.generic()),
+      );
+      await session.controller!.save(fixture, appearance: appearance);
+      await session.controller!.save(
+        fixture,
+        appearance: ServiceAppearance(logo: AccountLogo.gallery(image)),
+      );
+      final payload = await encodeAccounts(session.controller!.accounts);
+      addTearDown(() => wipeBytes(payload));
+      final data = jsonDecode(utf8.decode(payload)) as Map;
+      expect(data['v'], 4);
+      expect(data['logos'], [sampleLogoBase64]);
+      expect(
+        session.controller!.cachedWebsiteLogo(site)?.image?.bytes,
+        sampleLogo(),
+      );
+      await session.export(_backup);
+      for (final bytes in [store.row!.snapshot, store.backup!]) {
+        final encrypted = latin1.decode(bytes);
+        expect(encrypted, isNot(contains(site)));
+        expect(encrypted, isNot(contains(sampleLogoBase64)));
+      }
+      session.lock();
+      await session.unlock(_master);
+      expect(
+        session.controller!.cachedWebsiteLogo(site)?.image?.bytes,
+        sampleLogo(),
+      );
+      final target = start(MemoryVault());
+      await target.load();
+      await target.create(_replacement);
+      await target.restore(await target.validateBackup(store.backup!, _backup));
+      target.lock();
+      await target.unlock(_replacement);
+      expect(
+        target.controller!.cachedWebsiteLogo(site)?.image?.bytes,
+        sampleLogo(),
+      );
+      final restored = target.controller!.accounts;
+      final gallery = restored.singleWhere(
+        (entry) => entry.appearance.logo.source == AccountLogoSource.gallery,
+      );
+      expect(gallery.appearance.logo.image?.bytes, sampleLogo());
+      for (final account in restored.where(
+        (entry) => entry.appearance.website == site,
+      )) {
+        await target.controller!.delete(account.id);
+      }
+      expect(target.controller!.cachedWebsiteLogo(site), isNull);
+      final retained = await encodeAccounts(target.controller!.accounts);
+      addTearDown(() => wipeBytes(retained));
+      expect((jsonDecode(utf8.decode(retained)) as Map)['logos'], [
+        sampleLogoBase64,
+      ]);
+      await target.controller!.delete(gallery.id);
+      final collected = await encodeAccounts(target.controller!.accounts);
+      addTearDown(() => wipeBytes(collected));
+      expect((jsonDecode(utf8.decode(collected)) as Map)['logos'], isEmpty);
+    },
+  );
+
   test('lê cofre e backup v1 e só grava o payload v2 após salvar', () async {
     final store = MemoryVault();
     final session = start(store);

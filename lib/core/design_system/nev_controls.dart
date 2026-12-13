@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'nev_icons.dart';
 import 'nevkey_theme.dart';
+import 'surfaces.dart';
 
 enum NevActionTone { neutral, accent, danger }
 
@@ -14,15 +15,25 @@ class NevFloatingAction extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
+    this.externalFilter = false,
   });
 
   final String label;
   final NevIcons icon;
   final VoidCallback onTap;
+  final bool externalFilter;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final liveBlur =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        !MediaQuery.highContrastOf(context);
+    final light = palette.brightness == Brightness.light;
+    final glassAccent = Color.alphaBlend(
+      palette.primary.withValues(alpha: light ? .23 : .32),
+      context.tokens.panel.withValues(alpha: .83),
+    );
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
@@ -30,17 +41,23 @@ class NevFloatingAction extends StatelessWidget {
         onTap: onTap,
         semanticLabel: label,
         borderRadius: BorderRadius.circular(NevSize.pill),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.primary,
-            shape: BoxShape.circle,
-          ),
-          child: SizedBox.square(
-            dimension: NevSize.action,
-            child: NevIcon(
-              icon,
-              size: NevSize.iconLarge,
-              color: palette.onPrimary,
+        child: GlassSurface(
+          radius: NevSize.pill,
+          liveBlur: liveBlur,
+          externalFilter: externalFilter,
+          fill: liveBlur ? glassAccent : palette.primaryContainer,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: palette.primary.withValues(alpha: .32)),
+            ),
+            child: SizedBox.square(
+              dimension: NevSize.action,
+              child: NevIcon(
+                icon,
+                size: NevSize.iconLarge,
+                color: palette.onSurface,
+              ),
             ),
           ),
         ),
@@ -205,6 +222,8 @@ class NevField extends StatefulWidget {
     this.secret = false,
     this.canReveal = false,
     this.compact = false,
+    this.autofocus = false,
+    this.onSubmitted,
     this.onChanged,
     this.trailing,
   });
@@ -217,6 +236,8 @@ class NevField extends StatefulWidget {
   final bool secret;
   final bool canReveal;
   final bool compact;
+  final bool autofocus;
+  final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final Widget? trailing;
 
@@ -277,6 +298,8 @@ class _NevFieldState extends State<NevField> {
         key: widget.fieldKey,
         controller: widget.controller,
         focusNode: _focus,
+        autofocus: widget.autofocus,
+        onSubmitted: widget.onSubmitted,
         enabled: widget.enabled,
         obscureText: widget.secret && !_revealed,
         autocorrect: false,

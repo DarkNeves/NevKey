@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.7.0-dev.1 · 2026-12-12
+
+- A pesquisa mantém foco durante a digitação e a atualização dos resultados. O detalhe virou um carrossel filtrado com prévias protegidas. A tela de entrada separa marca e autenticação e abre o campo de senha sob demanda.
+- Formulários usam espaçamento de seção comum. A rolagem tem resistência elástica e os seletores continuam da velocidade do gesto. Cápsula e botão de cadastro compartilham um filtro de fundo.
+- Catálogo offline de marcas, identificação por alias e domínio e personalização por catálogo, galeria e ícone genérico. O payload v4 preserva imagens e escolhas em backups cifrados. A consulta externa continua desativada no APK de distribuição.
+
 ## 0.6.1-dev.1 · 2026-12-12
 
 - Confirmações compactas com desfoque suave, ações destrutivas em vermelho e controles de toque próprios. Seletores em painéis inferiores com arraste e ícones Lucide por categoria.

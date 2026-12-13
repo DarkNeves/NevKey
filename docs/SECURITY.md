@@ -36,6 +36,14 @@ A listagem mantém senha e PIN fora da renderização. A abertura do detalhe ini
 
 Os campos da senha mestra iniciam ocultos. A ação de visibilidade é local ao campo. O campo volta a ficar oculto quando perde o foco ou é desativado, com seleção de texto desativada enquanto a senha está visível. As transições dos modais pertencem à sessão e são removidas no bloqueio.
 
+## Logotipos e domínios de serviços
+
+- A identificação offline usa somente metadados de marca empacotados, o nome, o identificador do serviço e o domínio público informado. As prévias laterais do carrossel exibem somente nomes e símbolos públicos do catálogo, ou um marcador genérico. A tela recria o detalhe depois que o gesto assenta, com a revelação anterior descartada.
+- O payload autenticado v4 guarda o domínio, a escolha da marca e o PNG, com deduplicação por conteúdo. Os índices existem no próprio instantâneo cifrado. Não são produzidos nomes de arquivo por conta, índices em preferências ou registros de consulta. Uma gravação posterior exclui imagens sem referência do novo instantâneo. Backups anteriores continuam legíveis pela versão atual. Backups que já contêm payload v4 precisam desta versão ou posterior.
+- O seletor Android fornece um URI temporário por intenção nativa. O app aceita imagem estática compatível, limita o arquivo de entrada a 6 MiB e a resolução de origem a 24 megapixels, e reencoda em PNG de até 128 px por lado, sem metadados do arquivo original. O leitor Dart valida assinatura, dimensões, formato dos blocos, CRC e tamanho dos dados de imagem descomprimidos. A imagem só chega ao banco após a confirmação e o salvamento. Se o Android bloquear o cofre durante a seleção, o editor e o resultado pendente são descartados.
+- O adaptador simulado recebe apenas domínio, aponta para HTTPS na porta padrão e rejeita redirecionamentos para outra origem, endereços não públicos e respostas que não passem na verificação de PNG. Respostas SVG externas, scripts e referências remotas ficam fora do formato aceito. Os SVGs locais entram no catálogo após revisão de origem e estrutura. O teto do conjunto de imagens em um instantâneo é de 2 MiB.
+- A versão distribuída mantém o manifesto sem `INTERNET` e o controle de consulta desativado. O editor não dispõe de transporte real, telemetria ou trabalho em segundo plano. Apenas o domínio público poderá ser entregue a um adaptador futuro autorizado. O cache nunca recebe senhas, usuários, e-mails ou valores de campos como argumentos de consulta. [Arquitetura](ARCHITECTURE.md#consulta-externa-opcional)
+
 ## Revisão técnica
 
 | Referência | Verificação e limites |

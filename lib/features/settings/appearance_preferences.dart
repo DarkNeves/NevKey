@@ -17,6 +17,15 @@ class AppearancePreferences extends ChangeNotifier {
 
   static const autoLockKey = 'security.autoLockSeconds';
   static const clipboardKey = 'security.clipboardSeconds';
+  static const onlineLogosKey = 'privacy.onlineLogos';
+
+  bool get onlineLogos => _store.getBool(onlineLogosKey) ?? false;
+
+  Future<void> setOnlineLogos(bool enabled) async {
+    await _store.setBool(onlineLogosKey, enabled);
+    notifyListeners();
+  }
+
   final SharedPreferences _store;
 
   int get autoLockSeconds {

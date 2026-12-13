@@ -1,10 +1,14 @@
 import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'vault_account.dart';
+import 'logo_image.dart';
+import 'service_appearance.dart';
+import 'service_catalog.dart';
 import 'service_templates.dart';
 
 extension VaultCategoryLabels on AppLocalizations {
@@ -53,16 +57,67 @@ class ServiceBadge extends StatelessWidget {
     super.key,
     required this.category,
     this.serviceId,
+    this.serviceName,
+    this.appearance = const ServiceAppearance(),
     this.size = 44,
   });
 
   final AccountCategory category;
   final String? serviceId;
+  final String? serviceName;
+  final ServiceAppearance appearance;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final icon = switch (serviceId) {
+    final markId = switch (appearance.logo.source) {
+      AccountLogoSource.automatic => ServiceCatalog.identify(
+        id: serviceId,
+        name: serviceName,
+        website: appearance.website,
+      )?.id,
+      AccountLogoSource.catalog => appearance.logo.catalogId,
+      _ => null,
+    };
+    final mark = ServiceCatalog.mark(markId);
+    final image = appearance.logo.image;
+    if (image != null || mark != null) {
+      final color = mark?.argb == null ? null : Color(mark!.argb!);
+      final brandSurface = color != null && color.computeLuminance() > .63
+          ? const Color(0xff203044)
+          : const Color(0xfffbfcff);
+      return ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: size,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: brandSurface,
+              borderRadius: BorderRadius.circular(size * .27),
+              border: Border.all(color: context.tokens.line),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(size * .22),
+              child: image != null
+                  ? Image.memory(
+                      image.bytes,
+                      fit: BoxFit.contain,
+                      cacheWidth: LogoImage.maxEdge,
+                    )
+                  : SvgPicture.asset(
+                      'assets/brands/$markId.svg',
+                      fit: BoxFit.contain,
+                      colorFilter: color == null
+                          ? null
+                          : ColorFilter.mode(color, BlendMode.srcIn),
+                    ),
+            ),
+          ),
+        ),
+      );
+    }
+    final icon = switch (appearance.logo.source == AccountLogoSource.generic
+        ? null
+        : serviceId) {
       'instagram' => NevIcons.camera,
       'facebook' => NevIcons.usersRound,
       'gmail' || 'outlook' => NevIcons.mail,

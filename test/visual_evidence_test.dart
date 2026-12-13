@@ -94,6 +94,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await launch();
     await capture('desbloqueio');
+    await tap(find.text('Inserir senha mestra'));
+    await capture('desbloqueio-senha');
     session.controller = VaultController(sampleVaultAccounts(), (_) async {});
     await tester.pumpWidget(const SizedBox.shrink());
     await launch();
@@ -124,6 +126,11 @@ void main() {
     }
     await tester.tap(find.text('ceu.de.papel'));
     await capture('detalhe');
+    final carousel = find.byKey(const ValueKey('account-carousel'));
+    await tester.drag(carousel, const Offset(-240, 0));
+    await capture('carrossel-segunda-conta');
+    await tester.drag(carousel, const Offset(240, 0));
+    await tester.pumpAndSettle();
     await tap(find.byKey(const ValueKey('detail-delete')));
     await capture('confirmacao');
     await tap(find.text('Cancelar'));

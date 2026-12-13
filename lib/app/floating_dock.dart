@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -34,7 +35,9 @@ class FloatingDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final target = selected.toDouble();
     final duration = context.motion;
-    final liveBlur = ModalRoute.isCurrentOf(context) ?? true;
+    final liveBlur =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        !MediaQuery.highContrastOf(context);
     final media = MediaQuery.of(context);
     final lines = media.textScaler.scale(11) > 15 ? 3 : 2;
     final action = onAdd;
@@ -68,55 +71,85 @@ class FloatingDock extends StatelessWidget {
             label: addLabel!,
             icon: NevIcons.plus,
             onTap: action,
+            externalFilter: true,
           );
     final dockTarget = collapsed && action != null ? 1.0 : 0.0;
-    Widget layout(BuildContext context, double progress, Widget? add) => Stack(
-      children: [
-        PositionedDirectional(
-          start: 0,
-          end: reduction * progress,
-          bottom: 0,
-          height: dockHeight,
-          child: GlassSurface(
-            key: const ValueKey('dock-surface'),
-            liveBlur: liveBlur,
-            radius: NevSize.pill,
-            child: Padding(
-              padding: const EdgeInsets.all(NevSpace.xs),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  Widget track(double position) => _DockTrack(
-                    position: position,
-                    itemWidth: constraints.maxWidth / destinations.length,
-                    destinations: destinations,
-                    selected: selected,
-                    maxLines: lines,
-                    onSelected: onSelected,
-                  );
-                  if (duration == Duration.zero) return track(target);
-                  return TweenAnimationBuilder<double>(
-                    tween: Tween(begin: target, end: target),
-                    duration: duration,
-                    curve: context.tokens.curve,
-                    builder: (context, position, _) => track(position),
-                  );
-                },
+    Widget layout(BuildContext context, double progress, Widget? add) {
+      final end = reduction * progress;
+      final addBottom =
+          (dockHeight + NevSpace.sm) * (1 - progress) +
+          (dockHeight - NevSize.action) / 2 * progress;
+      final shareBackdrop = liveBlur && add != null;
+      return Stack(
+        children: [
+          if (shareBackdrop)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ClipPath(
+                  clipper: _DockBackdropClip(
+                    direction: Directionality.of(context),
+                    dockHeight: dockHeight,
+                    dockEnd: end,
+                    addBottom: addBottom,
+                  ),
+                  child: BackdropFilter(
+                    key: const ValueKey('dock-shared-blur'),
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: context.tokens.blur,
+                      sigmaY: context.tokens.blur,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          PositionedDirectional(
+            key: const ValueKey('dock-capsule-position'),
+            start: 0,
+            end: end,
+            bottom: 0,
+            height: dockHeight,
+            child: GlassSurface(
+              key: const ValueKey('dock-surface'),
+              liveBlur: liveBlur,
+              externalFilter: shareBackdrop,
+              radius: NevSize.pill,
+              child: Padding(
+                padding: const EdgeInsets.all(NevSpace.xs),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    Widget track(double position) => _DockTrack(
+                      position: position,
+                      itemWidth: constraints.maxWidth / destinations.length,
+                      destinations: destinations,
+                      selected: selected,
+                      maxLines: lines,
+                      onSelected: onSelected,
+                    );
+                    if (duration == Duration.zero) return track(target);
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween(begin: target, end: target),
+                      duration: duration,
+                      curve: context.tokens.curve,
+                      builder: (context, position, _) => track(position),
+                    );
+                  },
+                ),
               ),
             ),
           ),
-        ),
-        if (add != null)
-          PositionedDirectional(
-            end: 0,
-            bottom:
-                (dockHeight + NevSpace.sm) * (1 - progress) +
-                (dockHeight - NevSize.action) / 2 * progress,
-            width: NevSize.action,
-            height: NevSize.action,
-            child: add,
-          ),
-      ],
-    );
+          if (add != null)
+            PositionedDirectional(
+              end: 0,
+              bottom: addBottom,
+              width: NevSize.action,
+              height: NevSize.action,
+              child: add,
+            ),
+        ],
+      );
+    }
+
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(
@@ -139,6 +172,52 @@ class FloatingDock extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DockBackdropClip extends CustomClipper<Path> {
+  const _DockBackdropClip({
+    required this.direction,
+    required this.dockHeight,
+    required this.dockEnd,
+    required this.addBottom,
+  });
+
+  final TextDirection direction;
+  final double dockHeight;
+  final double dockEnd;
+  final double addBottom;
+
+  @override
+  Path getClip(Size size) {
+    final rtl = direction == TextDirection.rtl;
+    return Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            rtl ? dockEnd : 0,
+            size.height - dockHeight,
+            size.width - dockEnd,
+            dockHeight,
+          ),
+          const Radius.circular(NevSize.pill),
+        ),
+      )
+      ..addOval(
+        Rect.fromLTWH(
+          rtl ? 0 : size.width - NevSize.action,
+          size.height - addBottom - NevSize.action,
+          NevSize.action,
+          NevSize.action,
+        ),
+      );
+  }
+
+  @override
+  bool shouldReclip(_DockBackdropClip old) =>
+      direction != old.direction ||
+      dockHeight != old.dockHeight ||
+      dockEnd != old.dockEnd ||
+      addBottom != old.addBottom;
 }
 
 class NevNavigationRail extends StatelessWidget {

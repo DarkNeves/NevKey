@@ -1,0 +1,143 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nevkey/features/vault/logo_discovery.dart';
+import 'package:nevkey/features/vault/logo_image.dart';
+import 'package:nevkey/features/vault/service_catalog.dart';
+import 'package:nevkey/features/vault/service_host.dart';
+
+import 'support/sample_logo.dart';
+
+class _Transport implements LogoTransport {
+  _Transport({
+    this.ip = '93.184.216.34',
+    this.redirect,
+    this.contentType = 'image/png',
+  });
+
+  final String ip;
+  final String? redirect;
+  final String contentType;
+  final hosts = <String>[];
+  final requests = <(Uri, String)>[];
+
+  @override
+  Future<List<InternetAddress>> resolve(String host) async {
+    hosts.add(host);
+    return [InternetAddress(ip)];
+  }
+
+  @override
+  Future<LogoReply> get(Uri uri, InternetAddress address) async {
+    requests.add((uri, address.address));
+    if (requests.length == 1 && redirect != null) {
+      return (
+        status: 302,
+        bytes: Uint8List(0),
+        contentType: null,
+        location: redirect,
+      );
+    }
+    return (
+      status: 200,
+      bytes: sampleLogo(),
+      contentType: contentType,
+      location: null,
+    );
+  }
+}
+
+void main() {
+  test(
+    'localiza marcas por alias, URL e nome e preserva entradas ambíguas',
+    () {
+      expect(ServiceCatalog.identify(name: '  Git Hub  ')?.id, 'github');
+      expect(
+        ServiceCatalog.identify(name: 'https://help.instagram.com/pagina')?.id,
+        'instagram',
+      );
+      expect(ServiceCatalog.identify(name: 'Nu Pagamentos')?.id, 'nubank');
+      expect(ServiceCatalog.identify(name: 'Banco do Brasil')?.id, 'bb');
+      expect(ServiceCatalog.identify(name: 'Google Mail')?.id, 'gmail');
+      expect(
+        ServiceCatalog.identify(name: 'Instagram', website: 'facebook.com'),
+        isNull,
+      );
+      expect(
+        ServiceCatalog.identify(name: 'instagram.com.servico.example'),
+        isNull,
+      );
+      expect(ServiceCatalog.identify(name: 'Google'), isNull);
+      expect(ServiceCatalog.identify(name: 'BB'), isNull);
+      expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(25));
+    },
+  );
+
+  test('limita descoberta ao domínio confirmado, porta padrão e DNS público fixado', () async {
+    final transport = _Transport(redirect: '/marca.png');
+    final discovery = LogoDiscovery(transport);
+    expect(
+      await discovery.find('https://servico.example/a?conta=descarte#parte'),
+      isNotNull,
+    );
+    expect(transport.hosts, ['servico.example']);
+    expect(transport.requests.map((entry) => entry.$1.path), [
+      '/favicon.png',
+      '/marca.png',
+    ]);
+    expect(
+      transport.requests.every(
+        (entry) => !entry.$1.hasQuery && entry.$2 == transport.ip,
+      ),
+      isTrue,
+    );
+    expect(publicServiceHost('https://nome@servico.example'), isNull);
+    expect(publicServiceHost('https://servico.example:444'), isNull);
+    for (final ip in [
+      '127.0.0.1',
+      '10.0.0.2',
+      '100.64.1.2',
+      '169.254.1.1',
+      '::1',
+      'fc00::1',
+      '::ffff:192.168.1.1',
+    ]) {
+      final private = _Transport(ip: ip);
+      expect(await LogoDiscovery(private).find('servico.example'), isNull);
+      expect(private.requests, isEmpty);
+    }
+    for (final url in [
+      'http://servico.example/icon.png',
+      '//outro.example/icon.png',
+      '/icon.png?x=1',
+    ]) {
+      final redirected = _Transport(redirect: url);
+      expect(await LogoDiscovery(redirected).find('servico.example'), isNull);
+      expect(redirected.requests, hasLength(1));
+    }
+  });
+
+  test(
+    'valida PNG real e rejeita SVG ativo, truncamento e dados extras',
+    () async {
+      expect(LogoImage.fromPng(sampleLogo()).bytes, sampleLogo());
+      expect(
+        () => LogoImage.fromPng(
+          Uint8List.fromList('<svg><script/></svg>'.codeUnits),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => LogoImage.fromPng(sampleLogo()..[24] = 17),
+        throwsFormatException,
+      );
+      expect(
+        () => LogoImage.fromPng(Uint8List.fromList([...sampleLogo(), 0])),
+        throwsFormatException,
+      );
+      final svgMime = _Transport(contentType: 'image/svg+xml');
+      expect(await LogoDiscovery(svgMime).find('servico.example'), isNull);
+    },
+  );
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'service_appearance.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
 
@@ -44,11 +45,22 @@ class VaultController extends ChangeNotifier {
     });
   }
 
+  AccountLogo? cachedWebsiteLogo(String host) => _accounts
+      .where(
+        (account) =>
+            account.appearance.website == host &&
+            account.appearance.logo.source == AccountLogoSource.downloaded,
+      )
+      .firstOrNull
+      ?.appearance
+      .logo;
+
   Future<void> save(
     AccountFields fields, {
     int? id,
     AccountProfile? profile,
     List<CustomField>? customFields,
+    ServiceAppearance? appearance,
   }) async {
     final now = DateTime.now();
     final next = [..._accounts];
@@ -66,6 +78,7 @@ class VaultController extends ChangeNotifier {
           updatedAt: now,
           profile: profile,
           customFields: customFields ?? const [],
+          appearance: appearance ?? const ServiceAppearance(),
         ),
       );
     } else {
@@ -78,6 +91,7 @@ class VaultController extends ChangeNotifier {
         createdAt: previous.createdAt,
         profile: profile ?? previous.profile,
         customFields: customFields ?? previous.customFields,
+        appearance: appearance ?? previous.appearance,
         updatedAt: now.isBefore(previous.updatedAt) ? previous.updatedAt : now,
       );
     }

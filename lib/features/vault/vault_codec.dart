@@ -3,15 +3,44 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../core/security/vault_crypto.dart';
+import 'logo_image.dart';
+import 'service_appearance.dart';
+import 'service_host.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
 
 Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
     Isolate.run(() {
       if (accounts.length > 10000) throw const FormatException();
-      final version = accounts.any((account) => account.customFields.isNotEmpty)
+      final version = accounts.any((account) => account.appearance.customized)
+          ? 4
+          : accounts.any((account) => account.customFields.isNotEmpty)
           ? 3
           : 2;
+      final images = <String, int>{};
+      final imageData = <LogoImage>[];
+      var imageBytes = 0;
+      Map<String, Object> encodeAppearance(ServiceAppearance appearance) {
+        final logo = appearance.logo;
+        int? index;
+        if (logo.image case final png?) {
+          index = images.putIfAbsent(base64Encode(png.bytes), () {
+            imageBytes += png.bytes.length;
+            if (imageBytes > LogoImage.maxTotalBytes) {
+              throw const FormatException();
+            }
+            imageData.add(png);
+            return imageData.length - 1;
+          });
+        }
+        return {
+          'site': ?appearance.website,
+          'source': logo.source.name,
+          'catalog': ?logo.catalogId,
+          'image': ?index,
+        };
+      }
+
       final ids = <int>{};
       final rows = [
         for (final account in accounts)
@@ -37,6 +66,8 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
                   (field, value) => MapEntry(field.name, value),
                 ),
               },
+            if (account.appearance.customized)
+              'branding': encodeAppearance(account.appearance),
             if (account.customFields.isNotEmpty)
               'customFields': [
                 for (final field in account.customFields)
@@ -49,10 +80,16 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
           },
       ];
       for (final row in rows) {
-        _readAccount(row, ids, version);
+        _readAccount(row, ids, version, imageData);
       }
       final bytes = Uint8List.fromList(
-        utf8.encode(jsonEncode({'v': version, 'accounts': rows})),
+        utf8.encode(
+          jsonEncode({
+            'v': version,
+            'accounts': rows,
+            if (version == 4) 'logos': images.keys.toList(growable: false),
+          }),
+        ),
       );
       if (bytes.length > VaultCrypto.maxPayloadBytes) {
         wipeBytes(bytes);
@@ -68,19 +105,26 @@ Future<List<VaultAccount>> decodeAccounts(Uint8List source) => Isolate.run(() {
   final data = jsonDecode(utf8.decode(source));
   if (data is! Map<String, dynamic> ||
       data['v'] is! int ||
-      !const [1, 2, 3].contains(data['v']) ||
+      !const [1, 2, 3, 4].contains(data['v']) ||
       data['accounts'] is! List ||
       (data['accounts'] as List).length > 10000) {
     throw const FormatException();
   }
+  final version = data['v'] as int;
+  final logos = version == 4 ? _readImages(data['logos']) : const <LogoImage>[];
   final ids = <int>{};
   return [
     for (final raw in data['accounts'] as List)
-      _readAccount(raw, ids, data['v'] as int),
+      _readAccount(raw, ids, version, logos),
   ];
 });
 
-VaultAccount _readAccount(Object? raw, Set<int> ids, int version) {
+VaultAccount _readAccount(
+  Object? raw,
+  Set<int> ids,
+  int version,
+  List<LogoImage> logos,
+) {
   if (raw is! Map<String, dynamic>) throw const FormatException();
   final id = raw['id'];
   final favorite = raw['favorite'];
@@ -115,6 +159,9 @@ VaultAccount _readAccount(Object? raw, Set<int> ids, int version) {
     createdAt: created.toLocal(),
     updatedAt: updated.toLocal(),
     profile: _readProfile(raw['access']),
+    appearance: raw.containsKey('branding')
+        ? _readAppearance(raw['branding'], version, logos)
+        : const ServiceAppearance(),
     customFields: raw.containsKey('customFields')
         ? _readCustomFields(raw['customFields'], version)
         : const [],
@@ -133,7 +180,7 @@ VaultAccount _readAccount(Object? raw, Set<int> ids, int version) {
 }
 
 List<CustomField> _readCustomFields(Object? raw, int version) {
-  if (version != 3 || raw is! List || raw.length > CustomFieldLimits.count) {
+  if (version < 3 || raw is! List || raw.length > CustomFieldLimits.count) {
     throw const FormatException();
   }
   final fields = <CustomField>[];
@@ -154,6 +201,59 @@ List<CustomField> _readCustomFields(Object? raw, int version) {
     fields.add((name: name, value: value, confidential: confidential));
   }
   return fields;
+}
+
+List<LogoImage> _readImages(Object? source) {
+  if (source is! List || source.length > 10000) throw const FormatException();
+  final unique = <String>{};
+  final images = <LogoImage>[];
+  var byteCount = 0;
+  for (final image in source) {
+    if (image is! String ||
+        image.length > ((LogoImage.maxBytes + 2) ~/ 3) * 4 ||
+        !unique.add(image)) {
+      throw const FormatException();
+    }
+    final raw = base64Decode(image);
+    byteCount += raw.length;
+    if (byteCount > LogoImage.maxTotalBytes) throw const FormatException();
+    images.add(LogoImage.fromPng(raw));
+  }
+  return images;
+}
+
+ServiceAppearance _readAppearance(
+  Object? raw,
+  int version,
+  List<LogoImage> images,
+) {
+  if (version != 4 || raw is! Map<String, dynamic>) {
+    throw const FormatException();
+  }
+  final website = raw['site'];
+  final source = AccountLogoSource.values.asNameMap()[raw['source']];
+  final catalog = raw['catalog'];
+  final image = raw['image'];
+  if ((website != null &&
+          (website is! String || publicServiceHost(website) != website)) ||
+      source == null) {
+    throw const FormatException();
+  }
+  final logo = switch ((source, catalog, image)) {
+    (AccountLogoSource.automatic, null, null) => const AccountLogo.automatic(),
+    (AccountLogoSource.generic, null, null) => const AccountLogo.generic(),
+    (AccountLogoSource.catalog, final String id, null)
+        when RegExp(r'^[a-z0-9-]{1,48}$').hasMatch(id) =>
+      AccountLogo.catalog(id),
+    (AccountLogoSource.gallery, null, final int id)
+        when id >= 0 && id < images.length =>
+      AccountLogo.gallery(images[id]),
+    (AccountLogoSource.downloaded, null, final int id)
+        when website != null && id >= 0 && id < images.length =>
+      AccountLogo.downloaded(images[id]),
+    _ => throw const FormatException(),
+  };
+  return ServiceAppearance(website: website as String?, logo: logo);
 }
 
 AccountProfile? _readProfile(Object? raw) {

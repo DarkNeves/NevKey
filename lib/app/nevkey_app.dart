@@ -4,8 +4,10 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design_system/nevkey_theme.dart';
+import '../core/design_system/nev_scroll_behavior.dart';
 import '../core/design_system/nev_overlays.dart';
 import '../features/settings/appearance_preferences.dart';
+import '../features/vault/logo_discovery.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../core/security/vault_session.dart';
 import '../features/unlock/unlock_screen.dart';
@@ -17,10 +19,12 @@ class NevKeyApp extends StatefulWidget {
     required this.preferences,
     required this.session,
     this.loadOnStart = false,
+    this.logoDiscovery,
   });
   final AppearancePreferences preferences;
   final VaultSession session;
   final bool loadOnStart;
+  final LogoDiscovery? logoDiscovery;
 
   @override
   State<NevKeyApp> createState() => _NevKeyAppState();
@@ -67,8 +71,12 @@ class _NevKeyAppState extends State<NevKeyApp> {
       return MaterialApp(
         key: ObjectKey(session.controller ?? session),
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            NevNoticeHost(child: child ?? const SizedBox.shrink()),
+        scrollBehavior: const NevScrollBehavior(),
+        builder: (context, child) => LogoLookupScope(
+          discovery: widget.logoDiscovery,
+          enabled: widget.logoDiscovery != null && preferences.onlineLogos,
+          child: NevNoticeHost(child: child ?? const SizedBox.shrink()),
+        ),
         onGenerateTitle: (context) => AppLocalizations.of(context).appName,
         locale: const Locale('pt', 'BR'),
         supportedLocales: const [Locale('pt', 'BR')],

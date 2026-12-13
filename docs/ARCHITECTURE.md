@@ -20,7 +20,7 @@ Os modais pertencem à pilha da sessão e compartilham o progresso entre superf�
 
 ## Persistência e migrações
 
-O leitor aceita o payload de contas v1, v2 e v3. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. O v3 acrescenta uma lista de propriedades personalizadas ao registro. Ler uma conta antiga preserva os campos existentes e o instantâneo original. A gravação e o backup usam v3 quando o instantâneo contém campos personalizados e v2 nos demais casos. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
+O leitor aceita os payloads de contas v1 a v4. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. O v3 acrescenta propriedades personalizadas. O v4 acrescenta o domínio público informado, a preferência de logotipo e uma tabela de imagens compartilhada. Cada gravação inclui apenas imagens referenciadas por contas. O v3 permanece em uso quando há campos personalizados e nenhuma personalização de logotipo ou domínio. Os demais instantâneos usam v2. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
 
 
 `nevkey.db` fica no diretório privado de bancos de dados. A tabela `vault` guarda uma única linha com identificador constante, cabeçalho, conjunto cifrado das contas e envelope biométrico opcional. Todo o catálogo de contas, inclusive IDs, categorias, favoritos e datas, é serializado antes da cifra. O cabeçalho e o instantâneo inicial são gravados no mesmo INSERT. Atualizar o conteúdo, trocar o envelope da senha ou trocar o envelope biométrico são operações SQLite atômicas. Uma restauração válida substitui o instantâneo em uma instrução. Leituras grandes usam blocos dentro de uma transação para evitar os limites do CursorWindow.
@@ -30,3 +30,22 @@ O SQLite está no esquema 2. O leitor migra o esquema 1 adicionando a coluna opc
 O controller publica alterações após confirmação da gravação. A busca normaliza caixa e acentos e consulta serviço, nome, usuário, e-mail, categoria e identificador em memória. Senhas, anotações e PINs ficam fora do índice. O catálogo de serviços é local. Na Etapa 02, os dados de demonstração nunca foram persistidos, portanto o primeiro cofre real nasce vazio.
 
 Ao bloquear, a chave e o controller são descartados e o MaterialApp monta uma pilha de navegação separada. Uma geração de sessão invalida resultados de operações criptográficas iniciadas antes do bloqueio. Uma gravação que já chegou ao SQLite pode completar a transação. Uma nova autenticação só prossegue depois que a operação em andamento termina.
+
+## Identificação visual de serviços
+
+`ServiceCatalog` resolve identificadores explícitos, nomes, aliases e domínios por igualdade e sufixo DNS delimitado. Sinais conflitantes deixam o ícone genérico disponível. A resolução de contas existentes é sob demanda e inteiramente local. `ServiceBadge` aplica as opções do editor e o fallback sem armazenar resultado em preferências ou arquivos externos. As origens públicas e condições de uso ficam em `assets/brands/SOURCES.json`.
+
+O editor oferece associação automática, escolha de marca do catálogo, imagem da galeria e ícone genérico. O seletor Android devolve apenas PNG de tamanho controlado ao editor da sessão atual. Uma ação explícita confirma o uso da imagem antes da gravação. O payload v4 cifra as associações e deduplica imagens de bytes iguais em cada instantâneo e backup. Imagens deixadas sem referência saem da próxima gravação. O reaproveitamento automático de resultados de descoberta simulada é restrito ao mesmo domínio público.
+
+### Consulta externa opcional
+
+Para a infraestrutura de consulta, a fonte escolhida é o próprio site identificado, por HTTPS, a partir de caminhos comuns de favicon e ícone de toque. Isso evita conta, chave e custo de intermediário. A disponibilidade e a qualidade variam por site, a aprovação da prévia fica com a pessoa usuária e a marca continua sujeita às condições do titular. A configuração se chama **Buscar logotipos online**. O adaptador existe como contrato de teste, sem implementação de rede no APK distribuído. O fluxo pode ser exercitado com resolução, redirecionamentos e imagens simulados.
+
+| Fonte avaliada | Decisão |
+| --- | --- |
+| [HTML Living Standard](https://html.spec.whatwg.org/multipage/links.html#rel-icon) e ícones dos próprios sites | Origem direta, sem chave e com resolução variável. A Etapa 07 simula somente caminhos comuns e respostas PNG validadas. Metadados HTML e manifestos não fazem parte do adaptador atual. |
+| [Google Favicons](https://developers.google.com/search/docs/appearance/favicon-in-search) | A documentação do Google descreve favicons na busca. O endpoint público usado como CDN por terceiros carece de contrato oficial de API, e enviaria o domínio a um intermediário. |
+| [Logo.dev](https://www.logo.dev/pricing) | Tem cobertura de marcas e limites documentados. A camada gratuita exige chave publicável e atribuição, com oferta de planos pagos. |
+| [Brandfetch](https://docs.brandfetch.com/logo-api/overview) | Tem CDN e disponibilidade documentados. Exige cadastro e identificador público com regras de uso e limites. |
+
+O adaptador de produção e a permissão `INTERNET` ficam condicionados à aprovação do proprietário. Qualquer implementação futura deve respeitar a validação documentada e testar o vínculo entre endereço resolvido, conexão TLS e nome do site. O catálogo empacotado funciona sem a configuração de consulta externa.

@@ -1,5 +1,3 @@
-import '../../core/design_system/nev_interaction.dart';
-
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -8,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nev_controls.dart';
+import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nevkey_theme.dart';
-import '../../core/design_system/surfaces.dart';
 import '../../core/security/vault_session.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -37,6 +35,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
   final _confirmation = TextEditingController();
   String? _error;
   bool _useBiometrics = false;
+  bool _passwordRequested = false;
   late final Future<bool> _available = _canUseBiometrics();
   late final AppLifecycleListener _lifecycle;
   bool _automaticAttempted = false;
@@ -106,6 +105,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     if (!mounted ||
         !available ||
         foreground != _foreground ||
+        _passwordRequested ||
         _password.text.isNotEmpty ||
         _requestActive ||
         session.busy ||
@@ -173,48 +173,47 @@ class _UnlockScreenState extends State<UnlockScreen> {
     final missing = session.configured == null;
     final busy = session.busy;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final action = missing
-        ? strings.vaultRetry
-        : setup
-        ? strings.createVault
-        : strings.unlockVault;
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const BlueprintBackdrop(),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, viewport) {
-                final inset = NevSize.pageInset(viewport.maxWidth);
-                return SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    inset,
-                    keyboard ? NevSpace.sm : NevSpace.section,
-                    inset,
-                    NevSpace.section,
+      body: LayoutBuilder(
+        builder: (context, viewport) {
+          final compact = keyboard || viewport.maxHeight < 550;
+          return SingleChildScrollView(
+            primary: false,
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: viewport.maxHeight),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _UnlockCover(
+                    compact: compact,
+                    height: compact
+                        ? 112
+                        : (viewport.maxHeight * .47).clamp(265.0, 430.0),
                   ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: NevSize.dialogMax,
+                  Transform.translate(
+                    offset: const Offset(0, -NevSize.entryCurve),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.palette.surface,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(NevSize.entryCurve),
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _UnlockCover(
-                            compact: keyboard || viewport.maxHeight < 430,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: NevSize.dialogMax,
                           ),
-                          SizedBox(
-                            height: keyboard ? NevSpace.sm : NevSpace.lg,
-                          ),
-                          Panel(
-                            padding: EdgeInsets.all(
-                              viewport.maxWidth < 360
-                                  ? NevSpace.lg
-                                  : NevSpace.section,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              NevSize.pageInset(viewport.maxWidth),
+                              compact ? NevSpace.lg : NevSpace.wide,
+                              NevSize.pageInset(viewport.maxWidth),
+                              NevSpace.xl,
                             ),
                             child: widget.booting
                                 ? NevStatus(
@@ -225,12 +224,19 @@ class _UnlockScreenState extends State<UnlockScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      SectionTitle(
-                                        setup
-                                            ? strings.unlockSetupTitle
-                                            : strings.unlockWelcome,
+                                      Semantics(
+                                        header: true,
+                                        child: Text(
+                                          setup
+                                              ? strings.unlockSetupTitle
+                                              : strings.unlockWelcome,
+                                          style: context.type.headlineSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                        ),
                                       ),
-                                      const SizedBox(height: NevSpace.xs),
+                                      const SizedBox(height: NevSpace.sm),
                                       Text(
                                         setup
                                             ? strings.welcomeVault
@@ -243,189 +249,220 @@ class _UnlockScreenState extends State<UnlockScreen> {
                                             ),
                                       ),
                                       const SizedBox(height: NevSpace.xl),
-                                      if (!missing) ...[
-                                        NevField(
-                                          fieldKey: const ValueKey(
-                                            'master-password',
-                                          ),
-                                          controller: _password,
-                                          label: strings.masterPassword,
-                                          icon: NevIcons.lock,
-                                          secret: true,
-                                          canReveal: true,
-                                          enabled: !busy,
+                                      AnimatedSize(
+                                        duration: context.motion,
+                                        curve: context.tokens.curve,
+                                        alignment: Alignment.topCenter,
+                                        child: _authentication(
+                                          strings,
+                                          busy: busy,
+                                          setup: setup,
+                                          missing: missing,
                                         ),
-                                        if (setup) ...[
-                                          const SizedBox(height: NevSpace.md),
-                                          NevField(
-                                            fieldKey: const ValueKey(
-                                              'master-confirmation',
-                                            ),
-                                            controller: _confirmation,
-                                            label: strings.confirmMaster,
-                                            icon: NevIcons.lock,
-                                            secret: true,
-                                            canReveal: true,
-                                            enabled: !busy,
-                                          ),
-                                          const SizedBox(height: 12),
-                                          DemoNotice(strings.masterRecovery),
-                                          FutureBuilder<bool>(
-                                            future: _available,
-                                            builder: (context, state) {
-                                              if (state.data != true) {
-                                                return const SizedBox.shrink();
-                                              }
-                                              return Material(
-                                                type: MaterialType.transparency,
-                                                child: NevToggleRow(
-                                                  secondary: const NevIcon(
-                                                    NevIcons.fingerprint,
-                                                  ),
-                                                  contentPadding:
-                                                      EdgeInsets.zero,
-                                                  title: Text(
-                                                    strings.biometricSetup,
-                                                  ),
-                                                  subtitle: Text(
-                                                    strings
-                                                        .biometricSetupDeferred,
-                                                  ),
-                                                  value: _useBiometrics,
-                                                  onChanged: busy
-                                                      ? null
-                                                      : (value) => setState(
-                                                          () => _useBiometrics =
-                                                              value,
-                                                        ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ] else if (!busy)
-                                        DemoNotice(strings.vaultUnavailable),
-                                      if (_error case final error?) ...[
-                                        const SizedBox(height: NevSpace.md),
-                                        NevStatus(title: error, error: true),
-                                      ],
-                                      if (session.retrySeconds > 0)
-                                        Semantics(
-                                          liveRegion: true,
-                                          child: Text(
-                                            strings.retrySeconds(
-                                              session.retrySeconds,
-                                            ),
-                                          ),
-                                        ),
-                                      const SizedBox(height: NevSpace.lg),
-                                      NevAction(
-                                        key: const ValueKey('unlock-submit'),
-                                        onTap: busy || session.retrySeconds > 0
-                                            ? null
-                                            : () => _submit(),
-                                        tone: NevActionTone.accent,
-                                        label: busy
-                                            ? strings.vaultBusy
-                                            : action,
                                       ),
-                                      if (!setup &&
-                                          session.biometricEnabled) ...[
-                                        const SizedBox(height: NevSpace.sm),
-                                        NevAction(
-                                          onTap: busy
-                                              ? null
-                                              : () => _submit(biometric: true),
-                                          icon: NevIcons.fingerprint,
-                                          label: strings.biometricUnlock,
-                                        ),
-                                      ],
                                     ],
                                   ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UnlockCover extends StatelessWidget {
-  const _UnlockCover({required this.compact});
-
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final strings = AppLocalizations.of(context);
-    final brandInk = context.palette.brightness == Brightness.light
-        ? context.palette.onPrimary
-        : const Color(0xFFF1F6FF);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(tokens.radius),
-      child: ColoredBox(
-        color: tokens.hero,
-        child: Stack(
-          children: [
-            if (!compact)
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _VaultEngraving(accent: tokens.heroEnd),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: NevSpace.xl,
-                vertical: compact ? NevSpace.md : NevSpace.wide,
-              ),
-              child: Row(
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color.alphaBlend(
-                        tokens.heroEnd.withValues(alpha: .55),
-                        tokens.hero,
-                      ),
-                      borderRadius: BorderRadius.circular(tokens.controlRadius),
-                      border: Border.all(
-                        color: brandInk.withValues(alpha: .22),
-                      ),
-                    ),
-                    child: SizedBox.square(
-                      dimension: compact ? NevSize.touch : 64,
-                      child: NevIcon(
-                        NevIcons.vault,
-                        size: compact ? NevSize.iconLarge : 32,
-                        color: brandInk,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: NevSpace.lg),
-                  Expanded(
-                    child: Text(
-                      strings.appName,
-                      style:
-                          (compact
-                                  ? context.type.titleLarge
-                                  : context.type.headlineLarge)
-                              ?.copyWith(color: brandInk),
                     ),
                   ),
                 ],
               ),
             ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _authentication(
+    AppLocalizations strings, {
+    required bool busy,
+    required bool setup,
+    required bool missing,
+  }) {
+    final session = widget.session;
+    final showForm = setup || _passwordRequested;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!missing && showForm) ...[
+          NevField(
+            fieldKey: const ValueKey('master-password'),
+            controller: _password,
+            label: strings.masterPassword,
+            icon: NevIcons.lock,
+            secret: true,
+            canReveal: true,
+            autofocus: _passwordRequested && !setup,
+            enabled: !busy,
+            onSubmitted: setup ? null : (_) => _submit(),
+          ),
+          if (setup) ...[
+            const SizedBox(height: NevSpace.md),
+            NevField(
+              fieldKey: const ValueKey('master-confirmation'),
+              controller: _confirmation,
+              label: strings.confirmMaster,
+              icon: NevIcons.lock,
+              secret: true,
+              canReveal: true,
+              enabled: !busy,
+            ),
+            const SizedBox(height: NevSpace.md),
+            DemoNotice(strings.masterRecovery),
+            FutureBuilder<bool>(
+              future: _available,
+              builder: (_, state) => state.data != true
+                  ? const SizedBox.shrink()
+                  : NevToggleRow(
+                      secondary: const NevIcon(NevIcons.fingerprint),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(strings.biometricSetup),
+                      subtitle: Text(strings.biometricSetupDeferred),
+                      value: _useBiometrics,
+                      onChanged: busy
+                          ? null
+                          : (value) => setState(() => _useBiometrics = value),
+                    ),
+            ),
           ],
+          const SizedBox(height: NevSpace.md),
+        ] else if (missing && !busy) ...[
+          DemoNotice(strings.vaultUnavailable),
+          const SizedBox(height: NevSpace.md),
+        ],
+        if (_error case final error?) ...[
+          NevStatus(title: error, error: true),
+          const SizedBox(height: NevSpace.md),
+        ],
+        if (session.retrySeconds > 0) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(strings.retrySeconds(session.retrySeconds)),
+          ),
+          const SizedBox(height: NevSpace.md),
+        ],
+        NevAction(
+          key: const ValueKey('unlock-submit'),
+          onTap: busy || session.retrySeconds > 0
+              ? null
+              : !missing && !showForm
+              ? () => setState(() => _passwordRequested = true)
+              : () => _submit(),
+          icon: !missing && !showForm ? NevIcons.lock : null,
+          tone: NevActionTone.accent,
+          label: busy
+              ? strings.vaultBusy
+              : missing
+              ? strings.vaultRetry
+              : setup
+              ? strings.createVault
+              : showForm
+              ? strings.unlockVault
+              : strings.unlockEnterPassword,
         ),
+        if (!setup && !missing && session.biometricEnabled)
+          FutureBuilder<bool>(
+            future: _available,
+            builder: (_, state) => state.data != true
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: NevSpace.sm),
+                    child: NevAction(
+                      onTap: busy ? null : () => _submit(biometric: true),
+                      icon: NevIcons.fingerprint,
+                      label: strings.biometricUnlock,
+                    ),
+                  ),
+          ),
+      ],
+    );
+  }
+}
+
+class _UnlockCover extends StatelessWidget {
+  const _UnlockCover({required this.compact, required this.height});
+
+  final bool compact;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final strings = AppLocalizations.of(context);
+    final safeTop = MediaQuery.paddingOf(context).top;
+    const brandInk = Color(0xFFF1F6FF);
+    final mark = ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            tokens.heroEnd.withValues(alpha: .55),
+            tokens.hero,
+          ),
+          borderRadius: BorderRadius.circular(tokens.radius),
+          border: Border.all(color: brandInk.withValues(alpha: .22)),
+        ),
+        child: SizedBox.square(
+          dimension: compact ? NevSize.touch : NevSize.entryMark,
+          child: NevIcon(
+            NevIcons.vault,
+            size: compact ? NevSize.iconLarge : 45,
+            color: brandInk,
+          ),
+        ),
+      ),
+    );
+    final wordmark = Text(
+      strings.appName,
+      textAlign: TextAlign.center,
+      style: (compact ? context.type.titleLarge : context.type.headlineLarge)
+          ?.copyWith(color: brandInk),
+    );
+    return ColoredBox(
+      color: tokens.hero,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: CustomPaint(
+                painter: _VaultEngraving(accent: tokens.heroEnd),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              NevSpace.xl,
+              safeTop + NevSpace.md,
+              NevSpace.xl,
+              NevSize.entryCurve + NevSpace.md,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: height - NevSize.entryCurve - NevSpace.md * 2,
+              ),
+              child: Center(
+                child: compact
+                    ? Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: NevSpace.md,
+                        children: [mark, wordmark],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          mark,
+                          const SizedBox(height: NevSpace.lg),
+                          wordmark,
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

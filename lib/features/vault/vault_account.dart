@@ -1,3 +1,4 @@
+import 'service_appearance.dart';
 import 'service_templates.dart';
 
 enum AccountCategory {
@@ -38,6 +39,7 @@ class VaultAccount {
     required this.createdAt,
     required this.updatedAt,
     this.profile,
+    this.appearance = const ServiceAppearance(),
     List<CustomField> customFields = const [],
   }) : customFields = List.unmodifiable(customFields);
 
@@ -46,6 +48,7 @@ class VaultAccount {
   final DateTime createdAt;
   final DateTime updatedAt;
   final AccountProfile? profile;
+  final ServiceAppearance appearance;
   final List<CustomField> customFields;
 
   String get identifier => accountIdentifier(fields, profile);

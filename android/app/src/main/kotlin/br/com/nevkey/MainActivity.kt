@@ -17,6 +17,7 @@ import java.util.UUID
 
 class MainActivity : FlutterActivity() {
     private var bridge: VaultBridge? = null
+    private var logoPicker: LogoPicker? = null
     private val timer = Handler(Looper.getMainLooper())
     private var clipOwner: String? = null
     private var clipExpires = 0L
@@ -32,6 +33,11 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         bridge = VaultBridge(this).also { vault ->
             MethodChannel(messenger, "br.com.nevkey/vault").setMethodCallHandler(vault::handle)
+        }
+        logoPicker = LogoPicker(this).also { picker ->
+            MethodChannel(messenger, "br.com.nevkey/logo-picker").setMethodCallHandler { call, reply ->
+                if (call.method == "pick") picker.pick(reply) else reply.notImplemented()
+            }
         }
         MethodChannel(messenger, "br.com.nevkey/clipboard").setMethodCallHandler { call, result ->
             if (call.method != "copy") {
@@ -86,7 +92,8 @@ class MainActivity : FlutterActivity() {
 
     @Deprecated("Uses FlutterActivity's result routing for the document picker")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (bridge?.activityResult(requestCode, resultCode, data) != true) {
+        if (logoPicker?.activityResult(requestCode, resultCode, data) != true &&
+            bridge?.activityResult(requestCode, resultCode, data) != true) {
             super.onActivityResult(requestCode, resultCode, data)
         }
     }
@@ -94,6 +101,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         timer.removeCallbacksAndMessages(null)
         bridge?.close()
+        logoPicker?.close()
         super.onDestroy()
     }
 
