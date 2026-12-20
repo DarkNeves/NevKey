@@ -69,6 +69,7 @@ class _GeneratorScreenState extends State<GeneratorScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ScreenBody(
+      edges: true,
       children: [
         ScreenHeading(
           title: strings.generatorTitle,

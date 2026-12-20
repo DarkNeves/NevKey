@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'nev_icons.dart';
 import 'nevkey_theme.dart';
-import 'surfaces.dart';
 
 enum NevActionTone { neutral, accent, danger }
 
@@ -15,26 +14,14 @@ class NevFloatingAction extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
-    this.externalFilter = false,
   });
 
   final String label;
   final NevIcons icon;
   final VoidCallback onTap;
-  final bool externalFilter;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final liveBlur =
-        (ModalRoute.isCurrentOf(context) ?? true) &&
-        !MediaQuery.highContrastOf(context) &&
-        !context.visual.reduceGlass;
-    final light = palette.brightness == Brightness.light;
-    final glassAccent = Color.alphaBlend(
-      palette.primary.withValues(alpha: light ? .23 : .32),
-      context.tokens.panel.withValues(alpha: .83),
-    );
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
@@ -42,23 +29,17 @@ class NevFloatingAction extends StatelessWidget {
         onTap: onTap,
         semanticLabel: label,
         borderRadius: BorderRadius.circular(NevSize.pill),
-        child: GlassSurface(
-          radius: NevSize.pill,
-          liveBlur: liveBlur,
-          externalFilter: externalFilter,
-          fill: liveBlur ? glassAccent : palette.primaryContainer,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: palette.primary.withValues(alpha: .32)),
-            ),
-            child: SizedBox.square(
-              dimension: NevSize.action,
-              child: NevIcon(
-                icon,
-                size: NevSize.iconLarge,
-                color: palette.onSurface,
-              ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: context.solidAccent,
+          ),
+          child: SizedBox.square(
+            dimension: NevSize.action,
+            child: NevIcon(
+              icon,
+              size: NevSize.iconLarge,
+              color: context.onSolidAccent,
             ),
           ),
         ),
@@ -95,18 +76,18 @@ class NevAction extends StatelessWidget {
     final enabled = onTap != null;
     final radius = BorderRadius.circular(tokens.controlRadius);
     final ink = switch (tone) {
-      NevActionTone.accent => palette.onPrimary,
+      NevActionTone.accent => context.onSolidAccent,
       NevActionTone.danger => palette.error,
       NevActionTone.neutral =>
-        active ? palette.onPrimaryContainer : palette.onSurface,
+        active ? context.onSolidAccent : palette.onSurface,
     };
     final background = switch (tone) {
-      NevActionTone.accent => palette.primary,
+      NevActionTone.accent => context.solidAccent,
       NevActionTone.danger => Color.alphaBlend(
         palette.error.withValues(alpha: .07),
         tokens.panel,
       ),
-      NevActionTone.neutral => active ? palette.primaryContainer : tokens.panel,
+      NevActionTone.neutral => active ? context.solidAccent : tokens.panel,
     };
     final color = enabled ? ink : palette.onSurfaceVariant;
     final iconWidget = icon == null
@@ -134,8 +115,8 @@ class NevAction extends StatelessWidget {
           borderRadius: radius,
           color: enabled ? background : tokens.panel,
           border: Border.all(
-            color: active
-                ? palette.primary.withValues(alpha: .55)
+            color: enabled && (active || tone == NevActionTone.accent)
+                ? context.solidAccent
                 : tokens.line,
           ),
         ),

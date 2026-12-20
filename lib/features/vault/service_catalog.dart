@@ -372,6 +372,19 @@ abstract final class ServiceCatalog {
 
   static BrandMark? mark(String? id) => _logos[id];
 
+  static (int, int, int)? credentialColors(String? id) => switch (id) {
+    'github' => (0xff53555f, 0xff2e3039, 0xff12141a),
+    'tiktok' => (0xff176b70, 0xff241b2d, 0xff7b2653),
+    'amazon' => (0xff87501c, 0xff332d29, 0xff171c27),
+    'spotify' => (0xff177648, 0xff154031, 0xff101e1b),
+    'instagram' => (0xff543891, 0xff9c2a64, 0xffa1532d),
+    'discord' => (0xff505cc0, 0xff3c347e, 0xff25244f),
+    'nubank' => (0xff8e37aa, 0xff632376, 0xff332054),
+    'netflix' => (0xff952630, 0xff4a2026, 0xff19171d),
+    'playstation' => (0xff235b9e, 0xff193c72, 0xff151e40),
+    _ => null,
+  };
+
   static Iterable<CatalogService> get withLogos =>
       _all.where((service) => _logos.containsKey(service.id));
 

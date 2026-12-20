@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.9.0-dev.1 · 2026-12-20
+
+- Cofre em blocos alfabéticos com pesquisa, filtros e carrossel circular na mesma ordem.
+- Credenciais de tamanho estável, ações auxiliares mais discretas e opção entre cores dos serviços e cor do aplicativo.
+- Catálogo local em painel inferior com busca retomada ao voltar do cadastro.
+- Acento sólido em ações e seleções. Desvanecimento de bordas em listas, formulários e painéis com controles fixos.
+- Fundo abstrato do Cofre com animação opcional e respeito ao movimento reduzido.
+
 ## 0.8.0-dev.1 · 2026-12-13
 
 - Credenciais com degradê de acento e ações por ícones, carrossel com cartões sobrepostos e prévias públicas locais.

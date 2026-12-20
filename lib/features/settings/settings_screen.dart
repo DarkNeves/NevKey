@@ -30,6 +30,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ScreenBody(
+      edges: true,
       children: [
         ScreenHeading(
           title: strings.settings,
@@ -221,6 +222,26 @@ class _AppearancePage extends StatelessWidget {
           Panel(
             child: Column(
               children: [
+                NevSelector(
+                  label: strings.credentialColors,
+                  value: context.visual.serviceColors
+                      ? strings.credentialServiceColors
+                      : strings.credentialAppColor,
+                  onTap: () async {
+                    final value = await pickNevOption<bool>(
+                      context,
+                      title: strings.credentialColors,
+                      selected: context.visual.serviceColors,
+                      options: [
+                        (value: true, label: strings.credentialServiceColors),
+                        (value: false, label: strings.credentialAppColor),
+                      ],
+                    );
+                    if (value != null) {
+                      await preferences.setServiceColors(value);
+                    }
+                  },
+                ),
                 NevToggleRow(
                   title: Text(strings.gradientVivid),
                   subtitle: Text(strings.gradientVividBody),
@@ -238,6 +259,12 @@ class _AppearancePage extends StatelessWidget {
                   subtitle: Text(strings.reduceGlassBody),
                   value: context.visual.reduceGlass,
                   onChanged: preferences.setReducedGlass,
+                ),
+                NevToggleRow(
+                  title: Text(strings.animatedVaultBackdrop),
+                  subtitle: Text(strings.animatedVaultBackdropBody),
+                  value: context.visual.animatedBackdrop,
+                  onChanged: preferences.setAnimatedBackdrop,
                 ),
                 NevToggleRow(
                   title: Text(strings.haptics),

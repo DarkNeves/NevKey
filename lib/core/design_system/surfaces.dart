@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'nevkey_theme.dart';
 import 'nev_scroll_edges.dart';
+import 'nev_vault_backdrop.dart';
 import 'nev_icons.dart';
 
 class BlueprintBackdrop extends StatelessWidget {
@@ -14,36 +15,22 @@ class BlueprintBackdrop extends StatelessWidget {
   final bool vault;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        gradient: RadialGradient(
-          center: vault
-              ? const Alignment(-.42, -.95)
-              : const Alignment(.70, -.98),
-          radius: vault ? .82 : .94,
-          colors: [
-            if (vault)
-              Color.alphaBlend(
-                context.palette.primary.withValues(
-                  alpha: context.palette.brightness == Brightness.dark
-                      ? .20
-                      : .17,
-                ),
-                context.palette.surface,
-              )
-            else
-              context.tokens.glow,
-            if (vault) context.tokens.glow else Colors.transparent,
-            if (vault) Colors.transparent,
-          ],
-          stops: vault ? const [0, .52, 1] : const [0, .91],
-        ),
-      ),
-      child: const SizedBox.expand(),
-    ),
-  );
+  Widget build(BuildContext context) => vault
+      ? const NevVaultBackdrop()
+      : IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.palette.surface,
+              gradient: RadialGradient(
+                center: const Alignment(.70, -.98),
+                radius: .94,
+                colors: [context.tokens.glow, Colors.transparent],
+                stops: const [0, .91],
+              ),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        );
 }
 
 class GlassSurface extends StatelessWidget {

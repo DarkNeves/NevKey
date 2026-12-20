@@ -72,7 +72,6 @@ class FloatingDock extends StatelessWidget {
             label: addLabel!,
             icon: NevIcons.plus,
             onTap: action,
-            externalFilter: true,
           );
     final dockTarget = collapsed && action != null ? 1.0 : 0.0;
     Widget layout(BuildContext context, double progress, Widget? add) {
@@ -252,9 +251,7 @@ class NevNavigationRail extends StatelessWidget {
                 onTap: () => onSelected(index),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: index == selected
-                        ? context.palette.primaryContainer
-                        : null,
+                    color: index == selected ? context.solidAccent : null,
                     borderRadius: BorderRadius.circular(
                       context.tokens.controlRadius,
                     ),
@@ -297,7 +294,6 @@ class _DockTrack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
     final pill = BorderRadius.circular(NevSize.pill);
     return Stack(
@@ -316,7 +312,7 @@ class _DockTrack extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: pill,
-                    color: palette.primaryContainer,
+                    color: context.solidAccent,
                   ),
                 ),
               ),
@@ -382,7 +378,7 @@ class _DockLabel extends StatelessWidget {
     final palette = context.palette;
     final color = Color.lerp(
       palette.onSurfaceVariant,
-      palette.onPrimaryContainer,
+      context.onSolidAccent,
       emphasis,
     );
     return Column(

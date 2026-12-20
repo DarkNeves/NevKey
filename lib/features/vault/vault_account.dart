@@ -54,31 +54,41 @@ class VaultAccount {
   String get identifier => accountIdentifier(fields, profile);
 }
 
-String normalizeVaultQuery(String query) {
-  const accents = {
-    'á': 'a',
-    'à': 'a',
-    'ã': 'a',
-    'â': 'a',
-    'ä': 'a',
-    'é': 'e',
-    'ê': 'e',
-    'ë': 'e',
-    'í': 'i',
-    'ï': 'i',
-    'ó': 'o',
-    'ô': 'o',
-    'õ': 'o',
-    'ö': 'o',
-    'ú': 'u',
-    'ü': 'u',
-    'ç': 'c',
-  };
-  return query.toLowerCase().trim().replaceAllMapped(
-    RegExp('[áàãâäéêëíïóôõöúüç]'),
-    (match) => accents[match[0]]!,
-  );
-}
+const _vaultAccents = {
+  'á': 'a',
+  'à': 'a',
+  'ã': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'í': 'i',
+  'ì': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ó': 'o',
+  'ò': 'o',
+  'ô': 'o',
+  'õ': 'o',
+  'ö': 'o',
+  'ú': 'u',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ç': 'c',
+  'ñ': 'n',
+  'ý': 'y',
+};
+final _vaultAccentPattern = RegExp('[${_vaultAccents.keys.join()}]');
+final _vaultCombiningMarks = RegExp(r'[\u0300-\u036f]');
+
+String normalizeVaultQuery(String query) => query
+    .toLowerCase()
+    .trim()
+    .replaceAll(_vaultCombiningMarks, '')
+    .replaceAllMapped(_vaultAccentPattern, (match) => _vaultAccents[match[0]]!);
 
 String accountIdentifier(
   AccountFields fields,

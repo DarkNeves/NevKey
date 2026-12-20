@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design_system/nev_credential.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
+import '../../core/design_system/nev_scroll_edges.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../core/platform/vault_clipboard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_editor.dart';
+import 'service_appearance.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
 import 'vault_controller.dart';
@@ -25,12 +27,16 @@ class AccountDetail extends StatefulWidget {
     required this.accountId,
     required this.clipboardSeconds,
     required this.onFeedback,
+    required this.paletteFor,
+    this.masked = false,
   });
 
   final VaultController controller;
   final int accountId;
   final int clipboardSeconds;
   final Future<void> Function() onFeedback;
+  final NevCredentialPalette? Function(ServiceAppearance) paletteFor;
+  final bool masked;
 
   @override
   State<AccountDetail> createState() => _AccountDetailState();
@@ -39,6 +45,14 @@ class AccountDetail extends StatefulWidget {
 class _AccountDetailState extends State<AccountDetail> {
   final _revealed = <Object>{};
   bool _writing = false;
+
+  @override
+  void didUpdateWidget(AccountDetail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.masked || oldWidget.accountId != widget.accountId) {
+      _revealed.clear();
+    }
+  }
 
   Future<void> _copy(String value, String notice) async {
     final strings = AppLocalizations.of(context);
@@ -142,6 +156,13 @@ class _AccountDetailState extends State<AccountDetail> {
       final account = widget.controller.byId(widget.accountId);
       if (account == null) return const SizedBox.shrink();
       final fields = account.fields;
+      final palette = context.visual.serviceColors
+          ? widget.paletteFor(account.appearance)
+          : null;
+      final tones =
+          (palette ?? NevCredentialPalette.fromSeed(context.visual.seed)).stops(
+            context.visual.vividGradient,
+          );
       final strings = AppLocalizations.of(context);
       final dates = MaterialLocalizations.of(context);
       final details = {
@@ -260,6 +281,7 @@ class _AccountDetailState extends State<AccountDetail> {
       );
       return NevCredentialSurface(
         key: const ValueKey('nev-overlay-card'),
+        palette: palette,
         child: Padding(
           padding: EdgeInsets.all(
             context.visual.compactCards ? NevSpace.md : NevSpace.lg,
@@ -270,21 +292,30 @@ class _AccountDetailState extends State<AccountDetail> {
                   size.maxHeight < 310 ||
                   MediaQuery.textScalerOf(context).scale(14) > 20;
               if (together) {
-                return SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: NevSpace.md,
-                    children: [heading, content, actions],
+                return NevScrollEdges(
+                  surface: tones.first,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: NevSpace.md,
+                      children: [heading, content, actions],
+                    ),
                   ),
                 );
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
                 spacing: NevSpace.md,
                 children: [
                   heading,
-                  Flexible(child: SingleChildScrollView(child: content)),
+                  Expanded(
+                    child: NevScrollEdges(
+                      surface: tones[1],
+                      footer: true,
+                      footerSurface: tones.last,
+                      child: SingleChildScrollView(child: content),
+                    ),
+                  ),
                   actions,
                 ],
               );
@@ -393,6 +424,7 @@ class _AccountDetailState extends State<AccountDetail> {
             ),
             if (secret)
               NevCredentialAction(
+                auxiliary: true,
                 label: id is VaultField
                     ? (revealed ? strings.hidePassword : strings.showPassword)
                     : (revealed
@@ -408,6 +440,7 @@ class _AccountDetailState extends State<AccountDetail> {
                 icon: revealed ? NevIcons.eyeOff : NevIcons.eye,
               ),
             NevCredentialAction(
+              auxiliary: true,
               label: copyLabel,
               onPressed: () => _copy(value, notice),
               icon: NevIcons.copy,

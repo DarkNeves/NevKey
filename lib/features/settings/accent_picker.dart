@@ -245,9 +245,7 @@ class _AccentPickerState extends State<AccentPicker> {
                             ? NevIcon(
                                 NevIcons.check,
                                 size: 19,
-                                color: accent.color.computeLuminance() > .28
-                                    ? Colors.black
-                                    : Colors.white,
+                                color: nevAccentInk(accent.color),
                               )
                             : null,
                       ),
@@ -320,7 +318,7 @@ class _AccentPickerState extends State<AccentPicker> {
                   title: strings.colorPreview,
                   trailing: CircleAvatar(
                     radius: NevSpace.sm,
-                    backgroundColor: context.palette.primary,
+                    backgroundColor: context.solidAccent,
                   ),
                 ),
               ),

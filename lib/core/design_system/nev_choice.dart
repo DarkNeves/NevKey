@@ -39,11 +39,9 @@ class NevChoice extends StatelessWidget {
           curve: context.tokens.curve,
           decoration: BoxDecoration(
             borderRadius: radius,
-            color: selected ? palette.primaryContainer : context.tokens.panel,
+            color: selected ? context.solidAccent : context.tokens.panel,
             border: Border.all(
-              color: selected
-                  ? palette.primary.withValues(alpha: .52)
-                  : context.tokens.line,
+              color: selected ? context.solidAccent : context.tokens.line,
             ),
           ),
           child: Material(
@@ -67,7 +65,7 @@ class NevChoice extends StatelessWidget {
                             icon,
                             size: compact ? NevSize.iconSmall : NevSize.icon,
                             color: selected
-                                ? palette.primary
+                                ? context.onSolidAccent
                                 : palette.onSurfaceVariant,
                           ),
                         Text(
@@ -75,7 +73,7 @@ class NevChoice extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: context.type.labelMedium?.copyWith(
                             color: selected
-                                ? palette.onPrimaryContainer
+                                ? context.onSolidAccent
                                 : palette.onSurface,
                             fontWeight: selected
                                 ? FontWeight.w800

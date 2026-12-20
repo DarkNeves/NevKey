@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 09 · 0.9.0-dev.1+11
+
+- O ponto de restauração `nevkey-pre-etapa-09` aponta para `9293ea9`. O Flutter Analyze concluiu sem apontamentos. A suíte local registrou 46 testes aprovados. A consulta real à Amazon ficou fora desta rodada local.
+- Os testes de widget com dados fictícios verificaram altura constante, volta circular e mascaramento no carrossel, ordem e filtros, painel de serviços e busca retomada, teclado, texto ampliado, movimento reduzido, quatro modos de aparência e restauração das preferências visuais. A regressão de persistência e segurança incluiu leitura e restauração dos formatos existentes.
+- A borda usa pintura direta de gradiente no próprio viewport, em substituição ao filtro da Etapa 08. O fundo abstrato tem pintura independente e uma versão estática. Os testes físicos, visuais e de desempenho desta etapa ficaram reservados ao proprietário, conforme solicitado.
+- O APK ARM64 foi compilado, alinhado e assinado localmente. O manifesto declara `br.com.nevkey`, versão `0.9.0-dev.1` e código `11`, com as mesmas permissões da Etapa 08. O certificado corresponde ao da instalação verificada na etapa anterior. O SHA-256 do APK é `bf96b8f61a91aa92e43599f948a78771c6bfbd3a31867c2e2949792bdfd29191`.
+
 ## Etapa 08 · 0.8.0-dev.1+10
 
 ### Escopo e decisões

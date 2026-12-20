@@ -4,35 +4,53 @@ import 'nev_icons.dart';
 import 'nev_interaction.dart';
 import 'nevkey_theme.dart';
 
-class NevCredentialSurface extends StatelessWidget {
-  const NevCredentialSurface({super.key, required this.child});
+class NevCredentialPalette {
+  const NevCredentialPalette(this.top, this.middle, this.bottom);
 
-  final Widget child;
-  static const ink = Color(0xfffbfcff);
-  static const mutedInk = Color(0xffe8efff);
-  static const fieldFill = Color(0x12ffffff);
+  factory NevCredentialPalette.fromSeed(Color seed) {
+    return NevCredentialPalette(
+      Color.lerp(seed, Colors.white, .10)!,
+      Color.lerp(seed, const Color(0xff101725), .30)!,
+      Color.lerp(seed, const Color(0xff101725), .63)!,
+    );
+  }
+
+  final Color top;
+  final Color middle;
+  final Color bottom;
+
+  List<Color> stops(bool vivid) => [
+    _backing(vivid ? top : Color.lerp(top, middle, .48)!),
+    _backing(middle),
+    _backing(vivid ? bottom : Color.lerp(bottom, middle, .48)!),
+  ];
 
   static Color _backing(Color color) {
-    while (Color.alphaBlend(fieldFill, color).computeLuminance() > .161) {
+    while (Color.alphaBlend(
+          NevCredentialSurface.fieldFill,
+          color,
+        ).computeLuminance() >
+        .145) {
       color = Color.lerp(color, const Color(0xff0b1423), .16)!;
     }
     return color;
   }
+}
+
+class NevCredentialSurface extends StatelessWidget {
+  const NevCredentialSurface({super.key, required this.child, this.palette});
+
+  final Widget child;
+  final NevCredentialPalette? palette;
+  static const ink = Color(0xfffbfcff);
+  static const mutedInk = Color(0xffe8efff);
+  static const fieldFill = Color(0x12ffffff);
 
   @override
   Widget build(BuildContext context) {
     final options = context.visual;
-    final seed = options.seed;
-    final top = _backing(
-      Color.lerp(seed, Colors.white, options.vividGradient ? .10 : .025)!,
-    );
-    final bottom = _backing(
-      Color.lerp(
-        seed,
-        const Color(0xff0b1423),
-        options.vividGradient ? .65 : .36,
-      )!,
-    );
+    final colors = (palette ?? NevCredentialPalette.fromSeed(options.seed))
+        .stops(options.vividGradient);
     return ClipRRect(
       borderRadius: BorderRadius.circular(context.tokens.modalRadius),
       child: DecoratedBox(
@@ -40,7 +58,8 @@ class NevCredentialSurface extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [top, bottom],
+            colors: colors,
+            stops: const [0, .51, 1],
           ),
         ),
         child: DefaultTextStyle.merge(
@@ -60,6 +79,7 @@ class NevCredentialAction extends StatelessWidget {
     required this.onPressed,
     this.selected = false,
     this.destructive = false,
+    this.auxiliary = false,
   });
 
   final String label;
@@ -67,30 +87,35 @@ class NevCredentialAction extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool selected;
   final bool destructive;
+  final bool auxiliary;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected ? true : null,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected
-            ? const Color(0x29ffffff)
-            : NevCredentialSurface.fieldFill,
-      ),
+  Widget build(BuildContext context) {
+    final fill = selected
+        ? const Color(0x29ffffff)
+        : NevCredentialSurface.fieldFill;
+    final ink = onPressed == null
+        ? const Color(0x80ffffff)
+        : destructive
+        ? const Color(0xffffd8d7)
+        : NevCredentialSurface.ink;
+    return Semantics(
+      selected: selected ? true : null,
       child: NevIconButton(
         tooltip: label,
         onPressed: onPressed,
-        icon: NevIcon(
-          icon,
-          size: NevSize.icon,
-          color: onPressed == null
-              ? const Color(0x80ffffff)
-              : destructive
-              ? const Color(0xffffd8d7)
-              : NevCredentialSurface.ink,
+        icon: DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
+          child: SizedBox.square(
+            dimension: auxiliary ? NevSize.credentialAssist : NevSize.touch,
+            child: NevIcon(
+              icon,
+              size: auxiliary ? NevSize.iconSmall : NevSize.icon,
+              color: ink,
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

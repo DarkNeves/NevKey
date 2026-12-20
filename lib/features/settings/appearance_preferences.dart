@@ -18,16 +18,24 @@ class AppearancePreferences extends ChangeNotifier {
   static const gradientKey = 'appearance.vividGradient';
   static const densityKey = 'appearance.compactCards';
   static const glassKey = 'appearance.reduceGlass';
+  static const serviceColorsKey = 'appearance.serviceColors';
+  static const backdropKey = 'appearance.animatedBackdrop';
 
   NevVisualOptions get visualOptions => NevVisualOptions(
     vividGradient: _store.getBool(gradientKey) ?? true,
     compactCards: _store.getBool(densityKey) ?? false,
     reduceGlass: _store.getBool(glassKey) ?? false,
+    serviceColors: _store.getBool(serviceColorsKey) ?? true,
+    animatedBackdrop: _store.getBool(backdropKey) ?? true,
   );
 
   Future<void> setGradient(bool value) => _setVisual(gradientKey, value);
   Future<void> setDensity(bool value) => _setVisual(densityKey, value);
   Future<void> setReducedGlass(bool value) => _setVisual(glassKey, value);
+  Future<void> setServiceColors(bool value) =>
+      _setVisual(serviceColorsKey, value);
+  Future<void> setAnimatedBackdrop(bool value) =>
+      _setVisual(backdropKey, value);
 
   Future<void> _setVisual(String key, bool value) async {
     await _store.setBool(key, value);
@@ -43,6 +51,8 @@ class AppearancePreferences extends ChangeNotifier {
       gradientKey,
       densityKey,
       glassKey,
+      serviceColorsKey,
+      backdropKey,
     ]) {
       await _store.remove(key);
     }

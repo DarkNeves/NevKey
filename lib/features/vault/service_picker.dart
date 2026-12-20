@@ -1,26 +1,21 @@
-import '../../core/design_system/nev_interaction.dart';
-
-import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
-
-import 'dart:math' as math;
-
 import '../../core/design_system/nev_controls.dart';
+import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_interaction.dart';
+import '../../core/design_system/nev_scroll_edges.dart';
 import '../../core/design_system/nevkey_theme.dart';
-import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'service_catalog.dart';
-import 'vault_account.dart';
 import 'vault_widgets.dart';
 
 typedef ServiceSelection = ({CatalogService? service, String customName});
 
 class ServicePicker extends StatefulWidget {
-  const ServicePicker({super.key, this.onSelect});
+  const ServicePicker({super.key, required this.onSelect});
 
-  final Future<bool?> Function(BuildContext, ServiceSelection)? onSelect;
+  final Future<bool?> Function(BuildContext, ServiceSelection) onSelect;
 
   @override
   State<ServicePicker> createState() => _ServicePickerState();
@@ -28,21 +23,16 @@ class ServicePicker extends StatefulWidget {
 
 class _ServicePickerState extends State<ServicePicker> {
   final _search = TextEditingController();
+  final _scroll = ScrollController();
   bool _opening = false;
 
   Future<void> _select(ServiceSelection value) async {
-    final open = widget.onSelect;
-    if (open == null) {
-      Navigator.of(context).pop(value);
-      return;
-    }
     if (_opening) return;
     _opening = true;
+    FocusManager.instance.primaryFocus?.unfocus();
     try {
-      final saved = await open(context, value);
-      if (mounted &&
-          saved == true &&
-          ModalRoute.of(context)?.isCurrent == true) {
+      final saved = await widget.onSelect(context, value);
+      if (mounted && saved == true && ModalRoute.isCurrentOf(context) == true) {
         Navigator.of(context).pop(true);
       }
     } finally {
@@ -53,6 +43,7 @@ class _ServicePickerState extends State<ServicePicker> {
   @override
   void dispose() {
     _search.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -60,133 +51,122 @@ class _ServicePickerState extends State<ServicePicker> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final options = ServiceCatalog.search(_search.text).toList();
-    return FeaturePage(
-      title: strings.chooseService,
-      child: LayoutBuilder(
-        builder: (context, viewport) {
-          final margin = math.max(
-            NevSize.pageInset(viewport.maxWidth),
-            (viewport.maxWidth - NevSize.contentMax) / 2,
-          );
-          return CustomScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  margin,
-                  MediaQuery.paddingOf(context).top + NevSpace.section,
-                  margin,
-                  0,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    Text(
-                      strings.chooseServiceSubtitle,
-                      style: context.type.bodyLarge?.copyWith(
-                        color: context.palette.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: NevSpace.lg),
-                    NevField(
-                      fieldKey: const ValueKey('service-search'),
-                      controller: _search,
-                      label: strings.searchServices,
-                      icon: NevIcons.search,
-                      compact: true,
-                      onChanged: (_) => setState(() {}),
-                      trailing: _search.text.isEmpty
-                          ? null
-                          : NevIconButton(
-                              tooltip: strings.clearSearch,
-                              onPressed: () => setState(_search.clear),
-                              icon: const NevIcon(
-                                NevIcons.x,
-                                size: NevSize.icon,
-                              ),
-                            ),
-                    ),
-                    const SizedBox(height: NevSpace.md),
-                    _ServiceTile(
-                      label: strings.customService,
-                      subtitle: strings.customServiceSubtitle,
-                      category: AccountCategory.other,
-                      onTap: () => _select((
-                        service: null,
-                        customName: _search.text.trim(),
-                      )),
-                    ),
-                    const SizedBox(height: NevSpace.xl),
-                    SectionTitle(
-                      options.isEmpty
-                          ? strings.noServices
-                          : strings.popularServices,
-                    ),
-                    const SizedBox(height: 8),
-                    if (options.isEmpty) DemoNotice(strings.noServicesBody),
-                  ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: NevSpace.xl),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.chooseService,
+                    style: context.type.titleLarge,
+                  ),
                 ),
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  margin,
-                  0,
-                  margin,
-                  MediaQuery.paddingOf(context).bottom + NevSpace.section,
-                ),
-                sliver: SliverList.builder(
-                  itemCount: options.length,
-                  itemBuilder: (context, index) {
-                    final service = options[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: NevSpace.sm),
-                      child: _ServiceTile(
-                        label: service.name,
-                        subtitle: strings.categoryLabel(service.category),
-                        category: service.category,
-                        serviceId: service.id,
-                        onTap: () =>
-                            _select((service: service, customName: '')),
-                      ),
-                    );
-                  },
-                ),
+              NevIconButton(
+                tooltip: strings.close,
+                onPressed: () => Navigator.maybePop(context),
+                icon: const NevIcon(NevIcons.x),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        ),
+        Expanded(
+          child: NevScrollEdges(
+            footer: true,
+            surface: context.tokens.panel,
+            child: CustomScrollView(
+              controller: _scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    NevSpace.xl,
+                    NevSpace.md,
+                    NevSpace.xl,
+                    NevSpace.sm,
+                  ),
+                  sliver: SliverList.list(
+                    children: [
+                      NevField(
+                        fieldKey: const ValueKey('service-search'),
+                        controller: _search,
+                        label: strings.searchServices,
+                        icon: NevIcons.search,
+                        compact: true,
+                        onChanged: (_) => setState(() {}),
+                        trailing: _search.text.isEmpty
+                            ? null
+                            : NevIconButton(
+                                tooltip: strings.clearSearch,
+                                onPressed: () => setState(_search.clear),
+                                icon: const NevIcon(NevIcons.x),
+                              ),
+                      ),
+                      const SizedBox(height: NevSpace.md),
+                      NevAction(
+                        label: strings.customService,
+                        icon: NevIcons.plus,
+                        tone: NevActionTone.accent,
+                        onTap: () => _select((
+                          service: null,
+                          customName: _search.text.trim(),
+                        )),
+                      ),
+                      const SizedBox(height: NevSpace.section),
+                      SectionTitle(strings.popularServices),
+                      if (options.isEmpty) ...[
+                        const SizedBox(height: NevSpace.sm),
+                        DemoNotice(strings.noServices),
+                      ],
+                    ],
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    NevSpace.xl,
+                    0,
+                    NevSpace.xl,
+                    NevSpace.section,
+                  ),
+                  sliver: SliverList.builder(
+                    itemCount: options.length,
+                    itemBuilder: (context, index) {
+                      final service = options[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: NevSpace.sm),
+                        child: Panel(
+                          padding: EdgeInsets.zero,
+                          child: NevListRow(
+                            title: service.name,
+                            subtitle: strings.categoryLabel(service.category),
+                            onTap: () =>
+                                _select((service: service, customName: '')),
+                            leading: ServiceBadge(
+                              category: service.category,
+                              serviceId: service.id,
+                              size: 40,
+                            ),
+                            trailing: NevIcon(
+                              NevIcons.chevronRight,
+                              size: NevSize.iconSmall,
+                              color: context.palette.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
-}
-
-class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({
-    required this.label,
-    required this.subtitle,
-    required this.category,
-    required this.onTap,
-    this.serviceId,
-  });
-
-  final String label;
-  final String subtitle;
-  final AccountCategory category;
-  final VoidCallback onTap;
-  final String? serviceId;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    padding: EdgeInsets.zero,
-    child: NevListRow(
-      title: label,
-      subtitle: subtitle,
-      onTap: onTap,
-      leading: ServiceBadge(category: category, serviceId: serviceId, size: 40),
-      trailing: NevIcon(
-        serviceId == null ? NevIcons.plus : NevIcons.chevronRight,
-        size: NevSize.iconSmall,
-        color: context.palette.onSurfaceVariant,
-      ),
-    ),
-  );
 }

@@ -202,7 +202,8 @@ class NevToggleRow extends StatelessWidget {
             child: CupertinoSwitch(
               value: value,
               onChanged: onChanged,
-              activeTrackColor: context.palette.primary,
+              activeTrackColor: context.solidAccent,
+              thumbColor: value ? context.onSolidAccent : null,
               inactiveTrackColor: context.tokens.line,
               focusColor: context.palette.primary,
             ),

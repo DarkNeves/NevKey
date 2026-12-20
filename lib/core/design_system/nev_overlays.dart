@@ -9,6 +9,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'components.dart';
 import 'nev_icons.dart';
 import 'nev_interaction.dart';
+import 'nev_scroll_edges.dart';
 import 'nevkey_theme.dart';
 
 Future<T?> showNevOverlay<T>(
@@ -16,6 +17,7 @@ Future<T?> showNevOverlay<T>(
   required WidgetBuilder builder,
   bool dismissible = true,
   bool sheet = false,
+  double? sheetFraction,
   bool fullWidth = false,
 }) {
   final duration = context.motion;
@@ -39,6 +41,7 @@ Future<T?> showNevOverlay<T>(
         duration: duration,
         curve: curve,
         sheet: sheet,
+        sheetFraction: sheetFraction,
         fullWidth: fullWidth,
         builder: builder,
       ),
@@ -82,6 +85,7 @@ class _OverlayFrame extends StatefulWidget {
     required this.duration,
     required this.curve,
     required this.sheet,
+    required this.sheetFraction,
     required this.fullWidth,
     required this.builder,
   });
@@ -90,6 +94,7 @@ class _OverlayFrame extends StatefulWidget {
   final Duration duration;
   final Curve curve;
   final bool sheet;
+  final double? sheetFraction;
   final bool fullWidth;
   final WidgetBuilder builder;
 
@@ -213,6 +218,9 @@ class _OverlayFrameState extends State<_OverlayFrame>
           animation: Listenable.merge([widget.progress, widget.covered, _drag]),
           child: _SheetSurface(
             key: _sheetKey,
+            height: widget.sheetFraction == null
+                ? null
+                : available * (insets.bottom > 0 ? 1 : widget.sheetFraction!),
             onDragDown: (_) {
               if (!_committed) {
                 _dragExtent = _sheetKey.currentContext?.size?.height;
@@ -291,7 +299,10 @@ class _NevScrim extends StatelessWidget {
       color: Colors.black.withValues(alpha: darkness * progress),
       child: const SizedBox.expand(),
     );
-    if (!blur || context.visual.reduceGlass || progress <= 0) {
+    if (!blur ||
+        context.visual.reduceGlass ||
+        MediaQuery.highContrastOf(context) ||
+        progress <= 0) {
       return IgnorePointer(child: shade);
     }
     final sigma = (progress * 4).ceil().clamp(1, 4) * 1.3;
@@ -310,6 +321,7 @@ class _NevScrim extends StatelessWidget {
 class _SheetSurface extends StatelessWidget {
   const _SheetSurface({
     super.key,
+    this.height,
     required this.child,
     required this.onDragDown,
     required this.onDragUpdate,
@@ -317,6 +329,7 @@ class _SheetSurface extends StatelessWidget {
     required this.onDragCancel,
   });
   final Widget child;
+  final double? height;
   final GestureDragDownCallback onDragDown;
   final GestureDragUpdateCallback onDragUpdate;
   final GestureDragEndCallback onDragEnd;
@@ -332,8 +345,12 @@ class _SheetSurface extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: NevSize.sheetMax),
       child: SizedBox(
         width: double.infinity,
+        height: height,
         child: Material(
-          color: context.tokens.panel,
+          color:
+              context.visual.reduceGlass || MediaQuery.highContrastOf(context)
+              ? context.tokens.panel
+              : context.tokens.glass,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -350,8 +367,8 @@ class _SheetSurface extends StatelessWidget {
                   onVerticalDragUpdate: onDragUpdate,
                   onVerticalDragEnd: onDragEnd,
                   onVerticalDragCancel: onDragCancel,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: NevSpace.md),
+                  child: SizedBox(
+                    height: NevSize.touch,
                     child: Align(
                       child: Container(
                         width: NevSize.sheetHandleWidth,
@@ -563,7 +580,13 @@ class NevDialog extends StatelessWidget {
             if (scrollTogether)
               content
             else
-              Flexible(child: SingleChildScrollView(child: content)),
+              Flexible(
+                child: NevScrollEdges(
+                  footer: actionBar != null || actions.isNotEmpty,
+                  surface: context.tokens.panel,
+                  child: SingleChildScrollView(child: content),
+                ),
+              ),
             if (actionBar != null || actions.isNotEmpty) ...[
               const SizedBox(height: NevSpace.md),
               actionBar ??
@@ -614,10 +637,19 @@ Future<T?> pickNevOption<T>(
                 title: option.label,
                 leading: leading?.call(option.value),
                 trailing: option.value == selected
-                    ? NevIcon(
-                        NevIcons.check,
-                        size: NevSize.icon,
-                        color: context.palette.primary,
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: context.solidAccent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox.square(
+                          dimension: NevSize.iconLarge,
+                          child: NevIcon(
+                            NevIcons.check,
+                            size: NevSize.iconSmall,
+                            color: context.onSolidAccent,
+                          ),
+                        ),
                       )
                     : null,
                 onTap: () => Navigator.pop(context, option.value),
@@ -647,9 +679,12 @@ Future<T?> pickNevOption<T>(
           ),
         );
         if (compact) {
-          return ListView(
-            shrinkWrap: true,
-            children: [header, ...rows, cancel],
+          return NevScrollEdges(
+            surface: context.tokens.panel,
+            child: ListView(
+              shrinkWrap: true,
+              children: [header, ...rows, cancel],
+            ),
           );
         }
         return Column(
@@ -658,10 +693,14 @@ Future<T?> pickNevOption<T>(
           children: [
             header,
             Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(horizontal: NevSpace.sm),
-                children: rows,
+              child: NevScrollEdges(
+                surface: context.tokens.panel,
+                footer: true,
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.all(NevSpace.sm),
+                  children: rows,
+                ),
               ),
             ),
             cancel,

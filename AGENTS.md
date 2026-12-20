@@ -12,7 +12,8 @@
 - Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 - Use `NevFormSections` para o espaçamento externo contínuo dos formulários. Use `NevScrollBehavior` como fonte da inércia e dos limites elásticos. Preserve a identidade dos campos focados durante reconstruções e transfira a posição e a velocidade do gesto ao encerrar um painel inferior.
-- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, restrinja o detalhe a uma conta central e use somente dados públicos do catálogo nas prévias laterais. Use a superfície de credencial para o detalhe, com ações iconográficas semânticas, e conserve as superfícies neutras da listagem. Retire conteúdos revelados no início do deslocamento e ao bloquear.
+- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, restrinja o detalhe a uma conta central com dimensões comuns e use somente dados públicos do catálogo nas prévias laterais. Use a superfície de credencial para o detalhe, com ações iconográficas semânticas e alvo de toque preservado. Retire conteúdos revelados no início do deslocamento e ao bloquear.
+- Derive lista e carrossel da mesma ordem alfabética filtrada. Use acento sólido com texto de contraste nas ações e seleções. Use `NevScrollEdges` junto aos controles fixos e o painel inferior compartilhado para o catálogo. Pause o fundo do Cofre fora do destino ativo e em segundo plano.
 
 ## Design system e revisão de interface
 

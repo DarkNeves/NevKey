@@ -68,6 +68,9 @@ class ServiceBadge extends StatelessWidget {
   final ServiceAppearance appearance;
   final double size;
 
+  static ImageProvider imageProvider(LogoImage image) =>
+      ResizeImage(MemoryImage(image.bytes), width: LogoImage.maxEdge);
+
   @override
   Widget build(BuildContext context) {
     final markId = switch (appearance.logo.source) {
@@ -98,11 +101,7 @@ class ServiceBadge extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(size * .22),
               child: image != null
-                  ? Image.memory(
-                      image.bytes,
-                      fit: BoxFit.contain,
-                      cacheWidth: LogoImage.maxEdge,
-                    )
+                  ? Image(image: imageProvider(image), fit: BoxFit.contain)
                   : mark?.assetExtension == 'png'
                   ? Image.asset(
                       'assets/brands/$markId.png',

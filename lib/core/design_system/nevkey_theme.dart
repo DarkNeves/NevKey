@@ -17,6 +17,11 @@ abstract final class NevSize {
   static const double entryMark = 90;
   static const double carouselInset = 12;
   static const double carouselPeek = .88;
+  static const double credentialHeight = 488;
+  static const double credentialCompactHeight = 448;
+  static const double credentialAssist = 32;
+  static const double edgeFade = 28;
+  static const double serviceSheetFraction = .88;
   static const iconSmall = 16.0;
   static const icon = 20.0;
   static const iconLarge = 24.0;
@@ -24,6 +29,7 @@ abstract final class NevSize {
   static const action = 52.0;
   static const contentMax = 760.0;
   static const dockMax = 352.0;
+  static const dockClearance = 84.0;
   static const railAt = 720.0;
   static const railExpandedAt = 1060.0;
   static const dialogMax = 496.0;
@@ -47,6 +53,8 @@ abstract final class NevMotion {
   static const feedback = Duration(milliseconds: 110);
   static const themeChange = Duration(milliseconds: 200);
   static const resultNotice = Duration(seconds: 3);
+  static const ambientCycle = Duration(seconds: 49);
+  static const ambientFrame = Duration(milliseconds: 42);
   static const pageOrigin = Offset(.018, .008);
   static const pageForward = Offset(.09, 0);
   static const pageUnder = Offset(-.032, 0);
@@ -149,12 +157,16 @@ class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
     this.vividGradient = true,
     this.compactCards = false,
     this.reduceGlass = false,
+    this.serviceColors = true,
+    this.animatedBackdrop = true,
   });
 
   final Color seed;
   final bool vividGradient;
   final bool compactCards;
   final bool reduceGlass;
+  final bool serviceColors;
+  final bool animatedBackdrop;
 
   @override
   NevVisualOptions copyWith({Color? seed}) => NevVisualOptions(
@@ -162,6 +174,8 @@ class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
     vividGradient: vividGradient,
     compactCards: compactCards,
     reduceGlass: reduceGlass,
+    serviceColors: serviceColors,
+    animatedBackdrop: animatedBackdrop,
   );
 
   @override
@@ -176,6 +190,8 @@ extension NevKeyThemeContext on BuildContext {
   NevVisualOptions get visual =>
       Theme.of(this).extension<NevVisualOptions>() ?? const NevVisualOptions();
   ColorScheme get palette => Theme.of(this).colorScheme;
+  Color get solidAccent => visual.seed;
+  Color get onSolidAccent => nevAccentInk(solidAccent);
   TextTheme get type => Theme.of(this).textTheme;
   Duration get motion =>
       MediaQuery.disableAnimationsOf(this) ? Duration.zero : tokens.motion;
@@ -346,8 +362,8 @@ abstract final class NevKeyTheme {
       chipTheme: theme.chipTheme.copyWith(
         side: BorderSide(color: line),
         backgroundColor: tokens.panel,
-        selectedColor: scheme.primaryContainer,
-        secondarySelectedColor: scheme.primaryContainer,
+        selectedColor: seed,
+        secondarySelectedColor: seed,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
@@ -357,14 +373,14 @@ abstract final class NevKeyTheme {
           (states) => states.contains(WidgetState.disabled)
               ? null
               : states.contains(WidgetState.selected)
-              ? scheme.onPrimary
+              ? nevAccentInk(seed)
               : scheme.onSurfaceVariant,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? null
               : states.contains(WidgetState.selected)
-              ? scheme.primary
+              ? seed
               : tokens.panel,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
@@ -375,8 +391,8 @@ abstract final class NevKeyTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.transparent,
         useIndicator: true,
-        indicatorColor: scheme.primaryContainer,
-        selectedIconTheme: IconThemeData(color: scheme.primary),
+        indicatorColor: seed,
+        selectedIconTheme: IconThemeData(color: nevAccentInk(seed)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: tokens.panel,
@@ -388,6 +404,9 @@ abstract final class NevKeyTheme {
     );
   }
 }
+
+Color nevAccentInk(Color fill) =>
+    fill.computeLuminance() > .179 ? Colors.black : Colors.white;
 
 Color _accessibleAccent(Color seed, bool dark) {
   final target = dark ? Colors.white : Colors.black;

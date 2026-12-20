@@ -14,9 +14,9 @@ O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keys
 
 ## Composição da interface
 
-O shell reúne Cofre, Gerador e Configurações. A cápsula calcula sua posição compartilhada de seleção de forma independente da transição da aba. O Cofre usa a mesma fonte de dados para busca, filtros e acesso rápido. Os registros apresentados como favoritos na faixa de acesso rápido ficam fora da listagem abaixo.
+O shell reúne Cofre, Gerador e Configurações. A cápsula calcula sua posição compartilhada de seleção de forma independente da transição da aba. O Cofre agrupa em memória os resultados de busca e filtros por inicial do serviço, com a mesma ordem no carrossel circular. A pintura isolada do fundo do Cofre pausa quando a aba, a rota ou o estado de primeiro plano mudam.
 
-Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A sobreposição no topo produz o único desfoque de tela e inclui as superfícies anteriores na amostra. Seletores usam um painel inferior com gesto no puxador. O componente de autenticação recebe o estado da sessão, o progresso da leitura e os controles de autenticação.
+Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A sobreposição no topo produz o único desfoque de tela e inclui as superfícies anteriores na amostra. Seletores e o catálogo usam um painel inferior com gesto no puxador. A rota do editor mantém o painel montado abaixo dela. Bordas de rolagem são gradientes pintados em faixas restritas à área rolável. O componente de autenticação recebe o estado da sessão, o progresso da leitura e os controles de autenticação.
 
 ## Persistência e migrações
 
@@ -36,6 +36,8 @@ Ao bloquear, a chave e o controller são descartados e o MaterialApp monta uma p
 `ServiceCatalog` resolve identificadores explícitos, nomes, aliases e domínios por igualdade e sufixo DNS delimitado. Sinais conflitantes deixam o ícone genérico disponível. A resolução de contas existentes é sob demanda e inteiramente local. `ServiceBadge` aplica as opções do editor e o fallback sem armazenar resultado em preferências ou arquivos externos. As origens públicas e condições de uso ficam em `assets/brands/SOURCES.json`.
 
 O editor oferece associação automática, escolha de marca do catálogo, imagem da galeria e ícone genérico. O seletor Android devolve apenas PNG de tamanho controlado ao editor da sessão atual. Uma ação explícita confirma o uso da imagem antes da gravação. O payload v4 cifra as associações e deduplica imagens de bytes iguais em cada instantâneo e backup. Imagens deixadas sem referência saem da próxima gravação. O reaproveitamento automático de resultados de descoberta é restrito ao mesmo domínio público.
+
+As cores da credencial vêm do catálogo ou de uma amostra reduzida dos pixels de imagens já presentes na sessão. O carrossel prepara a conta central e vizinhas quando assentado, aplica resultados estáveis durante o gesto e descarta suas referências ao fechar. Prévia lateral usa somente identidade pública do catálogo. A ausência de uma amostra confiável segue para a marca conhecida ou o acento do aplicativo.
 
 ### Consulta externa opcional
 

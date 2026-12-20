@@ -1,7 +1,7 @@
 name: nevkey
 description: Fundação Android do cofre digital offline NevKey.
 publish_to: none
-version: 0.8.0-dev.1+10
+version: 0.9.0-dev.1+11
 
 environment:
   sdk: ^3.14.2
@@ -29,7 +29,7 @@ flutter:
   generate: true
   uses-material-design: true
   shaders:
-    - assets/shaders/nev_scroll_edge.frag
+    - assets/shaders/nev_vault_aurora.frag
   assets:
     - assets/fonts/Manrope-OFL.txt
     - assets/icons/

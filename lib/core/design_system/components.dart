@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/core/design_system/nev_icons.dart';
 
 import 'nevkey_theme.dart';
+import 'nev_scroll_edges.dart';
 
 class NevFormSections extends StatelessWidget {
   const NevFormSections({super.key, required this.children});
@@ -19,31 +20,35 @@ class NevFormSections extends StatelessWidget {
 }
 
 class ScreenBody extends StatelessWidget {
-  const ScreenBody({super.key, required this.children});
+  const ScreenBody({super.key, required this.children, this.edges = false});
   final List<Widget> children;
+  final bool edges;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => SingleChildScrollView(
-      primary: false,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(
-        NevSize.pageInset(constraints.maxWidth),
-        NevSpace.section,
-        NevSize.pageInset(constraints.maxWidth),
-        NevSpace.section + MediaQuery.paddingOf(context).bottom,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: NevSize.contentMax),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+  Widget build(BuildContext context) {
+    final content = LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          NevSize.pageInset(constraints.maxWidth),
+          NevSpace.section,
+          NevSize.pageInset(constraints.maxWidth),
+          NevSpace.section + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: NevSize.contentMax),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+    return edges ? NevScrollEdges(footer: true, child: content) : content;
+  }
 }
 
 class ScreenHeading extends StatelessWidget {
