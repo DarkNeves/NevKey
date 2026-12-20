@@ -49,16 +49,23 @@ enum NevIcons {
   gamepad2('gamepad-2'),
   messageCircle('message-circle'),
   shoppingBag('shopping-bag'),
-  lock('lock');
+  lock('lock'),
+  columns2('columns-2'),
+  rows2('rows-2'),
+  ellipsis('ellipsis');
 
   const NevIcons(this.asset);
   final String asset;
 }
 
 class NevIcon extends StatelessWidget {
-  const NevIcon(this.icon, {super.key, this.size, this.color});
+  const NevIcon(this.icon, {super.key, this.size, this.color})
+    : assetName = null;
+  const NevIcon.fromAsset(this.assetName, {super.key, this.size, this.color})
+    : icon = null;
 
-  final NevIcons icon;
+  final NevIcons? icon;
+  final String? assetName;
   final double? size;
   final Color? color;
 
@@ -73,7 +80,7 @@ class NevIcon extends StatelessWidget {
         widthFactor: 1,
         heightFactor: 1,
         child: SvgPicture.asset(
-          'assets/icons/${icon.asset}.svg',
+          'assets/icons/${assetName ?? icon!.asset}.svg',
           width: edge,
           height: edge,
           colorFilter: ColorFilter.mode(paint, BlendMode.srcIn),

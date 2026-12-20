@@ -12,6 +12,7 @@ import '../../core/design_system/nevkey_theme.dart';
 import '../../core/platform/logo_gallery.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'logo_discovery.dart';
+import 'logo_pickers.dart';
 import 'logo_image.dart';
 import 'service_appearance.dart';
 import 'service_catalog.dart';
@@ -93,12 +94,17 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
   }
 
   void _changed() {
-    _request?.cancel();
-    _request = null;
+    _cancelLookup();
     _attemptedHost = null;
     if (_host != _confirmedHost) _confirmedHost = null;
-    if (_fetching) setState(() => _fetching = false);
     _schedule();
+  }
+
+  void _cancelLookup() {
+    _settling?.cancel();
+    _request?.cancel();
+    _request = null;
+    if (_fetching) setState(() => _fetching = false);
   }
 
   void _schedule() {
@@ -221,7 +227,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
       website: _host,
     );
     if (!manual &&
-        (known != null ||
+        (ServiceCatalog.mark(known?.id)?.assetExtension != null ||
             _siteConflicts ||
             widget.logo.source != AccountLogoSource.automatic)) {
       return;
@@ -276,10 +282,12 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
   }
 
   Future<void> _pickLogo() async {
+    _cancelLookup();
     final strings = AppLocalizations.of(context);
     final choice = await pickNevOption<_LogoAction>(
       context,
       title: strings.serviceLogo,
+      waitForExit: true,
       selected: switch (widget.logo.source) {
         AccountLogoSource.automatic => _LogoAction.automatic,
         AccountLogoSource.catalog => _LogoAction.catalog,
@@ -303,23 +311,24 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
         _attemptedHost = null;
         _schedule();
       case _LogoAction.generic:
-        _changed();
-        widget.onLogo(const AccountLogo.generic());
+        final icon = await showNevOverlay<String>(
+          context,
+          sheet: true,
+          sheetFraction: .88,
+          builder: (_) => GenericIconPicker(initial: widget.logo.genericIcon),
+        );
+        if (mounted && icon != null) {
+          _changed();
+          widget.onLogo(AccountLogo.generic(icon));
+        }
       case _LogoAction.online:
         await _online(manual: true);
       case _LogoAction.catalog:
-        final picked = await pickNevOption<CatalogService>(
+        final picked = await showNevOverlay<CatalogService>(
           context,
-          title: strings.serviceLogoCatalog,
-          leading: (service) => ServiceBadge(
-            category: service.category,
-            serviceId: service.id,
-            size: 34,
-          ),
-          options: [
-            for (final service in ServiceCatalog.withLogos)
-              (value: service, label: service.name),
-          ],
+          sheet: true,
+          sheetFraction: .88,
+          builder: (_) => const LogoCatalogPicker(),
         );
         if (mounted && picked != null) {
           _changed();

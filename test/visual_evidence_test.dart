@@ -142,13 +142,13 @@ void main() {
         find.byKey(const ValueKey('custom-field-name')),
         'PIN fictício',
       );
+      await tap(find.text('OK'));
       await tester.enterText(
-        find.byKey(const ValueKey('custom-field-value')),
+        find.widgetWithText(TextFormField, 'PIN fictício'),
         'Teste-Visual-2026',
       );
       FocusManager.instance.primaryFocus?.unfocus();
       await capture('campo-personalizado');
-      await tap(find.text('Cancelar'));
     }
     await tap(findNevTooltip('Voltar'));
     await tester.tap(findNevTooltip('Fechar'));

@@ -5,7 +5,13 @@ import 'nev_interaction.dart';
 import 'nevkey_theme.dart';
 
 class NevCredentialPalette {
-  const NevCredentialPalette(this.top, this.middle, this.bottom);
+  const NevCredentialPalette(this.top, this.middle, this.bottom)
+    : solid = false;
+  const NevCredentialPalette.solid(Color color)
+    : top = color,
+      middle = color,
+      bottom = color,
+      solid = true;
 
   factory NevCredentialPalette.fromSeed(Color seed) {
     return NevCredentialPalette(
@@ -18,12 +24,23 @@ class NevCredentialPalette {
   final Color top;
   final Color middle;
   final Color bottom;
+  final bool solid;
 
-  List<Color> stops(bool vivid) => [
-    _backing(vivid ? top : Color.lerp(top, middle, .48)!),
-    _backing(middle),
-    _backing(vivid ? bottom : Color.lerp(bottom, middle, .48)!),
-  ];
+  Color get foreground => solid ? nevAccentInk(top) : NevCredentialSurface.ink;
+  Color get supporting => solid ? foreground : NevCredentialSurface.mutedInk;
+  Color get field => !solid
+      ? NevCredentialSurface.fieldFill
+      : foreground == Colors.black
+      ? const Color(0x19ffffff)
+      : const Color(0x19000000);
+
+  List<Color> stops(bool vivid) => solid
+      ? [top, top, top]
+      : [
+          _backing(vivid ? top : Color.lerp(top, middle, .48)!),
+          _backing(middle),
+          _backing(vivid ? bottom : Color.lerp(bottom, middle, .48)!),
+        ];
 
   static Color _backing(Color color) {
     while (Color.alphaBlend(
@@ -46,11 +63,14 @@ class NevCredentialSurface extends StatelessWidget {
   static const mutedInk = Color(0xffe8efff);
   static const fieldFill = Color(0x12ffffff);
 
+  static NevCredentialPalette? currentOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_CredentialTone>()?.palette;
+
   @override
   Widget build(BuildContext context) {
     final options = context.visual;
-    final colors = (palette ?? NevCredentialPalette.fromSeed(options.seed))
-        .stops(options.vividGradient);
+    final tones = palette ?? NevCredentialPalette.fromSeed(options.seed);
+    final colors = tones.stops(options.vividGradient);
     return ClipRRect(
       borderRadius: BorderRadius.circular(context.tokens.modalRadius),
       child: DecoratedBox(
@@ -62,13 +82,25 @@ class NevCredentialSurface extends StatelessWidget {
             stops: const [0, .51, 1],
           ),
         ),
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(color: ink),
-          child: child,
+        child: _CredentialTone(
+          palette: tones,
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: tones.foreground),
+            child: child,
+          ),
         ),
       ),
     );
   }
+}
+
+class _CredentialTone extends InheritedWidget {
+  const _CredentialTone({required this.palette, required super.child});
+  final NevCredentialPalette palette;
+
+  @override
+  bool updateShouldNotify(_CredentialTone oldWidget) =>
+      oldWidget.palette != palette;
 }
 
 class NevCredentialAction extends StatelessWidget {
@@ -91,14 +123,18 @@ class NevCredentialAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = NevCredentialSurface.currentOf(context);
+    final foreground = palette?.foreground ?? NevCredentialSurface.ink;
     final fill = selected
-        ? const Color(0x29ffffff)
-        : NevCredentialSurface.fieldFill;
+        ? (palette?.solid == true
+              ? foreground.withValues(alpha: .11)
+              : const Color(0x29ffffff))
+        : palette?.field ?? NevCredentialSurface.fieldFill;
     final ink = onPressed == null
-        ? const Color(0x80ffffff)
-        : destructive
+        ? foreground.withValues(alpha: .50)
+        : destructive && palette?.solid != true
         ? const Color(0xffffd8d7)
-        : NevCredentialSurface.ink;
+        : foreground;
     return Semantics(
       selected: selected ? true : null,
       child: NevIconButton(

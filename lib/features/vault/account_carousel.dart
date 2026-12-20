@@ -34,6 +34,7 @@ class AccountCarousel extends StatefulWidget {
     required this.controller,
     required this.clipboardSeconds,
     required this.onFeedback,
+    this.axis = Axis.horizontal,
   });
 
   final List<int> accountIds;
@@ -41,6 +42,7 @@ class AccountCarousel extends StatefulWidget {
   final VaultController controller;
   final int clipboardSeconds;
   final Future<void> Function() onFeedback;
+  final Axis axis;
 
   @override
   State<AccountCarousel> createState() => _AccountCarouselState();
@@ -59,6 +61,11 @@ class _AccountCarouselState extends State<AccountCarousel>
   final _previews = <(int, double), Widget>{};
   AccountDetail? _detail;
   late int _anchor = widget.initialIndex;
+  int? _target;
+  ({int target, double velocity})? _paused;
+  int? _preparedFront;
+  double _reducedDrag = 0;
+  bool _dragging = false;
   bool _moving = false;
   bool _preparationScheduled = false;
 
@@ -82,6 +89,7 @@ class _AccountCarouselState extends State<AccountCarousel>
     setState(() {
       _publicCards.clear();
       _previews.clear();
+      _preparedFront = null;
     });
     if (!_moving) _schedulePreparation();
   }
@@ -162,6 +170,9 @@ class _AccountCarouselState extends State<AccountCarousel>
 
   void _begin() {
     _position.stop();
+    _paused = null;
+    _reducedDrag = 0;
+    _dragging = true;
     _anchor = _position.value.round();
     if (_moving) return;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -172,14 +183,32 @@ class _AccountCarouselState extends State<AccountCarousel>
   }
 
   void _drag(double delta, double stride, double direction) {
-    if (context.motion == Duration.zero) return;
-    _position.value = (_position.value - delta * direction / stride).clamp(
-      (_anchor - 1).toDouble(),
-      (_anchor + 1).toDouble(),
-    );
+    final distance = delta * direction / stride;
+    if (context.motion == Duration.zero) {
+      _reducedDrag -= distance;
+    } else {
+      _position.value -= distance;
+    }
+  }
+
+  void _grab() {
+    final target = _target;
+    if (!_position.isAnimating || target == null) return;
+    _paused = (target: target, velocity: _position.velocity);
+    _position.stop();
+  }
+
+  void _cancel() {
+    if (_paused case final motion?) {
+      _paused = null;
+      unawaited(_settle(motion.target, motion.velocity));
+    } else if (_dragging) {
+      _release(0);
+    }
   }
 
   Future<void> _settle(int target, double velocity) async {
+    _target = target;
     if (context.motion != Duration.zero) {
       try {
         await _position
@@ -192,7 +221,7 @@ class _AccountCarouselState extends State<AccountCarousel>
                 ),
                 _position.value,
                 target.toDouble(),
-                velocity.clamp(-7.0, 7.0),
+                velocity.clamp(-18.0, 18.0),
                 tolerance: const Tolerance(distance: .002, velocity: .015),
               ),
             )
@@ -203,6 +232,7 @@ class _AccountCarouselState extends State<AccountCarousel>
     }
     if (!mounted) return;
     _position.value = target.toDouble();
+    _target = null;
     setState(() {
       _gestureSamples = null;
       _moving = false;
@@ -210,25 +240,44 @@ class _AccountCarouselState extends State<AccountCarousel>
     _schedulePreparation();
   }
 
-  void _release(double velocity, double reducedDistance) {
-    if (!_moving) return;
+  void _release(double velocity) {
+    if (!_dragging) return;
+    _dragging = false;
     if (context.motion == Duration.zero) {
-      final delta = reducedDistance.abs() > .16
-          ? reducedDistance.sign.toInt()
+      final delta = _reducedDrag.abs() > .16
+          ? _reducedDrag.sign.toInt()
           : velocity.abs() > .65
           ? velocity.sign.toInt()
           : 0;
       unawaited(_settle(_anchor + delta, 0));
       return;
     }
-    final projected = _position.value + velocity.clamp(-7.0, 7.0) * .13;
-    final target = projected.round().clamp(_anchor - 1, _anchor + 1);
+    final projected = _position.value + (velocity * .18).clamp(-3.0, 3.0);
+    final target = projected.round();
     unawaited(_settle(target, velocity));
   }
 
   void _navigate(int direction) {
     _begin();
+    _dragging = false;
     unawaited(_settle(_anchor + direction, 0));
+  }
+
+  void _warmFront(int front) {
+    if (_preparedFront == front) return;
+    _preparedFront = front;
+    final active = {
+      for (var slot = front - 2; slot <= front + 2; slot++) _idAt(slot),
+    };
+    _previews.removeWhere((key, _) => !active.contains(key.$1));
+    _publicCards.removeWhere((id, _) => !active.contains(id));
+    for (final id in active) {
+      final brand = _publicIdentity(id).service?.id;
+      if (brand != null &&
+          ServiceCatalog.mark(brand)?.assetExtension == 'svg') {
+        unawaited(_warmSvg(brand));
+      }
+    }
   }
 
   @override
@@ -253,7 +302,9 @@ class _AccountCarouselState extends State<AccountCarousel>
       },
       child: LayoutBuilder(
         builder: (context, space) {
-          final direction = Directionality.of(context) == TextDirection.ltr
+          final vertical = widget.axis == Axis.vertical;
+          final direction =
+              vertical || Directionality.of(context) == TextDirection.ltr
               ? 1.0
               : -1.0;
           final width = math.min(
@@ -265,38 +316,36 @@ class _AccountCarouselState extends State<AccountCarousel>
               ? NevSize.credentialCompactHeight
               : NevSize.credentialHeight;
           final height = math.min(
-            space.maxHeight,
+            vertical && _canSwipe ? space.maxHeight * .78 : space.maxHeight,
             preferred + (largeText ? NevSpace.wide : 0),
           );
-          final stride = width * .85;
-          var reducedDistance = 0.0;
+          final stride = (vertical ? height : width) * .85;
+          void move(DragUpdateDetails event) =>
+              _drag(event.primaryDelta ?? 0, stride, direction);
+          void release(DragEndDetails event) =>
+              _release(-(event.primaryVelocity ?? 0) * direction / stride);
+          final horizontalDrag = _canSwipe && !vertical && stride > 0;
+          final verticalDrag = _canSwipe && vertical && stride > 0;
           return GestureDetector(
             key: const ValueKey('account-carousel'),
+            behavior: HitTestBehavior.translucent,
             dragStartBehavior: DragStartBehavior.down,
-            onHorizontalDragStart: !_canSwipe
-                ? null
-                : (_) {
-                    reducedDistance = 0;
-                    _begin();
-                  },
-            onHorizontalDragUpdate: !_canSwipe
-                ? null
-                : (event) {
-                    reducedDistance -= event.delta.dx * direction / stride;
-                    _drag(event.delta.dx, stride, direction);
-                  },
-            onHorizontalDragEnd: !_canSwipe
-                ? null
-                : (event) => _release(
-                    -(event.primaryVelocity ?? 0) * direction / stride,
-                    reducedDistance,
-                  ),
-            onHorizontalDragCancel: !_canSwipe ? null : () => _release(0, 0),
+            onHorizontalDragDown: horizontalDrag ? (_) => _grab() : null,
+            onHorizontalDragStart: horizontalDrag ? (_) => _begin() : null,
+            onHorizontalDragUpdate: horizontalDrag ? move : null,
+            onHorizontalDragEnd: horizontalDrag ? release : null,
+            onHorizontalDragCancel: horizontalDrag ? _cancel : null,
+            onVerticalDragDown: verticalDrag ? (_) => _grab() : null,
+            onVerticalDragStart: verticalDrag ? (_) => _begin() : null,
+            onVerticalDragUpdate: verticalDrag ? move : null,
+            onVerticalDragEnd: verticalDrag ? release : null,
+            onVerticalDragCancel: verticalDrag ? _cancel : null,
             child: AnimatedBuilder(
               animation: _position,
               builder: (context, _) {
                 final page = _position.value;
                 final front = page.round();
+                _warmFront(front);
                 final slots = _canSwipe
                     ? [
                         for (
@@ -354,12 +403,15 @@ class _AccountCarouselState extends State<AccountCarousel>
               blur: blur,
             );
           });
+    final vertical = widget.axis == Axis.vertical;
     final separation =
-        width *
+        (vertical ? height : width) *
         (.125 * delta + .16 * math.sin(distance * math.pi) * delta.sign);
     return Transform.translate(
       key: ValueKey('carousel-card-$slot'),
-      offset: Offset(separation * direction, reduced ? 0 : depth * NevSpace.sm),
+      offset: vertical
+          ? Offset(0, separation)
+          : Offset(separation * direction, reduced ? 0 : depth * NevSpace.sm),
       child: Transform.scale(
         scale: 1 - depth * .13 - math.max(0, delta.abs() - 1) * .26,
         child: SizedBox(width: width, height: height, child: card),

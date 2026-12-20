@@ -99,6 +99,9 @@ class _NevKeyShellState extends State<NevKeyShell> {
                                 children: [
                                   VaultScreen(
                                     key: _vaultKey,
+                                    organization: widget.preferences.vaultOrder,
+                                    carouselAxis:
+                                        widget.preferences.carouselAxis,
                                     useDockAction: !wide,
                                     onDockCollapsed: (value) =>
                                         _collapsed.value = value,

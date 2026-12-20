@@ -138,8 +138,16 @@ class Panel extends StatelessWidget {
 }
 
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.tint, this.size = 40});
-  final NevIcons icon;
+  const IconTile(this.icon, {super.key, this.tint, this.size = 40})
+    : assetName = null;
+  const IconTile.fromAsset(
+    this.assetName, {
+    super.key,
+    this.tint,
+    this.size = 40,
+  }) : icon = null;
+  final NevIcons? icon;
+  final String? assetName;
   final Color? tint;
   final double size;
 
@@ -156,11 +164,17 @@ class IconTile extends StatelessWidget {
             context.tokens.controlRadius * .75,
           ),
         ),
-        child: NevIcon(
-          icon,
-          color: color,
-          size: size < 38 ? NevSize.iconSmall : NevSize.icon,
-        ),
+        child: assetName != null
+            ? NevIcon.fromAsset(
+                assetName!,
+                color: color,
+                size: size < 38 ? NevSize.iconSmall : NevSize.icon,
+              )
+            : NevIcon(
+                icon!,
+                color: color,
+                size: size < 38 ? NevSize.iconSmall : NevSize.icon,
+              ),
       ),
     );
   }

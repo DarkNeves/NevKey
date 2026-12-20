@@ -8,6 +8,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'vault_account.dart';
 import 'logo_image.dart';
 import 'service_appearance.dart';
+import 'generic_icon_catalog.dart';
 import 'service_catalog.dart';
 import 'service_templates.dart';
 
@@ -84,9 +85,11 @@ class ServiceBadge extends StatelessWidget {
     };
     final mark = ServiceCatalog.mark(markId);
     final image = appearance.logo.image;
-    if (image != null || mark != null) {
+    if (image != null || mark?.assetExtension != null) {
       final color = mark?.argb == null ? null : Color(mark!.argb!);
-      final brandSurface = color != null && color.computeLuminance() > .63
+      final brandSurface = markId == 'govbr'
+          ? Colors.white
+          : color != null && color.computeLuminance() > .63
           ? const Color(0xff203044)
           : const Color(0xfffbfcff);
       return ExcludeSemantics(
@@ -99,7 +102,7 @@ class ServiceBadge extends StatelessWidget {
               border: Border.all(color: context.tokens.line),
             ),
             child: Padding(
-              padding: EdgeInsets.all(size * .22),
+              padding: EdgeInsets.all(size * (markId == 'govbr' ? .09 : .22)),
               child: image != null
                   ? Image(image: imageProvider(image), fit: BoxFit.contain)
                   : mark?.assetExtension == 'png'
@@ -144,6 +147,10 @@ class ServiceBadge extends StatelessWidget {
     final ink = dark
         ? Color.lerp(base, Colors.white, .45)!
         : Color.lerp(base, Colors.black, .19)!;
+    final generic = appearance.logo.genericIcon;
+    if (generic != null && genericAccountIconIds.contains(generic)) {
+      return IconTile.fromAsset(generic, tint: ink, size: size);
+    }
     return IconTile(icon, tint: ink, size: size);
   }
 }

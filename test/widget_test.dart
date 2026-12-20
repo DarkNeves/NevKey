@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/app/floating_dock.dart';
 import 'package:nevkey/app/nevkey_app.dart';
 import 'package:nevkey/core/design_system/nevkey_theme.dart';
+import 'package:nevkey/core/design_system/nev_credential.dart';
+import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:nevkey/core/design_system/nev_overlays.dart';
-import 'package:nevkey/core/design_system/nev_interaction.dart';
 import 'package:nevkey/features/vault/account_detail.dart';
+import 'package:nevkey/features/vault/account_editor.dart';
 import 'package:nevkey/features/vault/account_carousel.dart';
 import 'package:nevkey/features/vault/service_picker.dart';
 import 'package:nevkey/features/vault/service_appearance.dart';
@@ -18,6 +20,7 @@ import 'package:nevkey/features/vault/vault_controller.dart';
 import 'package:nevkey/features/vault/vault_account.dart';
 import 'package:nevkey/features/settings/appearance_preferences.dart';
 import 'package:nevkey/features/vault/vault_screen.dart';
+import 'package:nevkey/features/vault/vault_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/memory_vault.dart';
@@ -338,19 +341,42 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('detail-edit')));
       final add = find.byKey(const ValueKey('add-custom-field'));
       final name = find.byKey(const ValueKey('custom-field-name'));
-      final value = find.byKey(const ValueKey('custom-field-value'));
+      Finder field(String title) => find.widgetWithText(TextFormField, title);
       await _tap(tester, add);
-      expect(tester.widget<TextFormField>(value).controller!.text, isEmpty);
-      final toggle = find.byType(NevToggleRow).last;
-      expect(tester.widget<NevToggleRow>(toggle).value, isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(NevDialog),
+          matching: find.byType(TextFormField),
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(name, 'Código fictício');
-      await tester.enterText(value, 'Segredo-local-example');
-      await _tap(tester, find.text('Salvar campo'));
+      await _tap(tester, find.text('OK'));
+      final custom = field('Código fictício');
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(of: custom, matching: find.byType(TextField)),
+            )
+            .obscureText,
+        isTrue,
+      );
+      await tester.enterText(custom, 'Segredo-local-example');
       await _tap(tester, add);
       await tester.enterText(name, 'Campo removível');
-      await tester.enterText(value, 'Valor fictício descartável');
-      await _tap(tester, find.text('Salvar campo'));
-      await _tap(tester, findNevTooltip('Excluir campo').last);
+      await _tap(tester, find.text('OK'));
+      await tester.enterText(
+        field('Campo removível'),
+        'Valor fictício descartável',
+      );
+      await _tap(
+        tester,
+        find.descendant(
+          of: field('Campo removível'),
+          matching: findNevTooltip('Opções do campo'),
+        ),
+      );
+      await _tap(tester, find.text('Excluir campo'));
       final alert = find.byType(NevConfirmation);
       expect(alert, findsOneWidget);
       expect(find.byKey(const ValueKey('nev-overlay-blur')), findsOneWidget);
@@ -359,9 +385,16 @@ void main() {
         find.descendant(of: alert, matching: find.text('Excluir campo')),
       );
       expect(find.text('Campo removível'), findsNothing);
-      await _tap(tester, find.text('Código fictício'));
+      await _tap(
+        tester,
+        find.descendant(
+          of: custom,
+          matching: findNevTooltip('Opções do campo'),
+        ),
+      );
+      await _tap(tester, find.text('Renomear campo'));
       await tester.enterText(name, 'Código editado');
-      await _tap(tester, find.text('Salvar campo'));
+      await _tap(tester, find.text('OK'));
       final saveAccount = find.text('Salvar conta');
       await _tap(tester, saveAccount);
       expect(find.text('Código editado'), findsOneWidget);
@@ -384,6 +417,89 @@ void main() {
       expect(find.text('Código editado'), findsNothing);
     },
   );
+
+  testWidgets('organiza o cofre e retoma um gesto vertical durante a mola', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final prefs = await _launch(tester);
+    await _tap(tester, find.text('Configurações'));
+    await _tap(tester, find.text('Preferências'));
+    await _tap(tester, find.text('Organização do Cofre'));
+    await _tap(tester, find.text('Por categoria'));
+    await _tap(tester, find.text('Vertical'));
+    await _tap(tester, findNevTooltip('Voltar'));
+    await _tap(tester, find.text('Cofre'));
+    expect(find.text('Finanças'), findsWidgets);
+    expect(prefs.vaultOrder, VaultOrder.category);
+    expect(prefs.carouselAxis, Axis.vertical);
+    await _tap(tester, find.text('ceu.de.papel'));
+    final tray = find.byKey(const ValueKey('account-carousel'));
+    await _tap(tester, findNevTooltip('Mostrar senha'));
+    final top = tester.getRect(tray).topCenter.translate(0, 25);
+    final first = await tester.startGesture(top);
+    await first.moveBy(const Offset(0, -290));
+    await tester.pump();
+    expect(find.text('Exemplo!Azul#1'), findsNothing);
+    expect(
+      find.descendant(of: tray, matching: find.text('caixa.aurora')),
+      findsWidgets,
+    );
+    await first.up();
+    await tester.pump(const Duration(milliseconds: 24));
+    final reverse = await tester.startGesture(top);
+    await reverse.moveBy(const Offset(0, 266));
+    await tester.pump();
+    await reverse.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountDetail), findsOneWidget);
+    expect(
+      find.descendant(of: tray, matching: find.text('ceu.de.papel')),
+      findsWidgets,
+    );
+    expect(find.text('Exemplo!Azul#1'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('salva o ícone Lucide e a cor sólida escolhidos no editor', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 930));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester);
+    await _tap(tester, find.text('ceu.de.papel'));
+    await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+    await _tap(tester, find.byKey(const ValueKey('account-logo')));
+    await _tap(tester, find.text('Ícone genérico'));
+    await _tap(tester, findNevTooltip('Cadeado'));
+    await _tap(tester, find.text('Confirmar'));
+    final glyph = find.byWidgetPredicate(
+      (widget) => widget is NevIcon && widget.assetName == 'lock',
+    );
+    expect(
+      find.descendant(of: find.byType(AccountEditor), matching: glyph),
+      findsWidgets,
+    );
+    await _tap(tester, find.text('Cor do cartão'));
+    await _tap(tester, find.text('Cor sólida'));
+    await _tap(tester, findNevTooltip('Céu'));
+    await _tap(tester, find.text('Confirmar'));
+    await _tap(tester, find.text('Salvar conta'));
+    final surface = find.descendant(
+      of: find.byType(AccountDetail),
+      matching: find.byType(NevCredentialSurface),
+    );
+    expect(tester.widget<NevCredentialSurface>(surface).palette?.solid, isTrue);
+    expect(
+      tester.widget<NevCredentialSurface>(surface).palette?.top,
+      AccentColor.sky.color,
+    );
+    expect(
+      find.descendant(of: find.byType(AccountDetail), matching: glyph),
+      findsOneWidget,
+    );
+  });
 
   test('mantém contraste dos papéis de leitura com acentos personalizados', () {
     double contrast(Color first, Color second) {
@@ -956,6 +1072,11 @@ void main() {
       await _tap(tester, find.text('Reduzir transparência'));
       await _tap(tester, find.text('Cores dos cartões'));
       await _tap(tester, find.text('Cor do aplicativo'));
+      await _tap(tester, find.text('Cor do fundo ambiental'));
+      await _tap(tester, findNevTooltip('Menta'));
+      expect(preferences.visualOptions.ambientSeed, AccentColor.mint.color);
+      expect(preferences.value.accent, AccentColor.blue);
+      await _tap(tester, find.text('Fechar'));
 
       final reopened = AppearancePreferences(
         await SharedPreferences.getInstance(),
@@ -966,6 +1087,7 @@ void main() {
       expect(reopened.visualOptions.compactCards, isTrue);
       expect(reopened.visualOptions.reduceGlass, isTrue);
       expect(reopened.visualOptions.serviceColors, isFalse);
+      expect(reopened.ambientColor, AccentColor.mint);
 
       final reset = find.text('Restaurar aparência padrão');
       await _tap(tester, reset);
@@ -975,6 +1097,7 @@ void main() {
       expect(reopened.visualOptions.reduceGlass, isFalse);
       expect(reopened.visualOptions.serviceColors, isTrue);
       expect(reopened.visualOptions.animatedBackdrop, isTrue);
+      expect(reopened.ambientColor, isNull);
       expect(reopened.autoLockSeconds, 300);
       expect(reopened.clipboardSeconds, 15);
       expect(reopened.onlineLogos, isTrue);

@@ -1,3 +1,5 @@
+import 'vault_account.dart' show AccountCategory;
+
 enum VaultField {
   username,
   email,
@@ -181,5 +183,26 @@ abstract final class ServiceTemplates {
     'whatsapp': _messaging,
   };
 
-  static ServiceTemplate forService(String? id) => byService[id] ?? generic;
+  static const _emailService = ServiceTemplate(
+    [VaultField.email, VaultField.password],
+    [VaultField.recoveryEmail, VaultField.phone],
+    alternatives: [SignInMethod.passkey, SignInMethod.code],
+  );
+
+  static const _portal = ServiceTemplate(
+    [VaultField.login],
+    [VaultField.password, VaultField.email],
+    alternatives: [SignInMethod.code, SignInMethod.passkey, SignInMethod.sso],
+  );
+
+  static ServiceTemplate forService(
+    String? id, {
+    AccountCategory? catalogCategory,
+  }) =>
+      byService[id] ??
+      switch (catalogCategory) {
+        AccountCategory.email => _emailService,
+        AccountCategory.finance || AccountCategory.government => _portal,
+        _ => generic,
+      };
 }

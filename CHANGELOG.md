@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.10.0-dev.1 · 2026-12-20
+
+- Preferências separadas da Aparência, com organização alfabética, por cadastro ou por categoria e carrossel horizontal ou vertical.
+- Navegação circular interrompível com inércia e mascaramento imediato. Desvanecimento na transparência do conteúdo para preservar o fundo real durante a rolagem.
+- Cores sólidas ou degradês individuais para credenciais. Cor ambiental independente com prévia e modo estático.
+- Catálogo offline ampliado de 129 para 322 entradas, com 279 logotipos validados. Correção do PNG truncado do gov.br.
+- Botões compartilhados nos painéis e seletor de 98 ícones Lucide. Campos adicionais no bloco principal, com criação pelo nome e valor editável no formulário.
+- Payload cifrado v5 para cor e ícone opcionais por conta, com leitura dos formatos anteriores.
+
 ## 0.9.0-dev.1 · 2026-12-20
 
 - Cofre em blocos alfabéticos com pesquisa, filtros e carrossel circular na mesma ordem.

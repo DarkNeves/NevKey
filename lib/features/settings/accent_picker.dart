@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nev_controls.dart';
+import '../../core/design_system/nev_color_options.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -11,51 +12,6 @@ import '../../l10n/generated/app_localizations.dart';
 import 'appearance_preferences.dart';
 
 typedef AccentSelection = ({AccentColor preset, Color? custom});
-
-String accentName(AppLocalizations strings, AccentColor accent) =>
-    switch (accent) {
-      AccentColor.blue => strings.blue,
-      AccentColor.teal => strings.teal,
-      AccentColor.violet => strings.violet,
-      AccentColor.ocean => strings.accentOcean,
-      AccentColor.indigo => strings.accentIndigo,
-      AccentColor.purple => strings.accentPurple,
-      AccentColor.lavender => strings.accentLavender,
-      AccentColor.emerald => strings.accentEmerald,
-      AccentColor.petroleum => strings.accentPetroleum,
-      AccentColor.turquoise => strings.accentTurquoise,
-      AccentColor.pink => strings.accentPink,
-      AccentColor.coral => strings.accentCoral,
-      AccentColor.red => strings.accentRed,
-      AccentColor.amber => strings.accentAmber,
-      AccentColor.sapphire => strings.accentSapphire,
-      AccentColor.royal => strings.accentRoyal,
-      AccentColor.sky => strings.accentSky,
-      AccentColor.denim => strings.accentDenim,
-      AccentColor.mint => strings.accentMint,
-      AccentColor.jade => strings.accentJade,
-      AccentColor.forest => strings.accentForest,
-      AccentColor.olive => strings.accentOlive,
-      AccentColor.plum => strings.accentPlum,
-      AccentColor.amethyst => strings.accentAmethyst,
-      AccentColor.orchid => strings.accentOrchid,
-      AccentColor.raspberry => strings.accentRaspberry,
-      AccentColor.rose => strings.accentRose,
-      AccentColor.magenta => strings.accentMagenta,
-      AccentColor.ruby => strings.accentRuby,
-      AccentColor.garnet => strings.accentGarnet,
-      AccentColor.scarlet => strings.accentScarlet,
-      AccentColor.tangerine => strings.accentTangerine,
-      AccentColor.apricot => strings.accentApricot,
-      AccentColor.copper => strings.accentCopper,
-      AccentColor.gold => strings.accentGold,
-      AccentColor.marigold => strings.accentMarigold,
-      AccentColor.sand => strings.accentSand,
-      AccentColor.slate => strings.accentSlate,
-      AccentColor.graphite => strings.accentGraphite,
-      AccentColor.stone => strings.accentStone,
-      AccentColor.ink => strings.accentInk,
-    };
 
 class AccentPicker extends StatefulWidget {
   const AccentPicker({super.key, required this.appearance});

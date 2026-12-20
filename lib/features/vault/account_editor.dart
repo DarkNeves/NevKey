@@ -13,9 +13,11 @@ import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../generator/password_generator.dart';
+import 'card_color_picker.dart';
 import 'custom_field_editor.dart';
 import 'service_appearance.dart';
 import 'service_brand_editor.dart';
+import 'service_catalog.dart';
 import 'service_host.dart';
 import 'service_picker.dart';
 import 'service_templates.dart';
@@ -52,7 +54,10 @@ class _AccountEditorState extends State<AccountEditor> {
   final _form = GlobalKey<FormState>();
   late final _initial = widget.initial?.fields;
   late final _id = _initial?.serviceId ?? widget.selection?.service?.id;
-  late final _template = ServiceTemplates.forService(_id);
+  late final _template = ServiceTemplates.forService(
+    _id,
+    catalogCategory: ServiceCatalog.expansionCategory(_id),
+  );
   late final _service = TextEditingController(
     text:
         _initial?.service ??
@@ -81,7 +86,10 @@ class _AccountEditorState extends State<AccountEditor> {
       AccountCategory.other;
   late var _favorite = _initial?.favorite ?? false;
   late var _bbCpf = widget.initial?.profile?.bankCpf ?? false;
-  late final _customFields = [...?widget.initial?.customFields];
+  late final _customFields = [
+    ...?widget.initial?.customFields.map(_CustomDraft.new),
+  ];
+  late AccountCardColor? _cardColor = widget.initial?.appearance.cardColor;
   bool _showPassword = false;
   bool _generated = false;
   bool _saving = false;
@@ -134,6 +142,9 @@ class _AccountEditorState extends State<AccountEditor> {
   @override
   void dispose() {
     _feedback?.cancel();
+    for (final field in _customFields) {
+      field.dispose();
+    }
     for (final controller in [_service, _website, _label, ..._fields.values]) {
       controller.dispose();
     }
@@ -209,8 +220,9 @@ class _AccountEditorState extends State<AccountEditor> {
           favorite: draft.favorite,
         ),
         profile,
-        List.unmodifiable(_customFields),
+        List.unmodifiable(_customFields.map((field) => field.snapshot)),
         ServiceAppearance(
+          cardColor: _cardColor,
           website: publicServiceHost(_website.text),
           logo:
               _logo.source == AccountLogoSource.downloaded &&
@@ -246,104 +258,128 @@ class _AccountEditorState extends State<AccountEditor> {
     });
   }
 
-  Future<void> _editField([int? index]) async {
+  Future<void> _editField([_CustomDraft? field]) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final result = await editCustomField(
-      context,
-      initial: index == null ? null : _customFields[index],
-    );
-    if (!mounted || result == null) return;
-    setState(() {
-      if (index == null) {
-        _customFields.add(result);
-      } else {
-        _customFields[index] = result;
-      }
+    final title = await chooseCustomFieldName(context, initial: field?.name);
+    if (!mounted || title == null) return;
+    if (field != null) {
+      setState(() => field.name = title);
+      return;
+    }
+    final added = _CustomDraft((name: title, value: '', confidential: true));
+    setState(() => _customFields.add(added));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _customFields.contains(added)) added.focus.requestFocus();
     });
   }
 
-  Future<void> _removeField(int index) async {
+  Future<void> _fieldOptions(_CustomDraft field) async {
     final strings = AppLocalizations.of(context);
-    final confirmed = await showNevConfirmation(
+    final choice = await pickNevOption<_CustomAction>(
       context,
-      title: strings.customFieldDeleteTitle,
-      message: strings.customFieldDeleteBody,
-      confirmLabel: strings.customFieldDelete,
+      title: strings.fieldOptions,
+      waitForExit: true,
+      options: [
+        (value: _CustomAction.rename, label: strings.fieldRename),
+        (
+          value: _CustomAction.confidential,
+          label: field.confidential
+              ? strings.fieldMakeVisible
+              : strings.fieldMakeSecret,
+        ),
+        (value: _CustomAction.delete, label: strings.customFieldDelete),
+      ],
     );
-    if (mounted && confirmed) setState(() => _customFields.removeAt(index));
+    if (!mounted || choice == null || !_customFields.contains(field)) return;
+    switch (choice) {
+      case _CustomAction.rename:
+        await _editField(field);
+      case _CustomAction.confidential:
+        setState(() {
+          field.confidential = !field.confidential;
+          field.revealed = false;
+        });
+      case _CustomAction.delete:
+        final confirmed = await showNevConfirmation(
+          context,
+          title: strings.customFieldDeleteTitle,
+          message: strings.customFieldDeleteBody,
+          confirmLabel: strings.customFieldDelete,
+        );
+        if (mounted && confirmed) {
+          field.focus.unfocus();
+          setState(() => _customFields.remove(field));
+          WidgetsBinding.instance.addPostFrameCallback((_) => field.dispose());
+        }
+    }
   }
 
-  Widget _customSection(AppLocalizations strings) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (_customFields.isNotEmpty) ...[
-        SectionTitle(strings.customFieldsTitle),
-        const SizedBox(height: NevSpace.sm),
-        Panel(
-          padding: EdgeInsets.zero,
-          child: Column(
+  Future<void> _chooseCardColor() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final selected = await showNevOverlay<CardColorSelection>(
+      context,
+      sheet: true,
+      sheetFraction: .86,
+      builder: (_) => CardColorPicker(
+        service: _service.text,
+        serviceId: _id,
+        category: _category,
+        appearance: ServiceAppearance(
+          cardColor: _cardColor,
+          website: publicServiceHost(_website.text),
+          logo: _logo,
+        ),
+      ),
+    );
+    if (mounted && selected != null) {
+      setState(() => _cardColor = selected.color);
+    }
+  }
+
+  Widget _customInput(AppLocalizations strings, _CustomDraft draft) =>
+      TextFormField(
+        key: ObjectKey(draft),
+        controller: draft.value,
+        focusNode: draft.focus,
+        maxLength: CustomFieldLimits.value,
+        textInputAction: TextInputAction.next,
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
+        obscureText: draft.confidential && !draft.revealed,
+        enableInteractiveSelection: !draft.confidential,
+        contextMenuBuilder: nevSensitiveTextMenu,
+        decoration: InputDecoration(
+          labelText: draft.name,
+          counterText: '',
+          suffixIcon: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (index, field) in _customFields.indexed) ...[
-                if (index > 0) const Divider(height: NevSize.outline),
-                NevListRow(
-                  title: field.name,
-                  subtitle: field.confidential
-                      ? strings.customFieldConfidential
-                      : null,
-                  onTap: () => _editField(index),
-                  trailing: NevIconButton(
-                    tooltip: strings.customFieldDelete,
-                    onPressed: () => _removeField(index),
-                    icon: NevIcon(
-                      NevIcons.trash2,
-                      size: NevSize.icon,
-                      color: context.palette.error,
-                    ),
+              if (draft.confidential)
+                NevIconButton(
+                  tooltip: draft.revealed
+                      ? strings.customFieldHide
+                      : strings.customFieldReveal,
+                  icon: NevIcon(
+                    draft.revealed ? NevIcons.eyeOff : NevIcons.eye,
                   ),
+                  onPressed: () =>
+                      setState(() => draft.revealed = !draft.revealed),
                 ),
-              ],
+              NevIconButton(
+                tooltip: strings.fieldOptions,
+                icon: const NevIcon(NevIcons.ellipsis),
+                onPressed: () => _fieldOptions(draft),
+              ),
             ],
           ),
         ),
-      ],
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: NevPressable(
-          key: const ValueKey('add-custom-field'),
-          onTap: _saving || _customFields.length >= CustomFieldLimits.count
-              ? null
-              : _editField,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: NevSpace.md,
-              horizontal: NevSpace.sm,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                NevIcon(
-                  NevIcons.plus,
-                  size: NevSize.iconSmall,
-                  color: context.palette.primary,
-                ),
-                const SizedBox(width: NevSpace.xs),
-                Flexible(
-                  child: Text(
-                    _customFields.length >= CustomFieldLimits.count
-                        ? strings.customFieldLimit
-                        : strings.customFieldAdd,
-                    style: context.type.labelLarge?.copyWith(
-                      color: context.palette.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
+        validator: (value) => switch (value?.length ?? 0) {
+          0 => strings.requiredField,
+          > CustomFieldLimits.value => strings.customFieldTooLong,
+          _ => null,
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -386,6 +422,7 @@ class _AccountEditorState extends State<AccountEditor> {
                         serviceId: _id,
                         serviceName: _service.text,
                         appearance: ServiceAppearance(
+                          cardColor: _cardColor,
                           website: publicServiceHost(_website.text),
                           logo: _logo,
                         ),
@@ -462,16 +499,41 @@ class _AccountEditorState extends State<AccountEditor> {
                       }
                     },
                   ),
-                if (listed.isNotEmpty)
+                if (listed.isNotEmpty || _customFields.isNotEmpty)
                   Panel(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: NevSpace.md,
                       children: [
                         for (final field in listed) _field(strings, field),
+                        for (final field in _customFields)
+                          _customInput(strings, field),
                       ],
                     ),
                   ),
+                NevActionStrip(
+                  actions: [
+                    NevAction(
+                      key: const ValueKey('add-custom-field'),
+                      label: _customFields.length >= CustomFieldLimits.count
+                          ? strings.customFieldLimit
+                          : strings.customFieldAdd,
+                      icon: NevIcons.plus,
+                      compact: true,
+                      onTap:
+                          _saving ||
+                              _customFields.length >= CustomFieldLimits.count
+                          ? null
+                          : _editField,
+                    ),
+                    NevAction(
+                      label: strings.cardColor,
+                      icon: NevIcons.palette,
+                      compact: true,
+                      onTap: _saving ? null : _chooseCardColor,
+                    ),
+                  ],
+                ),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -530,7 +592,6 @@ class _AccountEditorState extends State<AccountEditor> {
                     }
                   },
                 ),
-                _customSection(strings),
               ],
             ),
           ],
@@ -593,5 +654,28 @@ class _AccountEditorState extends State<AccountEditor> {
             }
           : null,
     );
+  }
+}
+
+enum _CustomAction { rename, confidential, delete }
+
+class _CustomDraft {
+  _CustomDraft(CustomField initial)
+    : name = initial.name,
+      value = TextEditingController(text: initial.value),
+      confidential = initial.confidential;
+
+  String name;
+  final TextEditingController value;
+  final focus = FocusNode();
+  bool confidential;
+  bool revealed = false;
+
+  CustomField get snapshot =>
+      (name: name, value: value.text, confidential: confidential);
+
+  void dispose() {
+    value.dispose();
+    focus.dispose();
   }
 }

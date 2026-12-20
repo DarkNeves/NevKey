@@ -12,7 +12,10 @@ import 'vault_account.dart';
 Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
     Isolate.run(() {
       if (accounts.length > 10000) throw const FormatException();
-      final version = accounts.any((account) => account.appearance.customized)
+      final version =
+          accounts.any((account) => account.appearance.usesExtendedBranding)
+          ? 5
+          : accounts.any((account) => account.appearance.customized)
           ? 4
           : accounts.any((account) => account.customFields.isNotEmpty)
           ? 3
@@ -37,7 +40,10 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
           'site': ?appearance.website,
           'source': logo.source.name,
           'catalog': ?logo.catalogId,
+          'icon': ?logo.genericIcon,
           'image': ?index,
+          if (appearance.cardColor case final color?)
+            'card': [color.primary, ?color.middle, ?color.end],
         };
       }
 
@@ -87,7 +93,7 @@ Future<Uint8List> encodeAccounts(List<VaultAccount> accounts) =>
           jsonEncode({
             'v': version,
             'accounts': rows,
-            if (version == 4) 'logos': images.keys.toList(growable: false),
+            if (version >= 4) 'logos': images.keys.toList(growable: false),
           }),
         ),
       );
@@ -105,13 +111,13 @@ Future<List<VaultAccount>> decodeAccounts(Uint8List source) => Isolate.run(() {
   final data = jsonDecode(utf8.decode(source));
   if (data is! Map<String, dynamic> ||
       data['v'] is! int ||
-      !const [1, 2, 3, 4].contains(data['v']) ||
+      !const [1, 2, 3, 4, 5].contains(data['v']) ||
       data['accounts'] is! List ||
       (data['accounts'] as List).length > 10000) {
     throw const FormatException();
   }
   final version = data['v'] as int;
-  final logos = version == 4 ? _readImages(data['logos']) : const <LogoImage>[];
+  final logos = version >= 4 ? _readImages(data['logos']) : const <LogoImage>[];
   final ids = <int>{};
   return [
     for (final raw in data['accounts'] as List)
@@ -227,21 +233,31 @@ ServiceAppearance _readAppearance(
   int version,
   List<LogoImage> images,
 ) {
-  if (version != 4 || raw is! Map<String, dynamic>) {
+  if (version < 4 || raw is! Map<String, dynamic>) {
     throw const FormatException();
   }
   final website = raw['site'];
   final source = AccountLogoSource.values.asNameMap()[raw['source']];
   final catalog = raw['catalog'];
   final image = raw['image'];
+  final generic = raw['icon'];
+  final colors = raw['card'];
   if ((website != null &&
           (website is! String || publicServiceHost(website) != website)) ||
-      source == null) {
+      source == null ||
+      (generic != null &&
+          (version < 5 ||
+              source != AccountLogoSource.generic ||
+              generic is! String ||
+              !RegExp(r'^[a-z0-9-]{1,48}$').hasMatch(generic))) ||
+      (colors != null && version < 5)) {
     throw const FormatException();
   }
   final logo = switch ((source, catalog, image)) {
     (AccountLogoSource.automatic, null, null) => const AccountLogo.automatic(),
-    (AccountLogoSource.generic, null, null) => const AccountLogo.generic(),
+    (AccountLogoSource.generic, null, null) => AccountLogo.generic(
+      generic as String?,
+    ),
     (AccountLogoSource.catalog, final String id, null)
         when RegExp(r'^[a-z0-9-]{1,48}$').hasMatch(id) =>
       AccountLogo.catalog(id),
@@ -253,7 +269,27 @@ ServiceAppearance _readAppearance(
       AccountLogo.downloaded(images[id]),
     _ => throw const FormatException(),
   };
-  return ServiceAppearance(website: website as String?, logo: logo);
+  return ServiceAppearance(
+    website: website as String?,
+    logo: logo,
+    cardColor: _readCardColor(colors),
+  );
+}
+
+AccountCardColor? _readCardColor(Object? raw) {
+  if (raw == null) return null;
+  bool rgb(Object? value) => value is int && value >= 0 && value <= 0xffffff;
+  return switch (raw) {
+    [final int primary] when rgb(primary) => (
+      primary: primary,
+      middle: null,
+      end: null,
+    ),
+    [final int primary, final int middle, final int end]
+        when rgb(primary) && rgb(middle) && rgb(end) =>
+      (primary: primary, middle: middle, end: end),
+    _ => throw const FormatException(),
+  };
 }
 
 AccountProfile? _readProfile(Object? raw) {

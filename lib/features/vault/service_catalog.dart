@@ -1,6 +1,8 @@
 import 'service_host.dart';
 import 'vault_account.dart';
 
+part 'service_catalog_expansion.dart';
+
 class CatalogService {
   const CatalogService(this.id, this.name, this.category);
 
@@ -156,10 +158,29 @@ abstract final class ServiceCatalog {
     CatalogService('inter', "Inter", AccountCategory.finance),
     CatalogService('bradesco', "Bradesco", AccountCategory.finance),
   ];
-  static const _all = [...services, ..._moreServices];
+  static const _all = [...services, ..._moreServices, ..._expandedServices];
+  static List<CatalogService> get all => _all;
+  static final _expansionById = {
+    for (final service in _expandedServices) service.id: service,
+  };
+  static AccountCategory? expansionCategory(String? id) =>
+      _expansionById[id]?.category;
   static final _byId = {for (final service in _all) service.id: service};
 
   static const _logos = <String, BrandMark>{
+    ..._expandedBrands,
+    'outlook': BrandMark(
+      0xff1473c7,
+      [
+        'outlook.live.com',
+        'outlook.com',
+        'outlook.office.com',
+        'hotmail.com',
+        'live.com',
+      ],
+      ['Microsoft Outlook', 'Hotmail', 'Outlook Web', 'Windows Live Mail'],
+      assetExtension: null,
+    ),
     'instagram': BrandMark(
       0xffff0069,
       ['instagram.com', 'instagr.am'],
@@ -209,7 +230,7 @@ abstract final class ServiceCatalog {
     'signal': BrandMark(0xff3b45fd, ['signal.org'], ['signal messenger']),
     'protonmail': BrandMark(
       0xff6d4aff,
-      ['proton.me', 'protonmail.com'],
+      ['mail.proton.me', 'protonmail.com'],
       ['proton mail'],
     ),
     'gitlab': BrandMark(0xfffc6d26, ['gitlab.com'], ['git lab']),
@@ -363,9 +384,9 @@ abstract final class ServiceCatalog {
       ["banco bradesco"],
     ),
     'govbr': BrandMark(
-      null,
-      ["gov.br", "acesso.gov.br"],
-      ["gov br", "portal gov br", "governo digital"],
+      0xff1351b4,
+      ["www.gov.br", "gov.br", "acesso.gov.br", "sso.acesso.gov.br"],
+      ["gov br", "portal gov br", "governo digital", "conta gov br", "govbr"],
       assetExtension: 'png',
     ),
   };
@@ -382,11 +403,14 @@ abstract final class ServiceCatalog {
     'nubank' => (0xff8e37aa, 0xff632376, 0xff332054),
     'netflix' => (0xff952630, 0xff4a2026, 0xff19171d),
     'playstation' => (0xff235b9e, 0xff193c72, 0xff151e40),
+    'bb' => (0xffa98508, 0xff4f6022, 0xff192c29),
+    'inter' => (0xffa64c23, 0xff713a20, 0xff332825),
+    'bradesco' => (0xffa52b48, 0xff641d38, 0xff331a30),
     _ => null,
   };
 
   static Iterable<CatalogService> get withLogos =>
-      _all.where((service) => _logos.containsKey(service.id));
+      _all.where((service) => _logos[service.id]?.assetExtension != null);
 
   static String _nameKey(String value) =>
       normalizeVaultQuery(value).replaceAll(RegExp(r'[^a-z0-9]'), '');
@@ -399,6 +423,16 @@ abstract final class ServiceCatalog {
     (service) => _logos[service.id]?.domains ?? const [],
     (name) => name,
   );
+  static final _searchText = {
+    for (final service in _all)
+      service.id: normalizeVaultQuery(
+        [
+          service.name,
+          ...?_logos[service.id]?.aliases,
+          ...?_logos[service.id]?.domains,
+        ].join(' '),
+      ),
+  };
 
   static Map<String, Set<CatalogService>> _index(
     Iterable<String> Function(CatalogService) values,
@@ -431,10 +465,7 @@ abstract final class ServiceCatalog {
     final identities = _names[_nameKey(name ?? '')];
     final identity =
         id ?? (identities?.length == 1 ? identities!.single.id : null);
-    return switch (identity) {
-      'outlook' => 'outlook.live.com',
-      _ => _logos[identity]?.domains.firstOrNull,
-    };
+    return _logos[identity]?.domains.firstOrNull;
   }
 
   static CatalogService? identify({String? id, String? name, String? website}) {
@@ -468,12 +499,7 @@ abstract final class ServiceCatalog {
       ?identified,
       ..._all.where(
         (service) =>
-            service != identified &&
-            (normalizeVaultQuery(service.name).contains(term) ||
-                (_logos[service.id]?.aliases.any(
-                      (alias) => normalizeVaultQuery(alias).contains(term),
-                    ) ??
-                    false)),
+            service != identified && _searchText[service.id]!.contains(term),
       ),
     ];
   }
@@ -489,5 +515,5 @@ class BrandMark {
   final int? argb;
   final List<String> domains;
   final List<String> aliases;
-  final String assetExtension;
+  final String? assetExtension;
 }

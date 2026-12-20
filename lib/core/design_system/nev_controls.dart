@@ -6,7 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'nev_icons.dart';
 import 'nevkey_theme.dart';
 
-enum NevActionTone { neutral, accent, danger }
+enum NevActionTone { neutral, accent, cancel, danger }
 
 class NevFloatingAction extends StatelessWidget {
   const NevFloatingAction({
@@ -57,6 +57,7 @@ class NevAction extends StatelessWidget {
     this.selected,
     this.stacked = false,
     this.inline = false,
+    this.compact = false,
     this.tone = NevActionTone.neutral,
   });
 
@@ -66,6 +67,7 @@ class NevAction extends StatelessWidget {
   final bool? selected;
   final bool stacked;
   final bool inline;
+  final bool compact;
   final NevActionTone tone;
 
   @override
@@ -76,13 +78,13 @@ class NevAction extends StatelessWidget {
     final enabled = onTap != null;
     final radius = BorderRadius.circular(tokens.controlRadius);
     final ink = switch (tone) {
-      NevActionTone.accent => context.onSolidAccent,
+      NevActionTone.accent || NevActionTone.cancel => context.onSolidAccent,
       NevActionTone.danger => palette.error,
       NevActionTone.neutral =>
         active ? context.onSolidAccent : palette.onSurface,
     };
     final background = switch (tone) {
-      NevActionTone.accent => context.solidAccent,
+      NevActionTone.accent || NevActionTone.cancel => context.solidAccent,
       NevActionTone.danger => Color.alphaBlend(
         palette.error.withValues(alpha: .07),
         tokens.panel,
@@ -108,14 +110,22 @@ class NevAction extends StatelessWidget {
             : NevMotion.feedback,
         curve: tokens.curve,
         constraints: BoxConstraints(
-          minHeight: stacked ? 58 : NevSize.action,
+          minHeight: stacked
+              ? 58
+              : compact
+              ? NevSize.touch
+              : NevSize.action,
           minWidth: NevSize.touch,
         ),
         decoration: BoxDecoration(
           borderRadius: radius,
           color: enabled ? background : tokens.panel,
           border: Border.all(
-            color: enabled && (active || tone == NevActionTone.accent)
+            color:
+                enabled &&
+                    (active ||
+                        tone == NevActionTone.accent ||
+                        tone == NevActionTone.cancel)
                 ? context.solidAccent
                 : tokens.line,
           ),

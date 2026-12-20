@@ -4,7 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/nev_credential.dart';
 import 'logo_image.dart';
+import 'service_appearance.dart';
 import 'service_catalog.dart';
+
+NevCredentialPalette? customCredentialPalette(AccountCardColor? color) {
+  if (color == null) return null;
+  Color rgb(int hex) => Color(0xff000000 | hex);
+  return color.middle == null
+      ? NevCredentialPalette.solid(rgb(color.primary))
+      : NevCredentialPalette(
+          rgb(color.primary),
+          rgb(color.middle!),
+          rgb(color.end!),
+        );
+}
 
 NevCredentialPalette? catalogCredentialPalette(String? id) {
   if (ServiceCatalog.credentialColors(id) case (

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import 'components.dart';
+import 'nev_controls.dart';
 import 'nev_icons.dart';
 import 'nev_interaction.dart';
 import 'nev_scroll_edges.dart';
@@ -19,6 +20,7 @@ Future<T?> showNevOverlay<T>(
   bool sheet = false,
   double? sheetFraction,
   bool fullWidth = false,
+  bool waitForExit = false,
 }) {
   final duration = context.motion;
   final curve = context.tokens.curve;
@@ -50,7 +52,12 @@ Future<T?> showNevOverlay<T>(
   parent?.covered.value = true;
   final result = navigator.push(route);
   unawaited(route.completed.then((_) => parent?.covered.value = false));
-  return result;
+  return waitForExit
+      ? result.then((value) async {
+          await route.completed;
+          return value;
+        })
+      : result;
 }
 
 class _NevOverlayRoute<T> extends RawDialogRoute<T> {
@@ -583,7 +590,6 @@ class NevDialog extends StatelessWidget {
               Flexible(
                 child: NevScrollEdges(
                   footer: actionBar != null || actions.isNotEmpty,
-                  surface: context.tokens.panel,
                   child: SingleChildScrollView(child: content),
                 ),
               ),
@@ -611,11 +617,13 @@ Future<T?> pickNevOption<T>(
   required List<({T value, String label})> options,
   T? selected,
   Widget? Function(T value)? leading,
+  bool waitForExit = false,
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   return showNevOverlay<T>(
     context,
     sheet: true,
+    waitForExit: waitForExit,
     builder: (context) => LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxHeight < 240;
@@ -663,24 +671,15 @@ Future<T?> pickNevOption<T>(
             NevSpace.lg,
             NevSpace.sm,
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(
-                context.palette.primary.withValues(alpha: .08),
-                context.tokens.panel,
-              ),
-              borderRadius: BorderRadius.circular(NevSize.pill),
-            ),
-            child: NevAlertAction(
-              label: AppLocalizations.of(context).cancel,
-              color: context.palette.onSurface,
-              onTap: () => Navigator.pop(context),
-            ),
+          child: NevAction(
+            label: AppLocalizations.of(context).cancel,
+            compact: true,
+            tone: NevActionTone.cancel,
+            onTap: () => Navigator.pop(context),
           ),
         );
         if (compact) {
           return NevScrollEdges(
-            surface: context.tokens.panel,
             child: ListView(
               shrinkWrap: true,
               children: [header, ...rows, cancel],
@@ -694,7 +693,6 @@ Future<T?> pickNevOption<T>(
             header,
             Flexible(
               child: NevScrollEdges(
-                surface: context.tokens.panel,
                 footer: true,
                 child: ListView(
                   shrinkWrap: true,
@@ -707,6 +705,43 @@ Future<T?> pickNevOption<T>(
           ],
         );
       },
+    ),
+  );
+}
+
+/// The handle belongs to the overlay. Only the content scrolls in this frame.
+class NevSheetPage extends StatelessWidget {
+  const NevSheetPage({
+    super.key,
+    required this.title,
+    required this.body,
+    this.actions,
+  });
+
+  final String title;
+  final Widget body;
+  final Widget? actions;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: NevSpace.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: context.type.titleLarge),
+        ),
+        const SizedBox(height: NevSpace.sm),
+        Expanded(
+          child: NevScrollEdges(footer: actions != null, child: body),
+        ),
+        if (actions case final bar?) ...[
+          const SizedBox(height: NevSpace.sm),
+          bar,
+          const SizedBox(height: NevSpace.sm),
+        ],
+      ],
     ),
   );
 }

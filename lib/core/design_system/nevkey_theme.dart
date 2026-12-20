@@ -20,7 +20,7 @@ abstract final class NevSize {
   static const double credentialHeight = 488;
   static const double credentialCompactHeight = 448;
   static const double credentialAssist = 32;
-  static const double edgeFade = 28;
+  static const double edgeFade = 42;
   static const double serviceSheetFraction = .88;
   static const iconSmall = 16.0;
   static const icon = 20.0;
@@ -159,6 +159,7 @@ class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
     this.reduceGlass = false,
     this.serviceColors = true,
     this.animatedBackdrop = true,
+    this.ambientSeed,
   });
 
   final Color seed;
@@ -167,6 +168,7 @@ class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
   final bool reduceGlass;
   final bool serviceColors;
   final bool animatedBackdrop;
+  final Color? ambientSeed;
 
   @override
   NevVisualOptions copyWith({Color? seed}) => NevVisualOptions(
@@ -176,6 +178,7 @@ class NevVisualOptions extends ThemeExtension<NevVisualOptions> {
     reduceGlass: reduceGlass,
     serviceColors: serviceColors,
     animatedBackdrop: animatedBackdrop,
+    ambientSeed: ambientSeed,
   );
 
   @override

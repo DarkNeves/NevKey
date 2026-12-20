@@ -5,6 +5,7 @@ import '../../core/platform/native_feedback.dart';
 
 import '../../core/design_system/appearance.dart';
 import '../../core/design_system/nevkey_theme.dart';
+import '../vault/vault_layout.dart';
 
 export '../../core/design_system/appearance.dart';
 
@@ -20,6 +21,27 @@ class AppearancePreferences extends ChangeNotifier {
   static const glassKey = 'appearance.reduceGlass';
   static const serviceColorsKey = 'appearance.serviceColors';
   static const backdropKey = 'appearance.animatedBackdrop';
+  static const ambientColorKey = 'appearance.ambientColor';
+  static const vaultOrderKey = 'preferences.vaultOrder';
+  static const carouselAxisKey = 'preferences.carouselAxis';
+
+  VaultOrder get vaultOrder => _read(vaultOrderKey, VaultOrder.values);
+  Axis get carouselAxis => _read(carouselAxisKey, Axis.values);
+  AccentColor? get ambientColor =>
+      AccentColor.values.asNameMap()[_store.getString(ambientColorKey)];
+
+  Future<void> setVaultOrder(VaultOrder value) => _select(vaultOrderKey, value);
+  Future<void> setCarouselAxis(Axis value) => _select(carouselAxisKey, value);
+
+  Future<void> setAmbientColor(AccentColor? value) async {
+    if (ambientColor == value) return;
+    if (value == null) {
+      await _store.remove(ambientColorKey);
+      notifyListeners();
+    } else {
+      await _select(ambientColorKey, value);
+    }
+  }
 
   NevVisualOptions get visualOptions => NevVisualOptions(
     vividGradient: _store.getBool(gradientKey) ?? true,
@@ -27,6 +49,7 @@ class AppearancePreferences extends ChangeNotifier {
     reduceGlass: _store.getBool(glassKey) ?? false,
     serviceColors: _store.getBool(serviceColorsKey) ?? true,
     animatedBackdrop: _store.getBool(backdropKey) ?? true,
+    ambientSeed: ambientColor?.color,
   );
 
   Future<void> setGradient(bool value) => _setVisual(gradientKey, value);
@@ -53,6 +76,7 @@ class AppearancePreferences extends ChangeNotifier {
       glassKey,
       serviceColorsKey,
       backdropKey,
+      ambientColorKey,
     ]) {
       await _store.remove(key);
     }

@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nev_controls.dart';
+import '../../core/design_system/nev_choice.dart';
+import '../../core/design_system/nev_color_options.dart';
 import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
+import '../../core/design_system/nev_vault_backdrop.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../core/security/vault_session.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -14,6 +17,7 @@ import 'accent_picker.dart';
 import 'appearance_preferences.dart';
 import 'security_screen.dart';
 import '../vault/logo_discovery.dart';
+import '../vault/vault_layout.dart';
 import '../generator/generator_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -49,6 +53,14 @@ class SettingsScreen extends StatelessWidget {
                   context,
                   _AppearancePage(preferences: preferences),
                 ),
+              ),
+              const Divider(height: NevSize.outline),
+              _SettingsLink(
+                icon: NevIcons.listFilter,
+                title: strings.usagePreferences,
+                subtitle: strings.usagePreferencesBody,
+                open: () =>
+                    pushNevKeyPage<void>(context, _UsagePage(preferences)),
               ),
               const Divider(height: NevSize.outline),
               _SettingsLink(
@@ -266,6 +278,19 @@ class _AppearancePage extends StatelessWidget {
                   value: context.visual.animatedBackdrop,
                   onChanged: preferences.setAnimatedBackdrop,
                 ),
+                NevSelector(
+                  label: strings.ambientColor,
+                  value: switch (preferences.ambientColor) {
+                    final AccentColor accent => accentName(strings, accent),
+                    null => strings.useAppColor,
+                  },
+                  onTap: () => showNevOverlay<void>(
+                    context,
+                    sheet: true,
+                    sheetFraction: .78,
+                    builder: (_) => _AmbientPicker(preferences),
+                  ),
+                ),
                 NevToggleRow(
                   title: Text(strings.haptics),
                   subtitle: Text(strings.hapticsDescription),
@@ -292,6 +317,144 @@ class _AppearancePage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _UsagePage extends StatelessWidget {
+  const _UsagePage(this.preferences);
+
+  final AppearancePreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final orders = {
+      VaultOrder.alphabetical: strings.orderAlphabetical,
+      VaultOrder.recent: strings.orderRecent,
+      VaultOrder.category: strings.orderCategory,
+    };
+    return FeaturePage(
+      title: strings.usagePreferences,
+      child: ListenableBuilder(
+        listenable: preferences,
+        builder: (context, _) => ScreenBody(
+          children: [
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: NevSpace.md,
+                children: [
+                  NevSelector(
+                    label: strings.vaultOrganization,
+                    value: orders[preferences.vaultOrder]!,
+                    onTap: () async {
+                      final order = await pickNevOption<VaultOrder>(
+                        context,
+                        title: strings.vaultOrganization,
+                        selected: preferences.vaultOrder,
+                        options: [
+                          for (final entry in orders.entries)
+                            (value: entry.key, label: entry.value),
+                        ],
+                      );
+                      if (order != null) await preferences.setVaultOrder(order);
+                    },
+                  ),
+                  SectionTitle(strings.carouselStyle),
+                  IntrinsicHeight(
+                    child: Row(
+                      spacing: NevSpace.sm,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: NevChoice(
+                            label: strings.carouselHorizontal,
+                            icon: NevIcons.columns2,
+                            selected:
+                                preferences.carouselAxis == Axis.horizontal,
+                            onTap: () =>
+                                preferences.setCarouselAxis(Axis.horizontal),
+                          ),
+                        ),
+                        Expanded(
+                          child: NevChoice(
+                            label: strings.carouselVertical,
+                            icon: NevIcons.rows2,
+                            selected: preferences.carouselAxis == Axis.vertical,
+                            onTap: () =>
+                                preferences.setCarouselAxis(Axis.vertical),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AmbientPicker extends StatelessWidget {
+  const _AmbientPicker(this.preferences);
+
+  final AppearancePreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: preferences,
+      builder: (context, _) {
+        final selected = preferences.ambientColor;
+        return NevSheetPage(
+          title: strings.ambientColor,
+          body: ListView(
+            padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(context.tokens.radius),
+                child: SizedBox(
+                  height: 102,
+                  child: NevVaultBackdrop(
+                    preview: true,
+                    previewSeed: selected?.color,
+                  ),
+                ),
+              ),
+              const SizedBox(height: NevSpace.sm),
+              NevAction(
+                label: strings.useAppColor,
+                selected: selected == null,
+                onTap: () => preferences.setAmbientColor(null),
+              ),
+              const SizedBox(height: NevSpace.sm),
+              Wrap(
+                spacing: NevSpace.xs,
+                runSpacing: NevSpace.xs,
+                children: [
+                  for (final accent in AccentColor.values)
+                    NevColorSwatch(
+                      label: accentName(strings, accent),
+                      colors: [accent.color],
+                      selected: selected == accent,
+                      onTap: () => preferences.setAmbientColor(accent),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          actions: NevAction(
+            label: strings.close,
+            tone: NevActionTone.accent,
+            onTap: () => Navigator.pop(context),
+          ),
+        );
+      },
     );
   }
 }

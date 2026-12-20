@@ -1,5 +1,5 @@
-import 'dart:math' as math;
-
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'nevkey_theme.dart';
@@ -9,27 +9,26 @@ class NevScrollEdges extends StatefulWidget {
     super.key,
     required this.child,
     this.footer = false,
-    this.surface,
-    this.footerSurface,
+    this.enabled = true,
   });
 
   final Widget child;
   final bool footer;
-  final Color? surface;
-  final Color? footerSurface;
+  final bool enabled;
 
   @override
   State<NevScrollEdges> createState() => _NevScrollEdgesState();
 }
 
 class _NevScrollEdgesState extends State<NevScrollEdges> {
-  final _extents = ValueNotifier((before: 0.0, after: 0.0));
+  final _edges = ValueNotifier((top: 0.0, bottom: 0.0));
 
   bool _measure(ScrollMetrics metrics, int depth) {
     if (depth == 0 && metrics.axis == Axis.vertical) {
-      _extents.value = (
-        before: metrics.extentBefore,
-        after: metrics.extentAfter,
+      double strength(double extent) => (extent / NevSpace.md).clamp(0.0, 1.0);
+      _edges.value = (
+        top: strength(metrics.extentBefore),
+        bottom: strength(metrics.extentAfter),
       );
     }
     return false;
@@ -37,100 +36,144 @@ class _NevScrollEdgesState extends State<NevScrollEdges> {
 
   @override
   void dispose() {
-    _extents.dispose();
+    _edges.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final surface = widget.surface ?? context.palette.surface;
-    final needsClearEdges =
-        context.visual.reduceGlass || MediaQuery.highContrastOf(context);
+    final enabled =
+        widget.enabled &&
+        !context.visual.reduceGlass &&
+        !MediaQuery.highContrastOf(context);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (event) => _measure(event.metrics, event.depth),
       child: NotificationListener<ScrollNotification>(
         onNotification: (event) => _measure(event.metrics, event.depth),
-        child: Stack(
-          children: [
-            widget.child,
-            if (!needsClearEdges)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _EdgePainter(
-                        _extents,
-                        surface: surface,
-                        footerSurface: widget.footer
-                            ? widget.footerSurface ?? surface
-                            : null,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        child: _EdgeFade(
+          edges: _edges,
+          enabled: enabled,
+          footer: widget.footer,
+          child: widget.child,
         ),
       ),
     );
   }
 }
 
-class _EdgePainter extends CustomPainter {
-  _EdgePainter(
-    this.extents, {
-    required this.surface,
-    required this.footerSurface,
-  }) : super(repaint: extents);
+typedef _EdgeStrength = ({double top, double bottom});
 
-  final ValueNotifier<({double before, double after})> extents;
-  final Color surface;
-  final Color? footerSurface;
+class _EdgeFade extends SingleChildRenderObjectWidget {
+  const _EdgeFade({
+    required this.edges,
+    required this.enabled,
+    required this.footer,
+    required super.child,
+  });
+
+  final ValueListenable<_EdgeStrength> edges;
+  final bool enabled;
+  final bool footer;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final extent = math.min(NevSize.edgeFade, size.height / 3);
-    if (extent <= 0 || size.width <= 0) return;
-    final metrics = extents.value;
-    _edge(canvas, size, surface, extent, metrics.before);
-    if (footerSurface case final color?) {
-      _edge(canvas, size, color, extent, metrics.after, bottom: true);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderEdgeFade(edges, enabled, footer);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEdgeFade renderObject) =>
+      renderObject.configure(enabled: enabled, footer: footer);
+}
+
+class _RenderEdgeFade extends RenderProxyBox {
+  _RenderEdgeFade(this.edges, this._enabled, this._footer);
+
+  final ValueListenable<_EdgeStrength> edges;
+  bool _enabled;
+  bool _footer;
+  ({Size size, double top, double bottom})? _shaderKey;
+  Shader? _shader;
+
+  void configure({required bool enabled, required bool footer}) {
+    if (enabled == _enabled && footer == _footer) return;
+    _enabled = enabled;
+    _footer = footer;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    edges.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    edges.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final top = edges.value.top;
+    final bottom = _footer ? edges.value.bottom : 0.0;
+    if (!_enabled ||
+        child == null ||
+        size.isEmpty ||
+        (top == 0 && bottom == 0)) {
+      layer = null;
+      super.paint(context, offset);
+      return;
     }
+    final key = (size: size, top: top, bottom: bottom);
+    if (_shaderKey != key) {
+      _shaderKey = key;
+      _shader = _gradient(top, bottom);
+    }
+    // A single retained alpha layer exposes the real backdrop across the edge.
+    final mask = (layer as ShaderMaskLayer?) ?? ShaderMaskLayer();
+    layer = mask;
+    mask
+      ..shader = _shader!
+      ..blendMode = BlendMode.dstIn
+      ..maskRect = offset & size;
+    context.pushLayer(mask, super.paint, offset);
   }
 
-  void _edge(
-    Canvas canvas,
-    Size size,
-    Color color,
-    double extent,
-    double remaining, {
-    bool bottom = false,
-  }) {
-    if (remaining <= 0) return;
-    final strength = (remaining / NevSpace.sm).clamp(0.0, 1.0);
-    final rect = Rect.fromLTWH(
-      0,
-      bottom ? size.height - extent : 0,
-      size.width,
-      extent,
-    );
-    final gradient = LinearGradient(
-      begin: bottom ? Alignment.bottomCenter : Alignment.topCenter,
-      end: bottom ? Alignment.topCenter : Alignment.bottomCenter,
+  Shader _gradient(double top, double bottom) {
+    final band = (NevSize.edgeFade / size.height).clamp(0.0, .34);
+    final a = band * top;
+    final b = band * bottom;
+    Color opacity(double alpha) => Colors.white.withValues(alpha: alpha);
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
       colors: [
-        color.withValues(alpha: strength),
-        color.withValues(alpha: .76 * strength),
-        color.withValues(alpha: .28 * strength),
-        color.withValues(alpha: 0),
+        opacity(1 - top),
+        opacity(1 - top * .93),
+        opacity(1 - top * .57),
+        opacity(1 - top * .13),
+        Colors.white,
+        Colors.white,
+        opacity(1 - bottom * .13),
+        opacity(1 - bottom * .57),
+        opacity(1 - bottom * .93),
+        opacity(1 - bottom),
       ],
-      stops: const [0, .28, .67, 1],
-    );
-    canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
+      stops: [
+        0,
+        a * .12,
+        a * .44,
+        a * .78,
+        a,
+        1 - b,
+        1 - b * .78,
+        1 - b * .44,
+        1 - b * .12,
+        1,
+      ],
+    ).createShader(Offset.zero & size);
   }
-
-  @override
-  bool shouldRepaint(_EdgePainter oldDelegate) =>
-      oldDelegate.surface != surface ||
-      oldDelegate.footerSurface != footerSurface ||
-      oldDelegate.extents != extents;
 }

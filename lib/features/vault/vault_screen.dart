@@ -20,6 +20,7 @@ import 'account_editor.dart';
 import 'service_picker.dart';
 import 'vault_account.dart';
 import 'vault_controller.dart';
+import 'vault_layout.dart';
 import 'vault_widgets.dart';
 
 class VaultScreen extends StatefulWidget {
@@ -32,6 +33,8 @@ class VaultScreen extends StatefulWidget {
     this.showAddButton = true,
     this.useDockAction = false,
     this.onDockCollapsed,
+    this.organization = VaultOrder.alphabetical,
+    this.carouselAxis = Axis.horizontal,
   });
   final VaultController controller;
   final int clipboardSeconds;
@@ -40,6 +43,8 @@ class VaultScreen extends StatefulWidget {
   final bool useDockAction;
   final ValueChanged<bool>? onDockCollapsed;
   final VoidCallback onLock;
+  final VaultOrder organization;
+  final Axis carouselAxis;
 
   @override
   State<VaultScreen> createState() => VaultScreenState();
@@ -135,6 +140,7 @@ class VaultScreenState extends State<VaultScreen> {
       context,
       fullWidth: true,
       builder: (_) => AccountCarousel(
+        axis: widget.carouselAxis,
         accountIds: ordered
             .map((account) => account.id)
             .toList(growable: false),
@@ -242,26 +248,8 @@ class VaultScreenState extends State<VaultScreen> {
           category: _category,
           categoryLabel: strings.categoryLabel,
         );
-        final alphabetical =
-            [
-              for (final (index, account) in matches.indexed)
-                (
-                  index: index,
-                  account: account,
-                  name: normalizeVaultQuery(account.fields.service),
-                ),
-            ]..sort((a, b) {
-              final group = _vaultGroup(a.name).compareTo(_vaultGroup(b.name));
-              if (group != 0) return group;
-              final name = a.name.compareTo(b.name);
-              return name == 0 ? a.index.compareTo(b.index) : name;
-            });
-        final ordered = [for (final entry in alphabetical) entry.account];
-        final groups = <String, List<VaultAccount>>{};
-        for (final entry in alphabetical) {
-          final letter = _vaultGroup(entry.name);
-          (groups[letter] ??= []).add(entry.account);
-        }
+        final groups = groupVaultAccounts(matches, widget.organization);
+        final ordered = [for (final group in groups) ...group.accounts];
         return LayoutBuilder(
           builder: (context, constraints) {
             final margin = math.max(
@@ -339,9 +327,9 @@ class VaultScreenState extends State<VaultScreen> {
                             ),
                           ),
                         ),
-                      for (final group in groups.entries)
+                      for (final group in groups)
                         SliverPadding(
-                          key: ValueKey(group.key),
+                          key: ValueKey(group.heading),
                           padding: EdgeInsets.fromLTRB(
                             margin,
                             NevSpace.xs,
@@ -350,27 +338,54 @@ class VaultScreenState extends State<VaultScreen> {
                           ),
                           sliver: SliverMainAxisGroup(
                             slivers: [
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.fromSTEB(
-                                    NevSpace.sm,
-                                    0,
-                                    0,
-                                    NevSpace.xs,
-                                  ),
-                                  child: Semantics(
-                                    header: true,
-                                    child: Text(
-                                      group.key.isEmpty
-                                          ? strings.vaultOtherInitial
-                                          : group.key.toUpperCase(),
-                                      style: context.type.labelMedium?.copyWith(
-                                        color: context.palette.onSurfaceVariant,
+                              if (group.heading != null)
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsetsDirectional.fromSTEB(
+                                          NevSpace.sm,
+                                          0,
+                                          0,
+                                          NevSpace.xs,
+                                        ),
+                                    child: Semantics(
+                                      header: true,
+                                      child: Row(
+                                        spacing: NevSpace.xs,
+                                        children: [
+                                          if (group.heading
+                                              case final AccountCategory
+                                                  category)
+                                            NevIcon(
+                                              vaultCategoryIcon(category),
+                                              size: NevSize.iconSmall,
+                                            ),
+                                          Flexible(
+                                            child: Text(
+                                              switch (group.heading) {
+                                                final AccountCategory
+                                                category =>
+                                                  strings.categoryLabel(
+                                                    category,
+                                                  ),
+                                                '' => strings.vaultOtherInitial,
+                                                final String initial =>
+                                                  initial.toUpperCase(),
+                                                _ => '',
+                                              },
+                                              style: context.type.labelMedium
+                                                  ?.copyWith(
+                                                    color: context
+                                                        .palette
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
                               DecoratedSliver(
                                 decoration: BoxDecoration(
                                   color: context.tokens.panel,
@@ -382,13 +397,13 @@ class VaultScreenState extends State<VaultScreen> {
                                   ),
                                 ),
                                 sliver: SliverList.separated(
-                                  itemCount: group.value.length,
+                                  itemCount: group.accounts.length,
                                   separatorBuilder: (_, _) => const Divider(
                                     height: NevSize.outline,
                                     indent: 64,
                                   ),
                                   itemBuilder: (context, index) {
-                                    final account = group.value[index];
+                                    final account = group.accounts[index];
                                     return _AccountTile(
                                       key: ValueKey(account.id),
                                       account: account,
@@ -430,13 +445,6 @@ class VaultScreenState extends State<VaultScreen> {
       },
     );
   }
-}
-
-// An empty key sorts the group for digits and punctuation before A.
-String _vaultGroup(String name) {
-  if (name.isEmpty) return '';
-  final first = name.codeUnitAt(0);
-  return first >= 97 && first <= 122 ? name[0] : '';
 }
 
 class _VaultHeading extends StatelessWidget {

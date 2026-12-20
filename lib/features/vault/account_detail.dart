@@ -12,6 +12,7 @@ import '../../core/design_system/surfaces.dart';
 import '../../core/platform/vault_clipboard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_editor.dart';
+import 'credential_brand.dart';
 import 'service_appearance.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
@@ -156,13 +157,12 @@ class _AccountDetailState extends State<AccountDetail> {
       final account = widget.controller.byId(widget.accountId);
       if (account == null) return const SizedBox.shrink();
       final fields = account.fields;
-      final palette = context.visual.serviceColors
-          ? widget.paletteFor(account.appearance)
-          : null;
-      final tones =
-          (palette ?? NevCredentialPalette.fromSeed(context.visual.seed)).stops(
-            context.visual.vividGradient,
-          );
+      final palette =
+          customCredentialPalette(account.appearance.cardColor) ??
+          (context.visual.serviceColors
+              ? widget.paletteFor(account.appearance)
+              : null) ??
+          NevCredentialPalette.fromSeed(context.visual.seed);
       final strings = AppLocalizations.of(context);
       final dates = MaterialLocalizations.of(context);
       final details = {
@@ -190,7 +190,7 @@ class _AccountDetailState extends State<AccountDetail> {
                   child: Text(
                     fields.service,
                     style: context.type.titleLarge?.copyWith(
-                      color: NevCredentialSurface.ink,
+                      color: palette.foreground,
                     ),
                   ),
                 ),
@@ -199,7 +199,7 @@ class _AccountDetailState extends State<AccountDetail> {
                       ? account.identifier
                       : fields.name,
                   style: context.type.bodySmall?.copyWith(
-                    color: NevCredentialSurface.mutedInk,
+                    color: palette.supporting,
                   ),
                 ),
               ],
@@ -212,9 +212,7 @@ class _AccountDetailState extends State<AccountDetail> {
           ),
         ],
       );
-      final small = context.type.bodySmall?.copyWith(
-        color: NevCredentialSurface.mutedInk,
-      );
+      final small = context.type.bodySmall?.copyWith(color: palette.supporting);
       final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -227,11 +225,12 @@ class _AccountDetailState extends State<AccountDetail> {
               fields.name !=
                   accountIdentifier(fields, account.profile, maskCpf: false) &&
               (account.profile?.keepLegacyLabel ?? true))
-            _readingNote(strings.accountName, fields.name),
+            _readingNote(palette, strings.accountName, fields.name),
           for (final entry in details.entries)
-            if (entry.value.isNotEmpty) _field(entry.key, entry.value),
+            if (entry.value.isNotEmpty) _field(palette, entry.key, entry.value),
           for (final (index, custom) in account.customFields.indexed)
             _detailRow(
+              palette: palette,
               id: index,
               label: custom.name,
               value: custom.value,
@@ -240,7 +239,7 @@ class _AccountDetailState extends State<AccountDetail> {
               notice: strings.copied,
             ),
           if (fields.notes.isNotEmpty)
-            _readingNote(strings.storedNotes, fields.notes),
+            _readingNote(palette, strings.storedNotes, fields.notes),
           Text(
             strings.createdDate(dates.formatMediumDate(account.createdAt)),
             style: small,
@@ -293,7 +292,7 @@ class _AccountDetailState extends State<AccountDetail> {
                   MediaQuery.textScalerOf(context).scale(14) > 20;
               if (together) {
                 return NevScrollEdges(
-                  surface: tones.first,
+                  enabled: !widget.masked,
                   child: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -310,9 +309,8 @@ class _AccountDetailState extends State<AccountDetail> {
                   heading,
                   Expanded(
                     child: NevScrollEdges(
-                      surface: tones[1],
+                      enabled: !widget.masked,
                       footer: true,
-                      footerSurface: tones.last,
                       child: SingleChildScrollView(child: content),
                     ),
                   ),
@@ -326,10 +324,11 @@ class _AccountDetailState extends State<AccountDetail> {
     },
   );
 
-  Widget _field(VaultField field, String value) {
+  Widget _field(NevCredentialPalette palette, VaultField field, String value) {
     final strings = AppLocalizations.of(context);
     final label = strings.fieldLabel(field);
     return _detailRow(
+      palette: palette,
       id: field,
       label: label,
       value: value,
@@ -350,7 +349,11 @@ class _AccountDetailState extends State<AccountDetail> {
     );
   }
 
-  Widget _readingNote(String label, String value) => Padding(
+  Widget _readingNote(
+    NevCredentialPalette palette,
+    String label,
+    String value,
+  ) => Padding(
     padding: const EdgeInsets.symmetric(
       horizontal: NevSpace.sm,
       vertical: NevSpace.xs,
@@ -360,21 +363,18 @@ class _AccountDetailState extends State<AccountDetail> {
       children: [
         Text(
           label,
-          style: context.type.labelMedium?.copyWith(
-            color: NevCredentialSurface.mutedInk,
-          ),
+          style: context.type.labelMedium?.copyWith(color: palette.supporting),
         ),
         Text(
           value,
-          style: context.type.bodyMedium?.copyWith(
-            color: NevCredentialSurface.ink,
-          ),
+          style: context.type.bodyMedium?.copyWith(color: palette.foreground),
         ),
       ],
     ),
   );
 
   Widget _detailRow({
+    required NevCredentialPalette palette,
     required Object id,
     required String label,
     required String value,
@@ -383,10 +383,10 @@ class _AccountDetailState extends State<AccountDetail> {
     required String notice,
   }) {
     final strings = AppLocalizations.of(context);
-    final revealed = _revealed.contains(id);
+    final revealed = !widget.masked && _revealed.contains(id);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: NevCredentialSurface.fieldFill,
+        color: palette.field,
         borderRadius: BorderRadius.circular(context.tokens.controlRadius),
       ),
       child: Padding(
@@ -409,13 +409,13 @@ class _AccountDetailState extends State<AccountDetail> {
                     Text(
                       label,
                       style: context.type.labelMedium?.copyWith(
-                        color: NevCredentialSurface.mutedInk,
+                        color: palette.supporting,
                       ),
                     ),
                     Text(
                       !secret || revealed ? value : '••••••••••',
                       style: context.type.bodyMedium?.copyWith(
-                        color: NevCredentialSurface.ink,
+                        color: palette.foreground,
                       ),
                     ),
                   ],

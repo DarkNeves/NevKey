@@ -1,5 +1,13 @@
 # Validação
 
+## Etapa 10 · 0.10.0-dev.1+12
+
+- `nevkey-pre-etapa-10` aponta para `9c59f5c`. O Flutter Analyze passou sem apontamentos. A suíte relevante aprovou 50 testes, com a consulta externa à Amazon desativada neste ensaio.
+- Os testes com dados fictícios cobriram organização e preferências, interrupção do carrossel vertical, mascaramento durante o gesto, cor e ícone individuais, campo adicional integrado, tom ambiental independente e restauração de backup v5. A regressão manteve a leitura dos payloads anteriores.
+- A auditoria encontrou 129 entradas na origem, 193 novas e 322 no total. Validou 279 imagens de marca, 98 ícones Lucide, 384 domínios no índice e a ausência de colisões exatas de nome, alias ou domínio. A verificação de domínios examinou normalização e associação local. O PNG truncado do gov.br foi substituído pelo original íntegro.
+- O catálogo inclui os nomes e domínios de Outlook e CIEE. A inclusão do ícone Outlook exige autorização expressa da Microsoft. A redistribuição do logotipo institucional do CIEE ficou pendente por falta de licença verificável. As 43 entradas sem logotipo empacotado podem usar seleção manual. [Fontes do catálogo](../assets/brands/SOURCES.json) · [Diretrizes da Microsoft](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks) · [Portal do CIEE](https://portal.ciee.org.br/)
+- O APK ARM64 foi compilado, alinhado e assinado. O pacote `br.com.nevkey` declara versão `0.10.0-dev.1`, código `12`, as mesmas permissões e o certificado da Etapa 09. SHA-256 `d903aa47471af0ad77c6efb685354b6ad7025de05c5afac5fbeec69969e6c4cf`. A instalação e os testes físicos, visuais e de desempenho ficaram reservados ao usuário, conforme solicitado.
+
 ## Etapa 09 · 0.9.0-dev.1+11
 
 - O ponto de restauração `nevkey-pre-etapa-09` aponta para `9293ea9`. O Flutter Analyze concluiu sem apontamentos. A suíte local registrou 46 testes aprovados. A consulta real à Amazon ficou fora desta rodada local.

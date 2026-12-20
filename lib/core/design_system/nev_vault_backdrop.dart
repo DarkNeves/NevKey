@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'nevkey_theme.dart';
 
 class NevVaultBackdrop extends StatefulWidget {
-  const NevVaultBackdrop({super.key});
+  const NevVaultBackdrop({super.key, this.previewSeed, this.preview = false});
+
+  final Color? previewSeed;
+  final bool preview;
 
   @override
   State<NevVaultBackdrop> createState() => _NevVaultBackdropState();
@@ -49,6 +52,7 @@ class _NevVaultBackdropState extends State<NevVaultBackdrop> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _visible =
+        !widget.preview &&
         (ModalRoute.isCurrentOf(context) ?? true) &&
         context.visual.animatedBackdrop &&
         !MediaQuery.disableAnimationsOf(context);
@@ -83,7 +87,11 @@ class _NevVaultBackdropState extends State<NevVaultBackdrop> {
   @override
   Widget build(BuildContext context) {
     final base = context.palette.surface;
-    final seed = HSLColor.fromColor(context.visual.seed);
+    final seed = HSLColor.fromColor(
+      widget.preview
+          ? widget.previewSeed ?? context.visual.seed
+          : context.visual.ambientSeed ?? context.visual.seed,
+    );
     final dark = context.palette.brightness == Brightness.dark;
     final strength = MediaQuery.highContrastOf(context)
         ? .06
@@ -104,6 +112,7 @@ class _NevVaultBackdropState extends State<NevVaultBackdrop> {
       tint(0, dark ? .62 : .52),
     ];
     final animated =
+        !widget.preview &&
         context.visual.animatedBackdrop &&
         !MediaQuery.disableAnimationsOf(context);
     return IgnorePointer(

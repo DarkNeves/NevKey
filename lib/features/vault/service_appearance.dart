@@ -6,18 +6,28 @@ class ServiceAppearance {
   const ServiceAppearance({
     this.website,
     this.logo = const AccountLogo.automatic(),
+    this.cardColor,
   });
 
   final String? website;
   final AccountLogo logo;
+  final AccountCardColor? cardColor;
 
   bool get customized =>
-      website != null || logo.source != AccountLogoSource.automatic;
+      website != null ||
+      logo.source != AccountLogoSource.automatic ||
+      cardColor != null;
+
+  bool get usesExtendedBranding =>
+      cardColor != null || logo.genericIcon != null;
 }
+
+typedef AccountCardColor = ({int primary, int? middle, int? end});
 
 class AccountLogo {
   const AccountLogo.automatic() : this._(AccountLogoSource.automatic);
-  const AccountLogo.generic() : this._(AccountLogoSource.generic);
+  const AccountLogo.generic([String? icon])
+    : this._(AccountLogoSource.generic, genericIcon: icon);
   const AccountLogo.catalog(String id)
     : this._(AccountLogoSource.catalog, catalogId: id);
   const AccountLogo.gallery(LogoImage png)
@@ -25,9 +35,15 @@ class AccountLogo {
   const AccountLogo.downloaded(LogoImage png)
     : this._(AccountLogoSource.downloaded, image: png);
 
-  const AccountLogo._(this.source, {this.catalogId, this.image});
+  const AccountLogo._(
+    this.source, {
+    this.catalogId,
+    this.image,
+    this.genericIcon,
+  });
 
   final AccountLogoSource source;
   final String? catalogId;
   final LogoImage? image;
+  final String? genericIcon;
 }

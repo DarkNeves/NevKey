@@ -35,6 +35,67 @@ VaultSession start(MemoryVault store, {int autoLock = 60}) {
 }
 
 void main() {
+  test('restaura cores e ícones individuais do payload v5 sem perder contas antigas', () async {
+    final store = MemoryVault();
+    final source = start(store);
+    await source.load();
+    await source.create(_master);
+    final fixture = sampleVaultAccounts().first.fields;
+    const solid = (primary: 0xc7d5ef, middle: null, end: null);
+    const gradient = (primary: 0x18846d, middle: 0x284d62, end: 0x262440);
+    await source.controller!.save(fixture);
+    await source.controller!.save(
+      fixture,
+      appearance: const ServiceAppearance(
+        logo: AccountLogo.generic('lock'),
+        cardColor: solid,
+      ),
+      customFields: const [
+        (name: 'PIN fictício', value: '816200', confidential: true),
+      ],
+    );
+    await source.controller!.save(
+      fixture,
+      appearance: ServiceAppearance(
+        logo: AccountLogo.gallery(LogoImage.fromPng(sampleLogo())),
+        cardColor: gradient,
+      ),
+    );
+    final payload = await encodeAccounts(source.controller!.accounts);
+    addTearDown(() => wipeBytes(payload));
+    expect((jsonDecode(utf8.decode(payload)) as Map)['v'], 5);
+    await source.export(_backup);
+    final target = start(MemoryVault());
+    await target.load();
+    await target.create(_replacement);
+    await target.restore(await target.validateBackup(store.backup!, _backup));
+    target.lock();
+    await target.unlock(_replacement);
+    final restored = target.controller!.accounts;
+    expect(
+      restored.map((account) => account.appearance.cardColor),
+      containsAll([null, solid, gradient]),
+    );
+    final custom = restored.singleWhere(
+      (account) => account.appearance.cardColor == solid,
+    );
+    expect(custom.appearance.logo.genericIcon, 'lock');
+    expect(custom.customFields.single, (
+      name: 'PIN fictício',
+      value: '816200',
+      confidential: true,
+    ));
+    expect(
+      restored
+          .singleWhere((account) => account.appearance.cardColor == gradient)
+          .appearance
+          .logo
+          .image
+          ?.bytes,
+      sampleLogo(),
+    );
+  });
+
   test(
     'guarda e deduplica imagens cifradas v4 e restaura sem provedor',
     () async {

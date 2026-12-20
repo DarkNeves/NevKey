@@ -78,7 +78,6 @@ class _ServicePickerState extends State<ServicePicker> {
         Expanded(
           child: NevScrollEdges(
             footer: true,
-            surface: context.tokens.panel,
             child: CustomScrollView(
               controller: _scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

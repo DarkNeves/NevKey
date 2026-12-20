@@ -80,6 +80,35 @@ void main() {
     expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(120));
   });
 
+  test(
+    'catálogo ampliado preserva identidade offline e evita IDs repetidos',
+    () {
+      expect(ServiceCatalog.all.length, greaterThanOrEqualTo(229));
+      expect(
+        ServiceCatalog.all.map((service) => service.id).toSet(),
+        hasLength(ServiceCatalog.all.length),
+      );
+      expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(226));
+      expect(ServiceCatalog.mark('govbr')?.assetExtension, 'png');
+      expect(
+        ServiceCatalog.identify(website: 'https://sso.acesso.gov.br')?.id,
+        'govbr',
+      );
+      expect(ServiceCatalog.identify(name: 'Microsoft Outlook')?.id, 'outlook');
+      expect(ServiceCatalog.identify(website: 'hotmail.com')?.id, 'outlook');
+      expect(
+        ServiceCatalog.identify(name: 'Centro de Integração Empresa Escola')
+            ?.id,
+        'ciee',
+      );
+      expect(ServiceCatalog.identify(website: 'web.ciee.org.br')?.id, 'ciee');
+      expect(
+        ServiceCatalog.search('mercado livre').map((service) => service.id),
+        contains('mercadolivre'),
+      );
+    },
+  );
+
   test('consulta real ao favicon público da Amazon Brasil', () async {
     final logo = await const LogoDiscovery.direct().find('www.amazon.com.br');
     expect(logo, isNotNull);
