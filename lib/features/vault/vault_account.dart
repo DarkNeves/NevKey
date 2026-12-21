@@ -10,6 +10,7 @@ enum AccountCategory {
   network,
   government,
   other,
+  uncategorized,
 }
 
 typedef AccountFields = ({
@@ -39,6 +40,7 @@ class VaultAccount {
     required this.createdAt,
     required this.updatedAt,
     this.profile,
+    this.categoryId,
     this.appearance = const ServiceAppearance(),
     List<CustomField> customFields = const [],
   }) : customFields = List.unmodifiable(customFields);
@@ -48,6 +50,7 @@ class VaultAccount {
   final DateTime createdAt;
   final DateTime updatedAt;
   final AccountProfile? profile;
+  final int? categoryId;
   final ServiceAppearance appearance;
   final List<CustomField> customFields;
 

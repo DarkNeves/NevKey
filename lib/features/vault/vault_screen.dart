@@ -20,6 +20,8 @@ import 'account_editor.dart';
 import 'service_picker.dart';
 import 'vault_account.dart';
 import 'vault_controller.dart';
+import 'vault_snapshot.dart';
+import 'category_editor.dart';
 import 'vault_layout.dart';
 import 'vault_widgets.dart';
 
@@ -56,7 +58,14 @@ class VaultScreenState extends State<VaultScreen> {
   bool _favorites = false;
   bool _dockCollapsed = false;
   bool _adding = false;
-  AccountCategory? _category;
+  CategoryChoice? _category;
+  CategoryChoice? get _activeCategory {
+    final category = _category;
+    return category?.custom != null &&
+            widget.controller.categoryById(category?.custom) == null
+        ? null
+        : category;
+  }
 
   @override
   void initState() {
@@ -110,13 +119,15 @@ class VaultScreenState extends State<VaultScreen> {
           picker,
           AccountEditor(
             selection: service,
+            controller: widget.controller,
             cachedLogo: widget.controller.cachedWebsiteLogo,
-            persist: (fields, profile, customFields, appearance) =>
+            persist: (fields, profile, customFields, appearance, category) =>
                 widget.controller.save(
                   fields,
                   profile: profile,
                   customFields: customFields,
                   appearance: appearance,
+                  categoryChoice: category,
                 ),
             onFeedback: widget.onFeedback,
           ),
@@ -158,20 +169,17 @@ class VaultScreenState extends State<VaultScreen> {
   Future<void> _filterByCategory() async {
     final strings = AppLocalizations.of(context);
     FocusManager.instance.primaryFocus?.unfocus();
-    final selected = await pickNevOption<({AccountCategory? category})>(
+    final selected = await pickVaultCategory(
       context,
+      widget.controller,
       title: strings.selectCategory,
-      selected: (category: _category),
-      leading: (value) =>
-          NevIcon(vaultCategoryIcon(value.category), size: NevSize.icon),
-      options: [
-        (value: (category: null), label: strings.allCategories),
-        for (final category in AccountCategory.values)
-          (value: (category: category), label: strings.categoryLabel(category)),
-      ],
+      selected: _activeCategory,
+      allowAll: true,
     );
     if (!mounted || selected == null) return;
-    setState(() => _category = selected.category);
+    setState(
+      () => _category = selected == allVaultCategories ? null : selected,
+    );
     unawaited(widget.onFeedback());
   }
 
@@ -185,7 +193,7 @@ class VaultScreenState extends State<VaultScreen> {
             compact: true,
             label: strings.all,
             icon: NevIcons.layoutGrid,
-            selected: !_favorites && _category == null,
+            selected: !_favorites && _activeCategory == null,
             onTap: () {
               setState(() {
                 _favorites = false;
@@ -214,11 +222,15 @@ class VaultScreenState extends State<VaultScreen> {
           child: NevChoice(
             key: const ValueKey('filter-category'),
             compact: true,
-            label: _category == null
+            label: _activeCategory == null
                 ? strings.filterCategory
-                : strings.categoryLabel(_category!),
+                : vaultCategoryLabel(
+                    strings,
+                    widget.controller,
+                    _activeCategory!,
+                  ),
             icon: NevIcons.listFilter,
-            selected: _category != null,
+            selected: _activeCategory != null,
             onTap: _filterByCategory,
           ),
         ),
@@ -245,10 +257,17 @@ class VaultScreenState extends State<VaultScreen> {
         final matches = widget.controller.search(
           _search.text,
           favoritesOnly: _favorites,
-          category: _category,
+          category: _activeCategory?.custom == null
+              ? _activeCategory?.builtin
+              : null,
+          customCategoryId: _activeCategory?.custom,
           categoryLabel: strings.categoryLabel,
         );
-        final groups = groupVaultAccounts(matches, widget.organization);
+        final groups = groupVaultAccounts(
+          matches,
+          widget.organization,
+          categories: widget.controller.categories,
+        );
         final ordered = [for (final group in groups) ...group.accounts];
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -318,10 +337,12 @@ class VaultScreenState extends State<VaultScreen> {
                               noAccounts: widget.controller.count == 0,
                               searching: searching,
                               favorites: _favorites,
-                              category: _category,
+                              category: _activeCategory?.builtin,
                               onAdd: widget.showAddButton ? addAccount : null,
                               onReset:
-                                  searching || _favorites || _category != null
+                                  searching ||
+                                      _favorites ||
+                                      _activeCategory != null
                                   ? _reset
                                   : null,
                             ),
@@ -360,6 +381,15 @@ class VaultScreenState extends State<VaultScreen> {
                                               vaultCategoryIcon(category),
                                               size: NevSize.iconSmall,
                                             ),
+                                          if (group.heading case final int id)
+                                            if (widget.controller.categoryById(
+                                                  id,
+                                                )
+                                                case final category?)
+                                              CategoryBadge(
+                                                category: category,
+                                                compact: true,
+                                              ),
                                           Flexible(
                                             child: Text(
                                               switch (group.heading) {
@@ -368,6 +398,11 @@ class VaultScreenState extends State<VaultScreen> {
                                                   strings.categoryLabel(
                                                     category,
                                                   ),
+                                                final int id =>
+                                                  widget.controller
+                                                          .categoryById(id)
+                                                          ?.name ??
+                                                      strings.stageCategoryNone,
                                                 '' => strings.vaultOtherInitial,
                                                 final String initial =>
                                                   initial.toUpperCase(),

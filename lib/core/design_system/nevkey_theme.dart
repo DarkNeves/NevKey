@@ -17,8 +17,8 @@ abstract final class NevSize {
   static const double entryMark = 90;
   static const double carouselInset = 12;
   static const double carouselPeek = .88;
-  static const double credentialHeight = 488;
-  static const double credentialCompactHeight = 448;
+  static const double credentialHeight = 420;
+  static const double credentialCompactHeight = 368;
   static const double credentialAssist = 32;
   static const double edgeFade = 42;
   static const double serviceSheetFraction = .88;

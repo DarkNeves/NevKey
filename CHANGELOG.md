@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.11.0-dev.1 · 2026-12-20
+
+- Catálogo offline com 1.000 serviços e 809 logotipos empacotados. Busca por nome, sigla, URL, prefixo e erros curtos, com sugestões para correspondências ambíguas.
+- Fundo sólido ou degradê com pontos editáveis, amostras responsivas e editor HEX/HSL. Cores independentes para ícone, detalhes e texto, com prévia e aviso de contraste.
+- Cartões mais baixos nos dois eixos e contornos discretos entre planos. Painéis e cartões isolam a pintura para reaproveitar o conteúdo durante transições.
+- Categorias personalizadas com símbolos Lucide, cores, renomeação, ordem, filtro e transferência de contas. O payload v6 guarda categorias e tintas dentro do cofre e dos backups cifrados.
+- Proteção Android contra captura de tela reativada na compilação de distribuição.
+
 ## 0.10.0-dev.1 · 2026-12-20
 
 - Preferências separadas da Aparência, com organização alfabética, por cadastro ou por categoria e carrossel horizontal ou vertical.

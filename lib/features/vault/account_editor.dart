@@ -23,6 +23,9 @@ import 'service_picker.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
+import 'vault_controller.dart';
+import 'vault_snapshot.dart';
+import 'category_editor.dart';
 
 class AccountEditor extends StatefulWidget {
   const AccountEditor({
@@ -30,17 +33,20 @@ class AccountEditor extends StatefulWidget {
     this.initial,
     this.selection,
     required this.persist,
+    required this.controller,
     required this.cachedLogo,
     required this.onFeedback,
   });
 
   final VaultAccount? initial;
+  final VaultController controller;
   final ServiceSelection? selection;
   final Future<void> Function(
     AccountFields fields,
     AccountProfile profile,
     List<CustomField> customFields,
     ServiceAppearance appearance,
+    CategoryChoice category,
   )
   persist;
   final Future<void> Function() onFeedback;
@@ -90,6 +96,12 @@ class _AccountEditorState extends State<AccountEditor> {
     ...?widget.initial?.customFields.map(_CustomDraft.new),
   ];
   late AccountCardColor? _cardColor = widget.initial?.appearance.cardColor;
+  late int? _iconColor = widget.initial?.appearance.iconColor;
+  late int? _detailColor = widget.initial?.appearance.detailColor;
+  late int? _textColor = widget.initial?.appearance.textColor;
+  late int? _categoryId = widget.initial?.categoryId;
+  CategoryChoice get _categoryChoice =>
+      (builtin: _category, custom: _categoryId);
   bool _showPassword = false;
   bool _generated = false;
   bool _saving = false;
@@ -223,6 +235,9 @@ class _AccountEditorState extends State<AccountEditor> {
         List.unmodifiable(_customFields.map((field) => field.snapshot)),
         ServiceAppearance(
           cardColor: _cardColor,
+          iconColor: _iconColor,
+          detailColor: _detailColor,
+          textColor: _textColor,
           website: publicServiceHost(_website.text),
           logo:
               _logo.source == AccountLogoSource.downloaded &&
@@ -230,6 +245,7 @@ class _AccountEditorState extends State<AccountEditor> {
               ? const AccountLogo.automatic()
               : _logo,
         ),
+        _categoryChoice,
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
@@ -326,13 +342,21 @@ class _AccountEditorState extends State<AccountEditor> {
         category: _category,
         appearance: ServiceAppearance(
           cardColor: _cardColor,
+          iconColor: _iconColor,
+          detailColor: _detailColor,
+          textColor: _textColor,
           website: publicServiceHost(_website.text),
           logo: _logo,
         ),
       ),
     );
     if (mounted && selected != null) {
-      setState(() => _cardColor = selected.color);
+      setState(() {
+        _cardColor = selected.color;
+        _iconColor = selected.icon;
+        _detailColor = selected.detail;
+        _textColor = selected.text;
+      });
     }
   }
 
@@ -423,6 +447,9 @@ class _AccountEditorState extends State<AccountEditor> {
                         serviceName: _service.text,
                         appearance: ServiceAppearance(
                           cardColor: _cardColor,
+                          iconColor: _iconColor,
+                          detailColor: _detailColor,
+                          textColor: _textColor,
                           website: publicServiceHost(_website.text),
                           logo: _logo,
                         ),
@@ -571,24 +598,25 @@ class _AccountEditorState extends State<AccountEditor> {
                 ),
                 NevSelector(
                   label: strings.category,
-                  value: strings.categoryLabel(_category),
+                  value: vaultCategoryLabel(
+                    strings,
+                    widget.controller,
+                    _categoryChoice,
+                  ),
                   onTap: () async {
-                    final value = await pickNevOption(
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    final value = await pickVaultCategory(
                       context,
+                      widget.controller,
                       title: strings.selectCategory,
-                      selected: _category,
-                      leading: (value) =>
-                          NevIcon(vaultCategoryIcon(value), size: NevSize.icon),
-                      options: [
-                        for (final category in AccountCategory.values)
-                          (
-                            value: category,
-                            label: strings.categoryLabel(category),
-                          ),
-                      ],
+                      selected: _categoryChoice,
+                      allowNew: true,
                     );
                     if (mounted && value != null) {
-                      setState(() => _category = value);
+                      setState(() {
+                        _category = value.builtin;
+                        _categoryId = value.custom;
+                      });
                     }
                   },
                 ),

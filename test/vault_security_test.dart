@@ -12,6 +12,7 @@ import 'package:nevkey/features/vault/vault_account.dart';
 import 'package:nevkey/features/vault/logo_image.dart';
 import 'package:nevkey/features/vault/service_appearance.dart';
 import 'package:nevkey/features/vault/vault_codec.dart';
+import 'package:nevkey/features/vault/vault_snapshot.dart';
 import 'package:nevkey/features/vault/service_templates.dart';
 
 import 'support/memory_vault.dart';
@@ -35,6 +36,85 @@ VaultSession start(MemoryVault store, {int autoLock = 60}) {
 }
 
 void main() {
+  test(
+    'mantém categorias, vínculos e três tintas no instantâneo e backup v6',
+    () async {
+      final store = MemoryVault();
+      final source = start(store);
+      await source.load();
+      await source.create(_master);
+      final vault = source.controller!;
+      final id = await vault.saveCategory(
+        name: 'Projetos fictícios',
+        icon: 'briefcase',
+        ink: 0x555555,
+        fill: 0xfdf3ed,
+      );
+      final empty = await vault.saveCategory(
+        name: 'Outra categoria fictícia',
+        icon: 'layers',
+        ink: 0x777777,
+        fill: 0xbbbbbb,
+      );
+      await vault.moveCategory(empty, -1);
+      const inks = ServiceAppearance(
+        iconColor: 0x456789,
+        detailColor: 0xaabbcc,
+        textColor: 0,
+      );
+      final fixture = sampleVaultAccounts().first.fields;
+      await vault.save(
+        (
+          service: fixture.service,
+          serviceId: fixture.serviceId,
+          name: fixture.name,
+          username: fixture.username,
+          email: fixture.email,
+          password: fixture.password,
+          notes: fixture.notes,
+          category: AccountCategory.other,
+          favorite: fixture.favorite,
+        ),
+        categoryChoice: customCategory(id),
+        appearance: inks,
+      );
+      await source.export(_backup);
+      for (final encrypted in [store.row!.snapshot, store.backup!]) {
+        expect(latin1.decode(encrypted), isNot(contains('categoria fict')));
+      }
+      source.lock();
+      await source.unlock(_master);
+      expect(source.controller!.categories.map((item) => item.id), [empty, id]);
+      final copy = start(MemoryVault());
+      await copy.load();
+      await copy.create(_replacement);
+      await copy.restore(await copy.validateBackup(store.backup!, _backup));
+      final restored = copy.controller!;
+      expect(restored.categories.map((item) => item.id), [empty, id]);
+      expect(restored.accounts.single.categoryId, id);
+      expect(restored.accounts.single.appearance.iconColor, inks.iconColor);
+      expect(restored.accounts.single.appearance.detailColor, inks.detailColor);
+      expect(restored.accounts.single.appearance.textColor, inks.textColor);
+      await restored.deleteCategory(
+        id,
+        builtinCategory(AccountCategory.uncategorized),
+      );
+      expect(restored.accounts.single.categoryId, isNull);
+      expect(
+        restored.accounts.single.fields.category,
+        AccountCategory.uncategorized,
+      );
+      expect(restored.accounts.single.fields.password, fixture.password);
+      copy.lock();
+      await copy.unlock(_replacement);
+      expect(
+        copy.controller!.accounts.single.fields.category,
+        AccountCategory.uncategorized,
+      );
+      expect(copy.controller!.categories.single.id, empty);
+    },
+  );
+
   test('restaura cores e ícones individuais do payload v5 sem perder contas antigas', () async {
     final store = MemoryVault();
     final source = start(store);

@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../features/vault/vault_account.dart';
+import '../../features/vault/vault_snapshot.dart';
 import '../../features/vault/vault_codec.dart';
 import '../../features/vault/vault_controller.dart';
 import '../platform/vault_platform.dart';
@@ -110,7 +111,11 @@ class VaultSession extends ChangeNotifier {
             purpose: 'vault',
             vaultId: id,
           );
-          final encrypted = await _encodeAndSeal([], key, id);
+          final encrypted = await _encodeAndSeal(
+            VaultSnapshot(const []),
+            key,
+            id,
+          );
           _guard(generation);
           await _store.create(header, encrypted);
           configured = true;
@@ -126,7 +131,7 @@ class VaultSession extends ChangeNotifier {
             }
           }
           _guard(generation);
-          _openSession(key, header, id, const []);
+          _openSession(key, header, id, VaultSnapshot(const []));
         } finally {
           wipeBytes(key);
         }
@@ -176,7 +181,7 @@ class VaultSession extends ChangeNotifier {
     _guard(generation);
     final plain = await _crypto.open(stored.snapshot, key, _snapshotAad(id));
     try {
-      final accounts = await decodeAccounts(plain);
+      final accounts = await decodeVault(plain);
       _guard(generation);
       _biometrics = stored.biometrics;
       _openSession(key, stored.header, id, accounts);
@@ -189,12 +194,12 @@ class VaultSession extends ChangeNotifier {
     Uint8List key,
     Uint8List header,
     String id,
-    List<VaultAccount> accounts,
+    VaultSnapshot accounts,
   ) {
     _key = Uint8List.fromList(key);
     _header = header;
     _vaultId = id;
-    controller = VaultController(accounts, _persist);
+    controller = VaultController.withSnapshot(accounts, _persist);
     _failures = 0;
     _retryUntil = 0;
     _retryTimer?.cancel();
@@ -213,11 +218,14 @@ class VaultSession extends ChangeNotifier {
   }
 
   Future<Uint8List> _encodeAndSeal(
-    List<VaultAccount> accounts,
+    VaultSnapshot accounts,
     Uint8List key,
     String id,
   ) async {
-    final plain = await encodeAccounts(accounts);
+    final plain = await encodeAccounts(
+      accounts.accounts,
+      categories: accounts.categories,
+    );
     try {
       return await _crypto.seal(plain, key, _snapshotAad(id));
     } finally {
@@ -227,7 +235,7 @@ class VaultSession extends ChangeNotifier {
 
   String _snapshotAad(String id) => 'NevKey/snapshot/v1/$id';
 
-  Future<void> _persist(List<VaultAccount> accounts) =>
+  Future<void> _persist(VaultSnapshot accounts) =>
       _operation((generation) async {
         final key = _copySessionKey();
         try {
@@ -311,9 +319,12 @@ class VaultSession extends ChangeNotifier {
     final backup = await _operation((generation) async {
       _requireNew(password);
       final accounts =
-          controller?.accounts ??
+          controller?.snapshot ??
           (throw const VaultException(VaultProblem.unavailable));
-      final plain = await encodeAccounts(accounts);
+      final plain = await encodeAccounts(
+        accounts.accounts,
+        categories: accounts.categories,
+      );
       try {
         final encoded = await _crypto.protect(
           plain,
@@ -340,36 +351,40 @@ class VaultSession extends ChangeNotifier {
     return selected;
   }
 
-  Future<List<VaultAccount>> validateBackup(
-    Uint8List backup,
-    String password,
-  ) => _operation((generation) async {
-    if (_key == null) throw const VaultException(VaultProblem.unavailable);
-    try {
-      final bytes = await _crypto.unprotect(backup, password, 'backup');
-      try {
-        final accounts = await decodeAccounts(bytes);
-        _guard(generation);
-        return accounts;
-      } finally {
-        wipeBytes(bytes);
-      }
-    } catch (_) {
-      _guard(generation);
-      discardPendingBackup();
-      throw const VaultException(VaultProblem.backup);
-    }
-  });
+  Future<VaultSnapshot> validateBackup(Uint8List backup, String password) =>
+      _operation((generation) async {
+        if (_key == null) throw const VaultException(VaultProblem.unavailable);
+        try {
+          final bytes = await _crypto.unprotect(backup, password, 'backup');
+          try {
+            final accounts = await decodeVault(bytes);
+            _guard(generation);
+            return accounts;
+          } finally {
+            wipeBytes(bytes);
+          }
+        } catch (_) {
+          _guard(generation);
+          discardPendingBackup();
+          throw const VaultException(VaultProblem.backup);
+        }
+      });
 
-  Future<void> restore(List<VaultAccount> validated) =>
+  Future<void> restore(Iterable<VaultAccount> validated) =>
       _operation((generation) async {
         final key = _copySessionKey();
         try {
-          final encrypted = await _encodeAndSeal(validated, key, _vaultId!);
+          final snapshot = validated is VaultSnapshot
+              ? validated
+              : VaultSnapshot(validated);
+          final encrypted = await _encodeAndSeal(snapshot, key, _vaultId!);
           _guard(generation);
           await _store.writeSnapshot(encrypted);
           _guard(generation);
-          controller!.replaceFromStorage(validated);
+          controller!.replaceFromStorage(
+            snapshot.accounts,
+            categories: snapshot.categories,
+          );
           _pendingBackup = null;
         } finally {
           wipeBytes(key);

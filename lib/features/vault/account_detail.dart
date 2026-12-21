@@ -76,14 +76,16 @@ class _AccountDetailState extends State<AccountDetail> {
       context,
       AccountEditor(
         initial: account,
+        controller: widget.controller,
         cachedLogo: widget.controller.cachedWebsiteLogo,
-        persist: (fields, profile, customFields, appearance) =>
+        persist: (fields, profile, customFields, appearance, category) =>
             widget.controller.save(
               fields,
               profile: profile,
               id: account.id,
               customFields: customFields,
               appearance: appearance,
+              categoryChoice: category,
             ),
         onFeedback: widget.onFeedback,
       ),
@@ -157,12 +159,14 @@ class _AccountDetailState extends State<AccountDetail> {
       final account = widget.controller.byId(widget.accountId);
       if (account == null) return const SizedBox.shrink();
       final fields = account.fields;
-      final palette =
-          customCredentialPalette(account.appearance.cardColor) ??
-          (context.visual.serviceColors
-              ? widget.paletteFor(account.appearance)
-              : null) ??
-          NevCredentialPalette.fromSeed(context.visual.seed);
+      final palette = applyCredentialInks(
+        customCredentialPalette(account.appearance.cardColor) ??
+            (context.visual.serviceColors
+                ? widget.paletteFor(account.appearance)
+                : null) ??
+            NevCredentialPalette.fromSeed(context.visual.seed),
+        account.appearance,
+      );
       final strings = AppLocalizations.of(context);
       final dates = MaterialLocalizations.of(context);
       final details = {

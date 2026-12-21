@@ -83,12 +83,12 @@ void main() {
   test(
     'catálogo ampliado preserva identidade offline e evita IDs repetidos',
     () {
-      expect(ServiceCatalog.all.length, greaterThanOrEqualTo(229));
+      expect(ServiceCatalog.all.length, greaterThanOrEqualTo(1000));
       expect(
         ServiceCatalog.all.map((service) => service.id).toSet(),
         hasLength(ServiceCatalog.all.length),
       );
-      expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(226));
+      expect(ServiceCatalog.withLogos, hasLength(809));
       expect(ServiceCatalog.mark('govbr')?.assetExtension, 'png');
       expect(
         ServiceCatalog.identify(website: 'https://sso.acesso.gov.br')?.id,
@@ -105,6 +105,45 @@ void main() {
       expect(
         ServiceCatalog.search('mercado livre').map((service) => service.id),
         contains('mercadolivre'),
+      );
+    },
+  );
+
+  test(
+    'correspondências aproximadas ficam locais e conflitos têm sugestões',
+    () {
+      const examples = {
+        'Alelo': 'alelo',
+        'Meu Alelo': 'alelo',
+        'Alalo': 'alelo',
+        'alelo.com.br': 'alelo',
+        'SENAC': 'senac',
+        'Senac RR': 'senac',
+        'C-I-E-E': 'ciee',
+        'Outlook': 'outlook',
+        'Outlok': 'outlook',
+        'insta': 'instagram',
+        'Serviço Nacional de Aprendizagem Industrial': 'senai',
+      };
+      for (final example in examples.entries) {
+        expect(
+          ServiceCatalog.identify(name: example.key)?.id,
+          example.value,
+          reason: example.key,
+        );
+      }
+      expect(ServiceCatalog.publicSite(name: 'Alalo'), isNull);
+      expect(ServiceCatalog.suggestions('free').length, greaterThan(1));
+      expect(
+        ServiceCatalog.brandingSuggestions(
+          name: 'Instagram',
+          website: 'facebook.com',
+        ).map((entry) => entry.id),
+        containsAll(['instagram', 'facebook']),
+      );
+      expect(
+        ServiceCatalog.identify(name: 'instagram', website: 'servico.example'),
+        isNull,
       );
     },
   );

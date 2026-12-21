@@ -166,7 +166,7 @@ class _OverlayFrameState extends State<_OverlayFrame>
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewInsetsOf(context);
-    final child = Builder(builder: widget.builder);
+    final child = RepaintBoundary(child: Builder(builder: widget.builder));
     if (!widget.sheet) {
       return Stack(
         fit: StackFit.expand,
@@ -199,7 +199,9 @@ class _OverlayFrameState extends State<_OverlayFrame>
                         : NevSize.dialogMax,
                   ),
                   child: FadeTransition(
-                    opacity: widget.progress,
+                    opacity: widget.progress.drive(
+                      CurveTween(curve: const Interval(0, .72)),
+                    ),
                     child: ScaleTransition(
                       scale: widget.progress.drive(
                         Tween(begin: .965, end: 1.0),
@@ -298,6 +300,11 @@ class _NevScrim extends StatelessWidget {
   final double progress;
   final bool blur;
 
+  static final _filters = [
+    for (final sigma in [1.3, 2.6, 3.9, 5.2])
+      ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final darkness = context.palette.brightness == Brightness.dark ? .10 : .06;
@@ -308,16 +315,17 @@ class _NevScrim extends StatelessWidget {
     );
     if (!blur ||
         context.visual.reduceGlass ||
-        MediaQuery.highContrastOf(context) ||
-        progress <= 0) {
+        MediaQuery.highContrastOf(context)) {
       return IgnorePointer(child: shade);
     }
-    final sigma = (progress * 4).ceil().clamp(1, 4) * 1.3;
+    final step =
+        (progress * _filters.length).ceil().clamp(1, _filters.length) - 1;
     return IgnorePointer(
       child: ClipRect(
         child: BackdropFilter(
           key: const ValueKey('nev-overlay-blur'),
-          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          enabled: progress > 0,
+          filter: _filters[step],
           child: shade,
         ),
       ),

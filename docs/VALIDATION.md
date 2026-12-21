@@ -1,5 +1,14 @@
 # Validação
 
+## Etapa 11 · 0.11.0-dev.1+13
+
+- O ponto de restauração `nevkey-pre-etapa-11` aponta para `ff29092`. O Flutter Analyze terminou sem apontamentos. Na rodada final, 47 testes passaram com dados fictícios. A consulta externa opcional da Amazon ficou desativada. A rodada inicial incluiu o teste cronometrado de busca já existente, que foi excluído da seleção final.
+- Os testes cobriram nomes, aliases, erros curtos e conflitos; seleção de categoria e filtro no editor; ordem, transferência atômica e falha de gravação; backups e instantâneos v1 a v6; mascaramento, bloqueio, teclado, texto ampliado, temas e fechamento dos painéis e do carrossel.
+- O catálogo local tem 1.000 serviços únicos e 809 logotipos empacotados. 191 serviços têm metadados e usam símbolo genérico quando cabível. Outlook e CIEE seguem sem arquivo de marca distribuído, conforme a Etapa 10. Os domínios foram verificados como entradas locais do catálogo, sem varredura externa. [Fontes e condições de uso dos ativos](../assets/brands/SOURCES.json)
+- As referências `$apple-hig` e `$apple-design` orientaram os painéis de seleção, a prévia e o aviso de contraste sem substituição da cor explícita e a continuidade entre gesto, desfoque e fechamento. [Design System](DESIGN_SYSTEM.md)
+- A compilação release offline, o alinhamento e a verificação das assinaturas v2 e v3 passaram. O APK declara `br.com.nevkey`, versão `0.11.0-dev.1`, código `13` e ABI `arm64-v8a`. Certificado e permissões conferem com o APK da Etapa 10. O manifesto mantém `allowBackup=false` e desativa tráfego em texto claro. O `MainActivity` compilado aplica `FLAG_SECURE` antes de inicializar a interface e mantém o bloqueio de capturas de recentes nas versões compatíveis. SHA-256 do APK `79fcce1a2d3f16b1ce924ad5c891a59bc719f7a2f0ddba1fced2ddd1a9963928`.
+- Sem instalação, consulta ao ADB, validação física, emulador ou capturas. A avaliação de FPS a 60 Hz e 120 Hz depende do aparelho. Nenhum dado real foi utilizado.
+
 ## Etapa 10 · 0.10.0-dev.1+12
 
 - `nevkey-pre-etapa-10` aponta para `9c59f5c`. O Flutter Analyze passou sem apontamentos. A suíte relevante aprovou 50 testes, com a consulta externa à Amazon desativada neste ensaio.

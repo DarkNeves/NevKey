@@ -6,12 +6,45 @@ import 'nevkey_theme.dart';
 
 class NevCredentialPalette {
   const NevCredentialPalette(this.top, this.middle, this.bottom)
-    : solid = false;
+    : solid = false,
+      custom = false,
+      text = null,
+      detail = null;
   const NevCredentialPalette.solid(Color color)
     : top = color,
       middle = color,
       bottom = color,
-      solid = true;
+      solid = true,
+      custom = true,
+      text = null,
+      detail = null;
+  const NevCredentialPalette.customGradient(this.top, this.middle, this.bottom)
+    : solid = false,
+      custom = true,
+      text = null,
+      detail = null;
+  const NevCredentialPalette._(
+    this.top,
+    this.middle,
+    this.bottom,
+    this.solid,
+    this.custom,
+    this.text,
+    this.detail,
+  );
+
+  NevCredentialPalette withInks({Color? text, Color? detail}) =>
+      text == null && detail == null
+      ? this
+      : NevCredentialPalette._(
+          top,
+          middle,
+          bottom,
+          solid,
+          custom,
+          text,
+          detail,
+        );
 
   factory NevCredentialPalette.fromSeed(Color seed) {
     return NevCredentialPalette(
@@ -25,17 +58,52 @@ class NevCredentialPalette {
   final Color middle;
   final Color bottom;
   final bool solid;
+  final bool custom;
+  final Color? text;
+  final Color? detail;
 
-  Color get foreground => solid ? nevAccentInk(top) : NevCredentialSurface.ink;
-  Color get supporting => solid ? foreground : NevCredentialSurface.mutedInk;
-  Color get field => !solid
+  Color get _automaticInk {
+    if (!custom) return NevCredentialSurface.ink;
+    return _minimumContrast(Colors.black, [top, middle, bottom]) >
+            _minimumContrast(Colors.white, [top, middle, bottom])
+        ? Colors.black
+        : Colors.white;
+  }
+
+  Color get foreground => text ?? _automaticInk;
+  Color get supporting =>
+      text ?? (custom ? foreground : NevCredentialSurface.mutedInk);
+  Color get details => detail ?? _automaticInk;
+  Color get rim => _automaticInk.withValues(alpha: .19);
+  Color get field => !custom
       ? NevCredentialSurface.fieldFill
-      : foreground == Colors.black
+      : _automaticInk == Colors.black
       ? const Color(0x19ffffff)
       : const Color(0x19000000);
 
-  List<Color> stops(bool vivid) => solid
-      ? [top, top, top]
+  bool hasLowTextContrast(bool vivid) {
+    final surface = stops(vivid);
+    return _minimumContrast(foreground, [
+          ...surface,
+          for (final stop in surface) Color.alphaBlend(field, stop),
+        ]) <
+        4.5;
+  }
+
+  static double _minimumContrast(Color ink, List<Color> backgrounds) {
+    final light = ink.computeLuminance();
+    return backgrounds
+        .map((background) {
+          final base = background.computeLuminance();
+          return light > base
+              ? (light + .05) / (base + .05)
+              : (base + .05) / (light + .05);
+        })
+        .reduce((a, b) => a < b ? a : b);
+  }
+
+  List<Color> stops(bool vivid) => custom
+      ? [top, middle, bottom]
       : [
           _backing(vivid ? top : Color.lerp(top, middle, .48)!),
           _backing(middle),
@@ -74,6 +142,7 @@ class NevCredentialSurface extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(context.tokens.modalRadius),
       child: DecoratedBox(
+        position: DecorationPosition.background,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -84,9 +153,16 @@ class NevCredentialSurface extends StatelessWidget {
         ),
         child: _CredentialTone(
           palette: tones,
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: tones.foreground),
-            child: child,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(context.tokens.modalRadius),
+              border: Border.all(color: tones.rim, width: NevSize.outline),
+            ),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: tones.foreground),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -124,7 +200,7 @@ class NevCredentialAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NevCredentialSurface.currentOf(context);
-    final foreground = palette?.foreground ?? NevCredentialSurface.ink;
+    final foreground = palette?.details ?? NevCredentialSurface.ink;
     final fill = selected
         ? (palette?.solid == true
               ? foreground.withValues(alpha: .11)
@@ -132,7 +208,7 @@ class NevCredentialAction extends StatelessWidget {
         : palette?.field ?? NevCredentialSurface.fieldFill;
     final ink = onPressed == null
         ? foreground.withValues(alpha: .50)
-        : destructive && palette?.solid != true
+        : destructive && palette?.custom != true && palette?.detail == null
         ? const Color(0xffffd8d7)
         : foreground;
     return Semantics(

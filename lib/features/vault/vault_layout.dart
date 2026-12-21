@@ -1,4 +1,5 @@
 import 'vault_account.dart';
+import 'vault_snapshot.dart';
 
 enum VaultOrder { alphabetical, recent, category }
 
@@ -6,8 +7,9 @@ typedef VaultGroup = ({Object? heading, List<VaultAccount> accounts});
 
 List<VaultGroup> groupVaultAccounts(
   Iterable<VaultAccount> matches,
-  VaultOrder order,
-) {
+  VaultOrder order, {
+  Iterable<VaultCategory> categories = const [],
+}) {
   if (order == VaultOrder.recent) {
     final accounts = matches.toList()
       ..sort((a, b) {
@@ -16,6 +18,12 @@ List<VaultGroup> groupVaultAccounts(
       });
     return accounts.isEmpty ? [] : [(heading: null, accounts: accounts)];
   }
+  final rank = {
+    for (final (index, category) in categories.indexed)
+      category.id: AccountCategory.values.length + index,
+  };
+  int categoryRank(VaultAccount account) =>
+      rank[account.categoryId] ?? account.fields.category.index;
   final sorted =
       [
         for (final (index, account) in matches.indexed)
@@ -26,9 +34,8 @@ List<VaultGroup> groupVaultAccounts(
           ),
       ]..sort((a, b) {
         if (order == VaultOrder.category) {
-          final category = a.account.fields.category.index.compareTo(
-            b.account.fields.category.index,
-          );
+          final category = categoryRank(a.account)
+              .compareTo(categoryRank(b.account));
           if (category != 0) return category;
         } else {
           final initial = _initial(a.name).compareTo(_initial(b.name));
@@ -40,7 +47,7 @@ List<VaultGroup> groupVaultAccounts(
   final groups = <Object, List<VaultAccount>>{};
   for (final entry in sorted) {
     final heading = order == VaultOrder.category
-        ? entry.account.fields.category
+        ? entry.account.categoryId ?? entry.account.fields.category
         : _initial(entry.name);
     (groups[heading] ??= []).add(entry.account);
   }

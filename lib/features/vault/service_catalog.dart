@@ -2,6 +2,7 @@ import 'service_host.dart';
 import 'vault_account.dart';
 
 part 'service_catalog_expansion.dart';
+part 'service_catalog_11.dart';
 
 class CatalogService {
   const CatalogService(this.id, this.name, this.category);
@@ -158,10 +159,16 @@ abstract final class ServiceCatalog {
     CatalogService('inter', "Inter", AccountCategory.finance),
     CatalogService('bradesco', "Bradesco", AccountCategory.finance),
   ];
-  static const _all = [...services, ..._moreServices, ..._expandedServices];
+  static const _all = [
+    ...services,
+    ..._moreServices,
+    ..._expandedServices,
+    ..._additionalServices,
+  ];
   static List<CatalogService> get all => _all;
   static final _expansionById = {
-    for (final service in _expandedServices) service.id: service,
+    for (final service in [..._expandedServices, ..._additionalServices])
+      service.id: service,
   };
   static AccountCategory? expansionCategory(String? id) =>
       _expansionById[id]?.category;
@@ -169,6 +176,7 @@ abstract final class ServiceCatalog {
 
   static const _logos = <String, BrandMark>{
     ..._expandedBrands,
+    ..._additionalMarks,
     'outlook': BrandMark(
       0xff1473c7,
       [
@@ -412,13 +420,26 @@ abstract final class ServiceCatalog {
   static Iterable<CatalogService> get withLogos =>
       _all.where((service) => _logos[service.id]?.assetExtension != null);
 
+  static final _nonAlphanumeric = RegExp(r'[^a-z0-9]');
+
   static String _nameKey(String value) =>
-      normalizeVaultQuery(value).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      normalizeVaultQuery(value).replaceAll(_nonAlphanumeric, '');
 
   static final _names = _index(
     (service) => [service.name, ...?_logos[service.id]?.aliases],
     _nameKey,
   );
+  static final _namesByLength = _groupNamesByLength();
+
+  static Map<int, List<MapEntry<String, Set<CatalogService>>>>
+  _groupNamesByLength() {
+    final groups = <int, List<MapEntry<String, Set<CatalogService>>>>{};
+    for (final entry in _names.entries) {
+      (groups[entry.key.length] ??= []).add(entry);
+    }
+    return groups;
+  }
+
   static final _domains = _index(
     (service) => _logos[service.id]?.domains ?? const [],
     (name) => name,
@@ -441,7 +462,8 @@ abstract final class ServiceCatalog {
     final index = <String, Set<CatalogService>>{};
     for (final service in _all) {
       for (final value in values(service)) {
-        (index[normalize(value)] ??= {}).add(service);
+        final key = normalize(value);
+        if (key.isNotEmpty) (index[key] ??= {}).add(service);
       }
     }
     return index;
@@ -468,7 +490,12 @@ abstract final class ServiceCatalog {
     return _logos[identity]?.domains.firstOrNull;
   }
 
-  static CatalogService? identify({String? id, String? name, String? website}) {
+  static CatalogService? identify({
+    String? id,
+    String? name,
+    String? website,
+    bool approximate = true,
+  }) {
     final explicit = _byId[id];
     if (explicit != null &&
         _logos.containsKey(explicit.id) &&
@@ -489,7 +516,93 @@ abstract final class ServiceCatalog {
       ),
       ...hostMatches,
     };
-    return candidates.length == 1 ? candidates.single : null;
+    if (candidates.isNotEmpty || website != null || host != null) {
+      return candidates.length == 1 ? candidates.single : null;
+    }
+    if (!approximate) return null;
+    final likely = suggestions(name ?? '');
+    return likely.length == 1 ? likely.single : null;
+  }
+
+  static List<CatalogService> suggestions(String input) {
+    if (input.length > 64 || input.contains('@') || input.contains('/')) {
+      return const [];
+    }
+    final term = _nameKey(input);
+    if (term.isEmpty) return const [];
+    final exact = _names[term];
+    if (exact != null) return exact.take(5).toList();
+    if (term.length < 4) return const [];
+
+    final prefixes = <CatalogService>{};
+    for (final entry in _names.entries) {
+      if (entry.key.startsWith(term)) prefixes.addAll(entry.value);
+      if (prefixes.length >= 5) break;
+    }
+    if (prefixes.isNotEmpty) return prefixes.take(5).toList();
+
+    final matches = <CatalogService>{};
+    final limit = term.length >= 8 ? 2 : 1;
+    var best = limit;
+    final nearby = [
+      for (var offset = -limit; offset <= limit; offset++)
+        ...?_namesByLength[term.length + offset],
+    ];
+    for (final entry in nearby) {
+      if ((entry.key.length - term.length).abs() > best) continue;
+      final distance = _editDistance(term, entry.key, best);
+      if (distance > best) continue;
+      if (distance < best) {
+        matches.clear();
+        best = distance;
+      }
+      matches.addAll(entry.value);
+    }
+    return matches.take(5).toList();
+  }
+
+  static int _editDistance(String a, String b, int limit) {
+    var previous = List.generate(b.length + 1, (index) => index);
+    var earlier = List<int>.filled(b.length + 1, limit + 1);
+    var current = List<int>.filled(b.length + 1, limit + 1);
+    for (var i = 1; i <= a.length; i++) {
+      current.fillRange(0, current.length, limit + 1);
+      current[0] = i;
+      final start = (i - limit).clamp(1, b.length);
+      final end = (i + limit).clamp(1, b.length);
+      var best = limit + 1;
+      for (var j = start; j <= end; j++) {
+        final deletion = previous[j] + 1;
+        final insertion = current[j - 1] + 1;
+        final substitution = previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+        var cost = deletion < insertion ? deletion : insertion;
+        if (substitution < cost) cost = substitution;
+        if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+          final transposition = earlier[j - 2] + 1;
+          if (transposition < cost) cost = transposition;
+        }
+        current[j] = cost;
+        if (cost < best) best = cost;
+      }
+      if (best > limit) return limit + 1;
+      final reusable = earlier;
+      earlier = previous;
+      previous = current;
+      current = reusable;
+    }
+    return previous[b.length];
+  }
+
+  static List<CatalogService> brandingSuggestions({
+    required String name,
+    String? website,
+  }) {
+    final host = publicServiceHost(website ?? name);
+    final exact = _names[_nameKey(name)];
+    return <CatalogService>{
+      ..._hostCandidates(host),
+      if (host != null) ...?exact else ...suggestions(name),
+    }.take(5).toList();
   }
 
   static Iterable<CatalogService> search(String query) {

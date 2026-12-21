@@ -63,6 +63,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
     final named = ServiceCatalog.identify(
       id: widget.serviceId,
       name: widget.service.text,
+      approximate: false,
     );
     return named != null &&
         ServiceCatalog.identify(website: host)?.id != named.id;
@@ -394,23 +395,60 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
                 AccountLogoSource.gallery => strings.serviceLogoGallery,
                 AccountLogoSource.downloaded => strings.serviceLogoOnline,
               };
-              return NevListRow(
-                key: const ValueKey('account-logo'),
-                leading: ServiceBadge(
-                  category: widget.category,
-                  serviceId: widget.serviceId,
-                  serviceName: widget.service.text,
-                  appearance: ServiceAppearance(
-                    website: publicServiceHost(widget.website.text),
-                    logo: widget.logo,
+              final suggestions =
+                  known == null &&
+                      widget.logo.source == AccountLogoSource.automatic
+                  ? ServiceCatalog.brandingSuggestions(
+                      name: widget.service.text,
+                      website: _host,
+                    )
+                  : const <CatalogService>[];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NevListRow(
+                    key: const ValueKey('account-logo'),
+                    leading: ServiceBadge(
+                      category: widget.category,
+                      serviceId: widget.serviceId,
+                      serviceName: widget.service.text,
+                      appearance: ServiceAppearance(
+                        website: publicServiceHost(widget.website.text),
+                        logo: widget.logo,
+                      ),
+                    ),
+                    title: strings.serviceLogo,
+                    subtitle: label,
+                    trailing: _fetching
+                        ? const NevActivityIndicator()
+                        : const NevIcon(NevIcons.chevronRight),
+                    onTap: _pickLogo,
                   ),
-                ),
-                title: strings.serviceLogo,
-                subtitle: label,
-                trailing: _fetching
-                    ? const NevActivityIndicator()
-                    : const NevIcon(NevIcons.chevronRight),
-                onTap: _pickLogo,
+                  if (suggestions.length > 1)
+                    NevAction(
+                      label: strings.stageServiceSuggestions,
+                      inline: true,
+                      compact: true,
+                      onTap: () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        _cancelLookup();
+                        final service = await pickNevOption<CatalogService>(
+                          context,
+                          title: strings.stageServiceSuggestions,
+                          waitForExit: true,
+                          options: [
+                            for (final candidate in suggestions)
+                              (value: candidate, label: candidate.name),
+                          ],
+                        );
+                        if (mounted &&
+                            service != null &&
+                            widget.logo.source == AccountLogoSource.automatic) {
+                          widget.onLogo(AccountLogo.catalog(service.id));
+                        }
+                      },
+                    ),
+                ],
               );
             },
           ),

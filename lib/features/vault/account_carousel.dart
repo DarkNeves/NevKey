@@ -387,9 +387,9 @@ class _AccountCarouselState extends State<AccountCarousel>
     final id = _idAt(slot);
     final delta = slot - page;
     final distance = delta.abs().clamp(0.0, 1.0);
-    final depth = math.max(0.0, (distance - .5) * 2);
+    final depth = math.max(0.0, (distance - .42) / .58);
     final active = slot == page.round();
-    final blur = reduced ? 0.0 : (depth * 3).round() * .55;
+    final blur = reduced ? 0.0 : (depth * 2).round() * .65;
     final card = active
         ? ExcludeSemantics(
             excluding: _moving,
@@ -414,7 +414,11 @@ class _AccountCarouselState extends State<AccountCarousel>
           : Offset(separation * direction, reduced ? 0 : depth * NevSpace.sm),
       child: Transform.scale(
         scale: 1 - depth * .13 - math.max(0, delta.abs() - 1) * .26,
-        child: SizedBox(width: width, height: height, child: card),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: RepaintBoundary(child: card),
+        ),
       ),
     );
   }
@@ -492,7 +496,9 @@ class _AccountPreview extends StatelessWidget {
       child: IgnorePointer(
         child: NevCredentialSurface(
           palette: context.visual.serviceColors ? palette : null,
-          child: ClipRect(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: const BoxDecoration(color: Color(0x1c080f1a)),
             child: Padding(
               padding: EdgeInsets.all(
                 context.visual.compactCards ? NevSpace.md : NevSpace.lg,

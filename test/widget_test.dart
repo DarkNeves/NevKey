@@ -501,6 +501,30 @@ void main() {
     );
   });
 
+  testWidgets('cria categoria pelo editor e filtra a conta pelo nome criado', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 930));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester);
+    await _tap(tester, find.text('ceu.de.papel'));
+    await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+    await _tap(tester, find.text('Categoria'));
+    await _tap(tester, find.text('Nova categoria'));
+    final name = find.widgetWithText(TextField, 'Nome da categoria');
+    await tester.enterText(name, 'Projetos fictícios');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Confirmar'));
+    expect(find.text('Projetos fictícios'), findsOneWidget);
+    await _tap(tester, find.text('Salvar conta'));
+    await _tap(tester, findNevTooltip('Fechar'));
+    await _tap(tester, find.byKey(const ValueKey('filter-category')));
+    await _tap(tester, find.text('Projetos fictícios'));
+    expect(find.text('ceu.de.papel'), findsOneWidget);
+    expect(find.text('caixa.aurora'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('mantém contraste dos papéis de leitura com acentos personalizados', () {
     double contrast(Color first, Color second) {
       final a = first.computeLuminance();

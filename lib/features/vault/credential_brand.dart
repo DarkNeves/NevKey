@@ -12,12 +12,23 @@ NevCredentialPalette? customCredentialPalette(AccountCardColor? color) {
   Color rgb(int hex) => Color(0xff000000 | hex);
   return color.middle == null
       ? NevCredentialPalette.solid(rgb(color.primary))
-      : NevCredentialPalette(
+      : NevCredentialPalette.customGradient(
           rgb(color.primary),
           rgb(color.middle!),
           rgb(color.end!),
         );
 }
+
+Color? accountInk(int? value) =>
+    value == null ? null : Color(0xff000000 | value);
+
+NevCredentialPalette applyCredentialInks(
+  NevCredentialPalette palette,
+  ServiceAppearance appearance,
+) => palette.withInks(
+  text: accountInk(appearance.textColor),
+  detail: accountInk(appearance.detailColor),
+);
 
 NevCredentialPalette? catalogCredentialPalette(String? id) {
   if (ServiceCatalog.credentialColors(id) case (

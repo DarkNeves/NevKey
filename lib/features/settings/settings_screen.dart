@@ -18,6 +18,7 @@ import 'appearance_preferences.dart';
 import 'security_screen.dart';
 import '../vault/logo_discovery.dart';
 import '../vault/vault_layout.dart';
+import '../vault/category_editor.dart';
 import '../generator/generator_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -59,8 +60,10 @@ class SettingsScreen extends StatelessWidget {
                 icon: NevIcons.listFilter,
                 title: strings.usagePreferences,
                 subtitle: strings.usagePreferencesBody,
-                open: () =>
-                    pushNevKeyPage<void>(context, _UsagePage(preferences)),
+                open: () => pushNevKeyPage<void>(
+                  context,
+                  _UsagePage(preferences, session),
+                ),
               ),
               const Divider(height: NevSize.outline),
               _SettingsLink(
@@ -322,9 +325,10 @@ class _AppearancePage extends StatelessWidget {
 }
 
 class _UsagePage extends StatelessWidget {
-  const _UsagePage(this.preferences);
+  const _UsagePage(this.preferences, this.session);
 
   final AppearancePreferences preferences;
+  final VaultSession session;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +365,19 @@ class _UsagePage extends StatelessWidget {
                       if (order != null) await preferences.setVaultOrder(order);
                     },
                   ),
+                  if (session.controller case final controller?)
+                    NevListRow(
+                      title: strings.stageCategoryManage,
+                      leading: const IconTile(NevIcons.layers),
+                      trailing: const NevIcon(
+                        NevIcons.chevronRight,
+                        size: NevSize.iconSmall,
+                      ),
+                      onTap: () => pushNevKeyPage<void>(
+                        context,
+                        CategoryManagementPage(controller: controller),
+                      ),
+                    ),
                   SectionTitle(strings.carouselStyle),
                   IntrinsicHeight(
                     child: Row(

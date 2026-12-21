@@ -50,6 +50,7 @@ extension VaultCategoryLabels on AppLocalizations {
     AccountCategory.network => network,
     AccountCategory.government => government,
     AccountCategory.other => other,
+    AccountCategory.uncategorized => stageCategoryNone,
   };
 }
 
@@ -85,6 +86,9 @@ class ServiceBadge extends StatelessWidget {
     };
     final mark = ServiceCatalog.mark(markId);
     final image = appearance.logo.image;
+    final customInk = appearance.iconColor == null
+        ? null
+        : Color(0xff000000 | appearance.iconColor!);
     if (image != null || mark?.assetExtension != null) {
       final color = mark?.argb == null ? null : Color(mark!.argb!);
       final brandSurface = markId == 'govbr'
@@ -97,7 +101,7 @@ class ServiceBadge extends StatelessWidget {
           dimension: size,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: brandSurface,
+              color: customInk ?? brandSurface,
               borderRadius: BorderRadius.circular(size * .27),
               border: Border.all(color: context.tokens.line),
             ),
@@ -144,9 +148,11 @@ class ServiceBadge extends StatelessWidget {
     };
     final base = vaultCategoryColor(category);
     final dark = context.palette.brightness == Brightness.dark;
-    final ink = dark
-        ? Color.lerp(base, Colors.white, .45)!
-        : Color.lerp(base, Colors.black, .19)!;
+    final ink =
+        customInk ??
+        (dark
+            ? Color.lerp(base, Colors.white, .45)!
+            : Color.lerp(base, Colors.black, .19)!);
     final generic = appearance.logo.genericIcon;
     if (generic != null && genericAccountIconIds.contains(generic)) {
       return IconTile.fromAsset(generic, tint: ink, size: size);
@@ -163,7 +169,8 @@ Color vaultCategoryColor(AccountCategory category) => switch (category) {
   AccountCategory.work => const Color(0xFF31649C),
   AccountCategory.network => const Color(0xFF007F79),
   AccountCategory.government => const Color(0xFF437720),
-  AccountCategory.other => const Color(0xFF2C67C5),
+  AccountCategory.other ||
+  AccountCategory.uncategorized => const Color(0xFF2C67C5),
 };
 
 NevIcons vaultCategoryIcon(AccountCategory? category) => switch (category) {
@@ -175,5 +182,6 @@ NevIcons vaultCategoryIcon(AccountCategory? category) => switch (category) {
   AccountCategory.network => NevIcons.wifi,
   AccountCategory.government => NevIcons.landmark,
   AccountCategory.other => NevIcons.layers,
+  AccountCategory.uncategorized => NevIcons.layers,
   null => NevIcons.layoutGrid,
 };

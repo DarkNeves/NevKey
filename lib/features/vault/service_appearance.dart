@@ -7,16 +7,26 @@ class ServiceAppearance {
     this.website,
     this.logo = const AccountLogo.automatic(),
     this.cardColor,
+    this.iconColor,
+    this.detailColor,
+    this.textColor,
   });
 
   final String? website;
   final AccountLogo logo;
   final AccountCardColor? cardColor;
+  final int? iconColor;
+  final int? detailColor;
+  final int? textColor;
+
+  bool get usesCustomInks =>
+      iconColor != null || detailColor != null || textColor != null;
 
   bool get customized =>
       website != null ||
       logo.source != AccountLogoSource.automatic ||
-      cardColor != null;
+      cardColor != null ||
+      usesCustomInks;
 
   bool get usesExtendedBranding =>
       cardColor != null || logo.genericIcon != null;

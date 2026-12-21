@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design_system/appearance.dart';
 import '../../core/design_system/nev_color_options.dart';
 import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_credential.dart';
+import '../../core/design_system/nev_icons.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -13,11 +15,19 @@ import 'service_appearance.dart';
 import 'service_catalog.dart';
 import 'vault_account.dart';
 import 'vault_widgets.dart';
-import '../../core/design_system/appearance.dart';
 
-typedef CardColorSelection = ({AccountCardColor? color});
+typedef CardColorSelection = ({
+  AccountCardColor? color,
+  int? icon,
+  int? detail,
+  int? text,
+});
 
-enum _ColorMode { automatic, solid, gradient }
+enum _Target { surface, icon, detail, text }
+
+enum _Surface { automatic, solid, gradient }
+
+enum _Ink { automatic, white, black, custom }
 
 class CardColorPicker extends StatefulWidget {
   const CardColorPicker({
@@ -39,7 +49,14 @@ class CardColorPicker extends StatefulWidget {
 
 class _CardColorPickerState extends State<CardColorPicker> {
   late AccountCardColor? _selection = widget.appearance.cardColor;
+  late int? _icon = widget.appearance.iconColor;
+  late int? _detail = widget.appearance.detailColor;
+  late int? _text = widget.appearance.textColor;
+  late bool _customText = _text != null && _text != 0xffffff && _text != 0;
   NevCredentialPalette? _sampled;
+  _Target _target = _Target.surface;
+  bool _editEnd = false;
+  bool _showEditor = false;
 
   @override
   void initState() {
@@ -53,14 +70,150 @@ class _CardColorPickerState extends State<CardColorPicker> {
     }
   }
 
+  int _rgb(Color value) => value.toARGB32() & 0xffffff;
+  AccountCardColor _solid(int value) =>
+      (primary: value, middle: null, end: null);
+
+  void _surfaceColor(Color value) => setState(() {
+    final previous = _selection!;
+    final primary = _editEnd ? previous.primary : _rgb(value);
+    final end = _editEnd ? _rgb(value) : previous.end;
+    _selection = (
+      primary: primary,
+      middle: end == null
+          ? null
+          : _rgb(Color.lerp(accountInk(primary), accountInk(end), .5)!),
+      end: end,
+    );
+  });
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final modes = {
-      _ColorMode.automatic: strings.cardAutomatic,
-      _ColorMode.solid: strings.cardSolid,
-      _ColorMode.gradient: strings.cardGradient,
+    final resolved = switch (widget.appearance.logo.source) {
+      AccountLogoSource.automatic => ServiceCatalog.identify(
+        id: widget.serviceId,
+        name: widget.service,
+        website: widget.appearance.website,
+      )?.id,
+      AccountLogoSource.catalog => widget.appearance.logo.catalogId,
+      _ => null,
     };
+    final preview = ServiceAppearance(
+      website: widget.appearance.website,
+      logo: widget.appearance.logo,
+      cardColor: _selection,
+      iconColor: _icon,
+      detailColor: _detail,
+      textColor: _text,
+    );
+    final base =
+        customCredentialPalette(_selection) ??
+        (context.visual.serviceColors
+            ? _sampled ?? catalogCredentialPalette(resolved)
+            : null) ??
+        NevCredentialPalette.fromSeed(context.visual.seed);
+    final tones = applyCredentialInks(base, preview);
+    final targets = {
+      _Target.surface: strings.stageColorSurface,
+      _Target.icon: strings.stageColorIcon,
+      _Target.detail: strings.stageColorDetails,
+      _Target.text: strings.stageColorText,
+    };
+    return NevSheetPage(
+      title: strings.cardColor,
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
+        children: [
+          NevCredentialSurface(
+            palette: tones,
+            child: Padding(
+              padding: const EdgeInsets.all(NevSpace.md),
+              child: Row(
+                spacing: NevSpace.md,
+                children: [
+                  ServiceBadge(
+                    category: widget.category,
+                    serviceId: widget.serviceId,
+                    serviceName: widget.service,
+                    appearance: preview,
+                    size: NevSize.action,
+                  ),
+                  Expanded(
+                    child: Text(
+                      widget.service.isEmpty
+                          ? strings.carouselAccount
+                          : widget.service,
+                      style: context.type.titleMedium?.copyWith(
+                        color: tones.foreground,
+                      ),
+                    ),
+                  ),
+                  ExcludeSemantics(
+                    child: NevIcon(NevIcons.copy, color: tones.details),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (tones.hasLowTextContrast(context.visual.vividGradient))
+            Padding(
+              padding: const EdgeInsets.only(top: NevSpace.xs),
+              child: Text(
+                strings.stageColorContrast,
+                style: context.type.bodySmall,
+              ),
+            ),
+          const SizedBox(height: NevSpace.md),
+          NevSelector(
+            label: strings.cardColor,
+            value: targets[_target]!,
+            onTap: () async {
+              FocusManager.instance.primaryFocus?.unfocus();
+              final target = await pickNevOption<_Target>(
+                context,
+                title: strings.cardColor,
+                selected: _target,
+                waitForExit: true,
+                options: [
+                  for (final option in targets.entries)
+                    (value: option.key, label: option.value),
+                ],
+              );
+              if (mounted && target != null) setState(() => _target = target);
+            },
+          ),
+          const SizedBox(height: NevSpace.sm),
+          if (_target == _Target.surface)
+            ..._surfaceOptions(strings)
+          else
+            ..._inkOptions(strings, base),
+        ],
+      ),
+      actions: NevActionStrip(
+        actions: [
+          NevAction(
+            label: strings.cancel,
+            compact: true,
+            onTap: () => Navigator.pop(context),
+          ),
+          NevAction(
+            label: strings.confirmChoice,
+            compact: true,
+            tone: NevActionTone.accent,
+            onTap: () => Navigator.pop<CardColorSelection>(context, (
+              color: _selection,
+              icon: _icon,
+              detail: _detail,
+              text: _text,
+            )),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _surfaceOptions(AppLocalizations strings) {
     final gradients = <(String, AccountCardColor)>[
       (
         strings.cardGradientOcean,
@@ -83,133 +236,181 @@ class _CardColorPickerState extends State<CardColorPicker> {
         (primary: 0x526178, middle: 0x3c4554, end: 0x1b2434),
       ),
     ];
-    final solid = <(String, AccountCardColor)>[
-      for (final accent in AccentColor.values)
-        (
-          accentName(strings, accent),
-          (
-            primary: accent.color.toARGB32() & 0xffffff,
-            middle: null,
-            end: null,
-          ),
-        ),
-    ];
-    final selected = _selection;
-    final mode = selected == null
-        ? _ColorMode.automatic
-        : selected.middle == null
-        ? _ColorMode.solid
-        : _ColorMode.gradient;
-    final resolved =
-        widget.appearance.logo.catalogId ??
-        ServiceCatalog.identify(
-          id: widget.serviceId,
-          name: widget.service,
-          website: widget.appearance.website,
-        )?.id;
-    final tones =
-        customCredentialPalette(selected) ??
-        (context.visual.serviceColors
-            ? _sampled ?? catalogCredentialPalette(resolved)
-            : null) ??
-        NevCredentialPalette.fromSeed(context.visual.seed);
-    final options = mode == _ColorMode.gradient ? gradients : solid;
-    return NevSheetPage(
-      title: strings.cardColor,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
+    final modes = {
+      _Surface.automatic: strings.cardAutomatic,
+      _Surface.solid: strings.cardSolid,
+      _Surface.gradient: strings.cardGradient,
+    };
+    final color = _selection;
+    final mode = color == null
+        ? _Surface.automatic
+        : color.end == null
+        ? _Surface.solid
+        : _Surface.gradient;
+    final options = mode == _Surface.gradient
+        ? gradients
+        : [
+            for (final accent in AccentColor.values)
+              (accentName(strings, accent), _solid(_rgb(accent.color))),
+          ];
+    return [
+      Wrap(
+        spacing: NevSpace.sm,
+        runSpacing: NevSpace.xs,
         children: [
-          NevCredentialSurface(
-            palette: tones,
-            child: Padding(
-              padding: const EdgeInsets.all(NevSpace.md),
-              child: Row(
-                spacing: NevSpace.md,
-                children: [
-                  ServiceBadge(
-                    category: widget.category,
-                    serviceId: widget.serviceId,
-                    serviceName: widget.service,
-                    appearance: widget.appearance,
-                    size: 52,
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.service.isEmpty
-                          ? strings.carouselAccount
-                          : widget.service,
-                      style: context.type.titleMedium?.copyWith(
-                        color: tones.foreground,
-                      ),
-                    ),
-                  ),
+          for (final option in modes.entries)
+            NevAction(
+              label: option.value,
+              compact: true,
+              inline: true,
+              selected: mode == option.key,
+              onTap: () {
+                if (mode == option.key) return;
+                setState(() {
+                  _showEditor = false;
+                  _editEnd = false;
+                  _selection = switch (option.key) {
+                    _Surface.automatic => null,
+                    _Surface.solid => _solid(_rgb(AccentColor.blue.color)),
+                    _Surface.gradient => gradients.first.$2,
+                  };
+                });
+              },
+            ),
+        ],
+      ),
+      if (color != null) ...[
+        const SizedBox(height: NevSpace.sm),
+        NevColorGrid(
+          swatches: [
+            for (final (label, option) in options)
+              NevColorSwatch(
+                label: label,
+                selected: color == option,
+                colors: [
+                  accountInk(option.primary)!,
+                  if (option.middle case final middle?) accountInk(middle)!,
+                  if (option.end case final end?) accountInk(end)!,
                 ],
+                onTap: () => setState(() => _selection = option),
               ),
-            ),
-          ),
-          const SizedBox(height: NevSpace.md),
-          Wrap(
-            spacing: NevSpace.sm,
-            runSpacing: NevSpace.xs,
-            children: [
-              for (final option in modes.entries)
-                NevAction(
-                  label: option.value,
-                  compact: true,
-                  inline: true,
-                  selected: mode == option.key,
-                  onTap: () => setState(() {
-                    if (mode == option.key) return;
-                    _selection = switch (option.key) {
-                      _ColorMode.automatic => null,
-                      _ColorMode.solid => solid.first.$2,
-                      _ColorMode.gradient => gradients.first.$2,
-                    };
-                  }),
-                ),
-            ],
-          ),
-          if (mode != _ColorMode.automatic) ...[
-            const SizedBox(height: NevSpace.sm),
-            Wrap(
-              spacing: NevSpace.xs,
-              runSpacing: NevSpace.xs,
-              children: [
-                for (final (label, color) in options)
-                  NevColorSwatch(
-                    label: label,
-                    selected: color == selected,
-                    colors: [
-                      for (final value in [
-                        color.primary,
-                        color.middle,
-                        color.end,
-                      ])
-                        if (value != null) Color(0xff000000 | value),
-                    ],
-                    onTap: () => setState(() => _selection = color),
-                  ),
-              ],
-            ),
           ],
+        ),
+        if (color.end != null)
+          NevActionStrip(
+            actions: [
+              NevAction(
+                label: strings.stageColorStart,
+                compact: true,
+                selected: _showEditor && !_editEnd,
+                onTap: () => setState(() {
+                  _showEditor = true;
+                  _editEnd = false;
+                }),
+              ),
+              NevAction(
+                label: strings.stageColorEnd,
+                compact: true,
+                selected: _showEditor && _editEnd,
+                onTap: () => setState(() {
+                  _showEditor = true;
+                  _editEnd = true;
+                }),
+              ),
+            ],
+          )
+        else
+          NevAction(
+            label: strings.stageColorCustom,
+            compact: true,
+            selected: _showEditor,
+            onTap: () => setState(() => _showEditor = !_showEditor),
+          ),
+        if (_showEditor) ...[
+          const SizedBox(height: NevSpace.sm),
+          NevColorEditor(
+            key: ValueKey(_editEnd),
+            value: accountInk(_editEnd ? color.end : color.primary)!,
+            onChanged: _surfaceColor,
+          ),
+        ],
+      ],
+    ];
+  }
+
+  List<Widget> _inkOptions(
+    AppLocalizations strings,
+    NevCredentialPalette base,
+  ) {
+    final active = switch (_target) {
+      _Target.icon => _icon,
+      _Target.detail => _detail,
+      _Target.text => _text,
+      _Target.surface => null,
+    };
+    final mode = switch (active) {
+      null => _Ink.automatic,
+      0xffffff when _target == _Target.text && !_customText => _Ink.white,
+      0 when _target == _Target.text && !_customText => _Ink.black,
+      _ => _Ink.custom,
+    };
+    final options = {
+      _Ink.automatic: strings.cardAutomatic,
+      if (_target == _Target.text) _Ink.white: strings.stageColorWhite,
+      if (_target == _Target.text) _Ink.black: strings.stageColorBlack,
+      _Ink.custom: strings.stageColorCustom,
+    };
+    void setInk(int? value) => setState(() {
+      switch (_target) {
+        case _Target.icon:
+          _icon = value;
+        case _Target.detail:
+          _detail = value;
+        case _Target.text:
+          _text = value;
+        case _Target.surface:
+          break;
+      }
+    });
+    return [
+      Wrap(
+        spacing: NevSpace.sm,
+        runSpacing: NevSpace.xs,
+        children: [
+          for (final option in options.entries)
+            NevAction(
+              label: option.value,
+              compact: true,
+              inline: true,
+              selected: option.key == mode,
+              onTap: () {
+                if (_target == _Target.text) {
+                  _customText = option.key == _Ink.custom;
+                }
+                setInk(switch (option.key) {
+                  _Ink.automatic => null,
+                  _Ink.white => 0xffffff,
+                  _Ink.black => 0,
+                  _Ink.custom =>
+                    active ??
+                        _rgb(
+                          _target == _Target.detail
+                              ? base.details
+                              : base.foreground,
+                        ),
+                });
+              },
+            ),
         ],
       ),
-      actions: NevActionStrip(
-        actions: [
-          NevAction(
-            label: strings.cancel,
-            compact: true,
-            onTap: () => Navigator.pop(context),
-          ),
-          NevAction(
-            label: strings.confirmChoice,
-            compact: true,
-            tone: NevActionTone.accent,
-            onTap: () =>
-                Navigator.pop<CardColorSelection>(context, (color: _selection)),
-          ),
-        ],
-      ),
-    );
+      if (mode == _Ink.custom) ...[
+        const SizedBox(height: NevSpace.sm),
+        NevColorEditor(
+          key: ValueKey(_target),
+          value: accountInk(active)!,
+          onChanged: (value) => setInk(_rgb(value)),
+        ),
+      ],
+    ];
   }
 }
