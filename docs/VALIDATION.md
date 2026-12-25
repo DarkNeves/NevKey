@@ -1,5 +1,131 @@
 # Validação
 
+## Preparação do GitHub 1.1.2, build 20
+
+- `flutter analyze` passou sem apontamentos. A suíte registrou 68 testes aprovados, incluindo a abertura explícita do GitHub oficial na seção Sobre. O teste opcional de favicon real foi pulado.
+- O teste de apresentação renderizou 12 telas reais com contas em memória, dados fictícios e domínios reservados `.example`. A proteção do APK Android foi preservada. As capturas usam o renderizador Flutter no teste, sem abrir o aparelho pessoal.
+- O APK ARM64 release tem 21.424.934 bytes, pacote `br.com.nevkey`, API mínima 24 e alvo 36. A impressão do certificado definitivo, o alinhamento de 16 KiB e o SHA-256 foram verificados. [Notas da release](releases/1.1.2.md)
+- O Android 15 isolado aceitou a atualização in-place do build 19 para o 20, com o horário da primeira instalação, o UID, o diretório privado e o ícone Preto preservados. O aparelho pessoal ficou fora da validação.
+
+## Ícones adaptativos 1.1.1, build 19
+
+- O APK ARM64 `NevKey-1.1.1+19-arm64.apk` tem 21.424.930 bytes e SHA-256 `dbec635b9388816aabfb89cdc7d61729cad2ba0504e7d84dafe37bda1ebca837`. O `apksigner` verificou o certificado definitivo do pacote `br.com.nevkey`. O `zipalign` verificou o alinhamento em 16 KiB.
+- No emulador Android 15, os três aliases forneceram um `AdaptiveIconDrawable` com o fundo opaco em toda a camada. A máscara circular nativa, o quadrado arredondado e o squircle de referência renderizados no Android preservaram todo o monograma central. A aparência no One UI fica para a verificação manual do proprietário.
+- A atualização do build 18 para o 19 manteve o UID, a primeira instalação, o diretório de dados e o ícone Preto como única entrada do launcher. O ícone continuou ativo depois de reiniciar o Android. O código do seletor e os Activity Aliases conservaram os mesmos nomes e comportamento.
+- A análise estática não relatou problemas. Foram aprovados 67 testes Flutter, incluindo o seletor de ícones. O teste opcional de favicon real foi pulado. A comparação com o APK anterior encontrou os mesmos 968 arquivos Flutter e bibliotecas nativas, byte a byte. A verificação também conservou os PNGs-fonte e os recursos do splash nativo.
+- O Samsung SM-S947B, Android 17, recebeu a atualização autorizada do build 18 para o 19 por `adb install -r`. O SHA-256 do APK instalado e os metadados do pacote, UID, primeira instalação e diretório privado conferiram. O aplicativo permaneceu fechado para a avaliação manual.
+
+## Identidade institucional 1.1.0, build 18
+
+| Verificação | Resultado |
+| --- | --- |
+| Ponto de restauração | Tag `nevkey-pre-identidade-1.1`, commit `6ccbfae`, criada antes das mudanças. |
+| APK | `NevKey-1.1.0+18-arm64.apk`, 21.692.810 bytes, `br.com.nevkey`, API mínima 24 e alvo 36. ABI exclusiva `arm64-v8a`. O `zipalign` verificou o alinhamento de 16 KiB. |
+| SHA-256 | `7ca54a8d77fd58b88b7ecea440f6f4cfdeb218a5ac29b9c36e33b392ab97a117` |
+| Assinatura | O `apksigner` verificou o esquema v2 do APK e um único certificado. O SHA-256 público corresponde à chave definitiva fixada no projeto. A atualização regular usa o certificado já ativo após a transição 1.0.0+17. |
+| Proteções | O manifesto mantém biometria, backup automático desabilitado e tráfego em claro desabilitado. A atividade aberta pelo alias Original confirmou a flag `SECURE` no Android 15. A inspeção do APK verificou a ausência de configuração de depuração e procurou arquivos de chave, backups, bancos e configurações privadas. |
+| Flutter | `dart format lib test` e `flutter analyze` aprovados. 67 testes passaram. O teste opcional de favicon real foi pulado nesta execução. A sessão, configuração de biometria, persistência, clipboard sensível, backup e restauração mantiveram a cobertura de regressão em dados fictícios. |
+| Atualização no Android 15 isolado | O APK final atualizou o build 17 para o 18 e conservou UID, primeira instalação e diretório privado. Após informar a senha mestra fictícia e adiar os termos, a conta criada na versão anterior continuou disponível. A versão informada pelo Android e o Aviso de Privacidade offline foram conferidos. `run-as` foi recusado. |
+| Lançador | Original, Preto e Branco foram selecionados pelo app. O Android reportou uma única atividade de lançador depois de cada troca. Em algumas alternâncias o emulador fechou a atividade, e o app reabriu pelo novo alias. O ícone Preto continuou como a única entrada após uma reinicialização controlada do Android. |
+| Visual e acessibilidade | O teste de evidência registrou primeiro acesso, desbloqueio, AMOLED, Sobre e as três variantes do ícone com renderização Flutter. A suíte cobre quatro modos de aparência, acento por HEX, fonte a 180%, 320 dp, movimento reduzido e acesso à exportação após adiar os termos. |
+| Abertura | A formação usa 420 ms e pode ser interrompida pela autenticação ou substituída pela imagem estática com movimento reduzido. A evidência quadro a quadro foi obtida em Flutter, sem capturar um cofre físico. No Android 15 emulado a 60 Hz, uma abertura a frio do build 18 registrou 2.312 ms no `am start -W`. A referência do build 17 registrou mediana de 2.727 ms em cinco aberturas. As interrupções do emulador impediram repetir a mesma série no build 18. As amostras são exploratórias. Cadência física a 120 Hz fica para conferência posterior. |
+
+O Samsung SM-S947B com Android 17, API 37, recebeu a atualização autorizada por USB de 1.0.0+17 para 1.1.0+18 com `adb install -r`. O APK instalado confere com o SHA-256 entregue. UID, primeiro horário da instalação e diretório privado ficaram iguais. O NevKey permaneceu fechado. A avaliação no One UI, o conteúdo do cofre e a biometria ficam para a conferência manual do proprietário. [Identidade](IDENTITY.md) · [Assinatura](SIGNING.md)
+
+## Transição para 1.0.0, build 17
+
+| Verificação | Resultado |
+| --- | --- |
+| Artefato | `NevKey-1.0.0+17-transition-arm64.apk`, 20.535.038 bytes, identificador `br.com.nevkey`, versão `1.0.0`, build `17`, Android mínimo 33 e alvo 36. O APK declara somente a ABI `arm64-v8a`. A verificação de alinhamento das bibliotecas e do ZIP para páginas de 16 KiB passou. |
+| SHA-256 do APK | `73c31ee1791adf1d959831fd08c1bdf3348c49eb2fa67d655b2cdce55221a4ec` |
+| Assinatura e linhagem | O `apksigner` verificou a assinatura v3 com o certificado definitivo e a linhagem embutida a partir do certificado Debug anterior. O signatário antigo retém autorização para os dados instalados e tem rollback desabilitado. [Assinatura](SIGNING.md) |
+| Proteções release | O manifesto não declara depuração, uso exclusivo de testes nem profileable. Backup automático e HTTP em claro estão desativados. A inspeção dos 1.307 itens do APK não encontrou chaves privadas, bancos, backups, arquivos de credenciais ou marcadores fictícios nas buscas realizadas. |
+| Android isolado | O APK ARM64 exato atualizou `br.com.nevkey` de 16 para 17 no Android 15, com o horário da primeira instalação, o UID e o diretório de dados preservados. O Android recusou `run-as` no release. O bytecode e o atributo da janela em execução confirmaram `FLAG_SECURE`. |
+| Suíte | `dart format` sem alterações. `flutter analyze` sem apontamentos. Os 63 testes Flutter passaram, incluindo a consulta HTTPS opcional de favicon e as regressões das correções A-02 e A-09. As regras de documentos Android e o isolamento de sua E/S do SQLite foram revistos. |
+| Aparelho físico | O Samsung SM-S947B com Android 17, API 37, tinha o pacote `br.com.nevkey` no build 16 e o certificado anterior da linhagem. O ADB aceitou uma única atualização para o build 17. O APK instalado tem o mesmo SHA-256 do artefato entregue. UID, primeiro horário de instalação e diretório de dados conferem. O aplicativo ficou fechado após a instalação. |
+
+O proprietário confirmou em 24/12/2026 que a conferência manual após a atualização funcionou. A versão 1.0.0, build 17, foi registrada como concluída.
+
+
+## Assinatura definitiva e rotação Android
+
+- O certificado Debug do APK de referência confere com a chave local consultada pelo Gradle e autorizou a linhagem oficial. A chave exclusiva RSA de 3.072 bits, válida até 04/02/2057, foi criada com frase-senha local. O Gradle aceitou a chave e o SHA-256 cadastrado. `assembleRelease` rejeitou a ausência da frase-senha no controle de assinatura.
+- O laboratório usou Android 15 x86_64, modo avião, o pacote `br.com.nevkey.validation` e o mesmo certificado Debug de origem. O controle sem linhagem retornou `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. O primeiro candidato com linhagem retornou `INSTALL_FAILED_DUPLICATE_PERMISSION` pela permissão legada do AndroidX. O candidato corrigido usou mínimo API 33 e a proteção nativa de receptores não exportados.
+- O Android aceitou a rotação do build de laboratório 4116 para 4120 e depois para 4121, ambos assinados apenas pela chave definitiva. A segunda atualização usou o manifesto regular, com mínimo API 24. UID, data da primeira instalação, hashes do SQLite e preferências permaneceram iguais. Senha mestra, credencial, nota, favorito, configurações e a mesma digital simulada foram confirmados após as duas instalações. A primeira atualização manteve `FLAG_SECURE`.
+- O desbloqueio biométrico da linha de base reproduziu `UnsupportedError` ao limpar um buffer de somente leitura. O teste de regressão falhou antes da correção e passou depois dela. `flutter analyze` terminou sem apontamentos e `flutter test` aprovou 62 testes. A consulta externa opcional ficou desativada.
+- O Android 15 foi a plataforma executada. O `apksigner` verificou separadamente a compatibilidade do candidato legado por faixa de API e confirmou a assinatura Debug de fallback em API 24 a 32. A versão e o APK de distribuição 1.0.0 ficaram para a etapa de migração do aparelho. [Assinatura e procedimento](SIGNING.md)
+
+
+## Revisão de segurança e portabilidade de backup
+
+- A origem e o destino foram instalados em um AVD Android 15 x86_64 isolado e em modo avião. O destino começou vazio, com senha mestra própria e certificado de laboratório diferente, conferido pelo `apksigner`. Veja os identificadores e as impressões SHA-256 no [relatório de segurança](SECURITY-AUDIT.md#portabilidade-entre-certificados-android).
+- O seletor Android exportou e importou o mesmo arquivo fictício. O envelope v1 de 3.343 bytes tinha SHA-256 `f8a180e5a7aa788eae1f2e113a491cea05767948928923fd697dcc8aefe3dafe`. A leitura amostral do arquivo não encontrou os marcadores em claro.
+- A confirmação restaurou cinco contas e duas categorias no SQLite da instalação de destino. O destino manteve `FLAG_SECURE` e voltou a desbloquear com a própria senha depois de encerrar e reabrir o processo. A comparação do payload completo dos dois bancos e do exportado passou com conteúdo serializado idêntico.
+- O bloqueio automático durante o seletor levou à opção de retomar a restauração depois do desbloqueio. Os ensaios separados com o arquivo exportado validaram a rejeição de senha incorreta e de cópia truncada, com preservação do instantâneo de teste. A rodada complementar de casos negativos na interface Android esbarrou na automação do emulador.
+- `dart format lib test`, `flutter analyze --no-pub` e a suíte `flutter test --no-pub` passaram. Foram 61 testes aprovados e uma consulta externa opt-in ignorada nessa rodada. As duas compilações Android profile usadas na transferência também passaram. A consulta OSV foi repetida em 151 entradas e não retornou avisos.
+
+
+## Preparação da versão estável · 24/12/2026
+
+### Movimento e regressões
+
+- A pilha reversa percorre a trajetória de abertura em até 420 ms. Em quadros equivalentes, o teste compara posição, dimensões e profundidade dos cinco cartões. Antes do fim, verifica todos abaixo da área visível. O desfoque diminui pelo progresso da rota. O movimento reduzido mantém a apresentação imediata. Uma volta durante a abertura parte da posição corrente. O bloqueio descarta a rota protegida e tem prioridade sobre o efeito visual. [Design System](DESIGN_SYSTEM.md)
+- `dart format lib test` deixou os arquivos formatados, `flutter analyze --no-pub` terminou sem apontamentos e `flutter test --no-pub` aprovou 61 testes. A suíte inclui diferenças de viewport e escala de texto, teclado no detalhe, quatro temas, persistência de aparência, busca, favoritos, catálogo, carrossel nos dois eixos, cadastro, edição, exclusão, sessão, backups, testes de erro de gravação e o novo caminho de cópia e recorte sensíveis. A rodada completa manteve a consulta externa opcional ao favicon desativada. Em uma rodada separada, o teste opt-in passou ao permitir que o transporte HTTPS consultasse o favicon público da Amazon Brasil sem o bloqueio de rede do ambiente de testes. O ajuste do teste foi restrito ao ambiente opt-in.
+
+### Evidência Android e APK
+
+- O AVD dedicado usa Android 15, modo avião, renderização por software e execução do binário ARM64 por tradução. O aplicativo de referência 0.14.0-dev.1+16 e o profile com pacote separado foram instalados somente nesse AVD. O atributo `SECURE` foi observado em ambas as janelas. O Samsung e seu cofre ficaram fora do ensaio.
+- O Gradle offline gerou ARM64 em profile para `br.com.nevkey.validation` e em release sem assinatura para inspeção de `br.com.nevkey`. O release de laboratório mantém o nome de versão de desenvolvimento. `--split-per-abi` gera o código interno 2016 na configuração ensaiada. A assinatura Android Debug já existente foi preservada na atualização `adb install -r` do pacote de laboratório, sem envolver o pacote principal do Samsung.
+- Após atualizar o pacote de laboratório, a amostra com três contas fictícias gerada pelas APIs do NevKey usou SQLite v2 e apresentou cabeçalho e instantâneo como BLOBs. O instantâneo cifrado tinha 1.121 bytes. As três contas da amostra apareceram após desbloquear o cofre no pacote de laboratório. A inspeção dos arquivos privados, banco, journal encontrado e logs do processo não encontrou marcadores em claro. Não havia WAL ou SHM na amostra. O ambiente usou `run-as` no pacote profile isolado para a leitura. Não havia arquivo no caminho externo do pacote amostrado.
+- Com o AVD em modo avião, o editor cadastrou uma conta fictícia, gravou a marcação como favorita em uma edição e excluiu somente esse registro após confirmação.
+- A exportação Android pelo seletor local produziu um arquivo `.nevkey` v1 de 1.619 bytes, sem marcadores em claro. Na importação com senha incorreta, o app exibiu erro, e o SHA-256 do SQLite permaneceu idêntico. Com a senha correta, o diálogo informou três contas. A confirmação regravou o instantâneo e as três contas reapareceram após reiniciar o AVD e desbloquear. A portabilidade entre cofres e as falhas de gravação foram exercitadas na suíte.
+- O APK de referência tem identificador `br.com.nevkey`, build 16 e SHA-256 `f077d92a54fa9c19f56efa04ddd6443dbff6c4db248eb2f031ddbea2f1ad9a44`. A revisão da assinatura do APK confirmou v2 e v3 e identificou o certificado Android Debug. Isso bloqueia a distribuição estável. [Auditoria](SECURITY-AUDIT.md)
+- Com conectividade validada no AVD e a consulta de logotipos desativada, a amostra de registros de rede Android por UID ficou igual antes e depois de abrir e fechar uma credencial, revelar um campo fictício, filtrar favoritos e navegar entre abas. A consulta externa real foi ensaiada separadamente com um domínio público, no teste opt-in do host. A rede do AVD voltou ao modo avião.
+- A suíte Flutter validou o funcionamento dos controles. O AVD registrou um ANR no profile durante a inicialização sob tradução ARM64, por timeout de entrada sem janela focada. O resultado é do AVD, sem atribuição a uma causa no app ou reprodução em hardware. Ele impede usar essa rodada como aprovação de fluidez Android. Cobertura de Android real para TalkBack, biometria física e recadastro, desempenho em 120 Hz e comparação equivalente com o Samsung permanecem pendentes. Testes com falha de gravação simulada não representam comprovação de recuperação sob falta de espaço ou desligamento durante a transação.
+
+### Desempenho
+
+No AVD a 60 Hz, com resolução lógica de 540 × 1.200, três aberturas a frio do APK ARM64 de referência registraram `TotalTime` de 7.551, 6.398 e 6.818 ms. A mediana foi 6.818 ms. As três tentativas ARM64 em profile atingiram timeout, com `WaitTime` de 11.931, 12.178 e 12.265 ms. A memória PSS após o último ensaio foi 180.728 KiB no release anterior e 227.358 KiB no profile. Os modos de build e o estado dos processos diferem. A série do profile não fornece tempo válido de conclusão da abertura. O `am start -W` mede a entrega da atividade observada pelo Android, antes do desbloqueio.
+
+Para isolar a tradução ARM64, a mesma fonte foi compilada em profile x86_64 e executada nativamente no AVD. A atualização do pacote de laboratório preservou o SHA-256 da base sintética. As três aberturas registraram 6.358, 5.330 e 5.401 ms, com mediana de 5.401 ms e amostra PSS de 112.836 KiB. Diferenças de ABI e modo impedem inferir ganho contra o release ARM64 ou contra o aparelho físico.
+
+Uma amostra do `SurfaceFlinger` na superfície Flutter em profile x86_64 a 60 Hz registrou seis quadros apresentados na abertura e dez no fechamento. Os intervalos observados foram 69,81 a 878,03 ms e 73,02 a 221,06 ms, respectivamente. Essas janelas curtas incluem o escalonamento da instrumentação e possíveis períodos sem quadros novos. Elas não medem FPS sustentado. O AVD usou GPU por software. Três leituras de CPU do processo profile durante interação e instrumentação registraram 78,5%, 56,0% e 16,0%, na escala em que um núcleo ocupado equivale a 100%. As leituras pontuais não caracterizam CPU sustentada ou vazamentos. A coleta do timeline do Flutter excedeu o prazo nas duas ABIs. Faltam percentis de build e raster do Flutter e medições de fluidez em hardware a 60 e 120 Hz.
+
+Em uma execução completa dos testes no host, a busca em memória observou médias por lote de 21,88 ms com 100 contas, 20,46 ms com 500 e 24,31 ms com 1.000. O teste ocorreu junto da suíte, sem controle de carga do host. Esses números não representam o tempo por quadro nem um benchmark de regressão do Samsung. O fundo é pausado em segundo plano, fora do destino ativo e enquanto uma rota o cobre, conforme a revisão de código e os testes de composição. A fase de movimento dos cartões usa pintura transformada de superfícies residentes e um desfoque de tela compartilhado.
+
+### Inventário
+
+O [SBOM](SBOM.cdx.json) passou pela validação contra o esquema CycloneDX 1.6 e pela verificação de referências do grafo. Consulta OSV e limitações de cobertura constam na [auditoria](SECURITY-AUDIT.md).
+
+
+## Etapa 14 · 0.14.0-dev.1+16
+
+- `dart format lib test` e `flutter analyze --no-pub` concluíram sem apontamentos. A suíte local aprovou 60 testes com dados fictícios. A consulta externa opcional a favicon ficou desativada.
+- As escalas visuais da pilha são 100%, 95% e 92%. Os testes com credenciais fictícias verificam as dimensões do layout, os planos traseiros visíveis, a continuidade entre posições, o arraste vertical, a interrupção e o bloqueio no meio da abertura.
+- A pilha sobe em 420 ms com uma curva amortecida, a partir da borda inferior da janela. Os planos traseiros acompanham a mesma apresentação com até 5,4% de defasagem. A saída assentada mantém a duração do estilo, a escala de 0,965 a 1, o desvanecimento e o desfoque da versão anterior. Uma volta durante a subida parte da posição visível. O teste também cobre a abertura imediata com movimento reduzido.
+- A malha ocupa toda a área do Cofre. As três tintas têm saturação e intensidade menores e derivam do matiz escolhido. Os testes raster verificam cor em pontos superiores, centrais e inferiores nos temas claro e escuro. A trajetória mantém continuidade em um ciclo de 83 s e usa as mesmas regras de pausa quando coberta, em segundo plano ou com fundo estático.
+- A revisão de desempenho verificou que a escala e a subida são transformações de pintura de credenciais residentes. A entrada reutiliza o progresso da rota e uma única camada de desfoque. O catálogo do botão de adicionar mantém a lista virtualizada e os logotipos locais sob demanda. Os testes do host exercitam comportamento e composição, com amostras fictícias. A estabilidade a 60 e 120 Hz e o acabamento das transições ainda precisam de observação no Samsung. [Design System](DESIGN_SYSTEM.md)
+
+- APK release ARM64 compilado offline, alinhado e assinado. O pacote `br.com.nevkey` declara versão `0.14.0-dev.1`, build `16`, certificado e permissões da Etapa 13. A comparação confirmou 820 arquivos do catálogo idênticos, incluindo os 818 logotipos. O bytecode conserva `FLAG_SECURE`. SHA-256 `f077d92a54fa9c19f56efa04ddd6443dbff6c4db248eb2f031ddbea2f1ad9a44`.
+
+## Credenciais e malha ambiental · 0.13.0-dev.1+15
+
+- `dart format lib test` e `flutter analyze --no-pub` concluíram sem apontamentos. A suíte aprovou 58 testes com dados fictícios. A consulta externa opcional a favicon ficou desativada.
+- O carrossel anterior trocava o detalhe por uma prévia no início do gesto. Uma máscara `ClipPath` recortava progressivamente o cartão de entrada. A versão atual conserva credenciais inteiras em memória, em uma janela de até cinco cartões. `Flow` desloca a pintura em ambos os eixos, com as mesmas dimensões e com a passagem de sobreposição quando os cartões centrais estão lado a lado.
+- Testes de widget verificaram o estado persistente do cartão no meio do gesto, a pausa, a inversão, o cancelamento, a navegação circular, a retomada da mola vertical e a ocultação de segredos ao deslizar e bloquear. A abertura e o fechamento continuam com as durações e curvas aprovadas.
+- A camada anterior ocupava 59% da altura e seu envelope tornava a cor transparente antes do final. A malha atual ocupa toda a área disponível, com três campos orgânicos, trajetórias cíclicas calculadas no Dart e uma passagem de shader. O teste raster verificou, em memória, pontos superiores, centrais e inferiores nos temas claro e escuro. A paleta usa o matiz escolhido e a pintura é pausada com a rota coberta ou o app em segundo plano. O fundo estático e o movimento reduzido continuam disponíveis.
+- APK release ARM64 compilado offline, alinhado e assinado. O Android empacota `br.com.nevkey` na versão `0.13.0-dev.1`, build `15`. O certificado e as permissões conferem com a versão `0.12.0-dev.1+14`. O shader consta do APK e o código Android compilado conserva `FLAG_SECURE`. SHA-256 `6cad38cbefd68a31f4ab08afdf57ee0cd792d2377d90c1cd04e148005c9f7bd3`.
+- A estrutura de transparências e o ritmo visual ainda dependem de avaliação no Samsung. A suíte do host verifica comportamento com dados fictícios. Nenhuma taxa de quadros foi medida no aparelho, e o cofre real não foi acessado. [Decisões do Design System](DESIGN_SYSTEM.md)
+
+## Refinamento de catálogo e movimento · 0.12.0-dev.1+14
+
+- `dart format lib test`, `flutter analyze --no-pub` e `flutter test --no-pub` concluíram. Passaram 57 testes e a consulta real opcional a favicon permaneceu desativada. A suíte verificou a decodificação de todas as marcas, a continuidade na passagem pelo meio do gesto, o mascaramento, as durações independentes, a persistência de cores, HEX inválido, os quatro modos de aparência, contraste e regressões de segurança.
+- A revisão do catálogo cobriu 1.000 registros. Os 818 logotipos empacotados correspondem ao índice e aos recursos da aplicação. Os 182 serviços restantes usam uma alternativa coerente com o tipo de serviço. Nove marcas foram adicionadas a partir de arquivos com licença ou condição de uso documentada. [Fontes de imagens](../assets/brands/SOURCES.json)
+- A inspeção do fluxo de abertura identificou recriação da lista inicial, ícones resolvidos durante entrada, renderização de todo o painel durante transformação e saltos de ordem e conteúdo causados pelo arredondamento da posição do carrossel. A busca vazia reutiliza o índice, a lista monta somente itens próximos, o painel tem pintura isolada, e a sobreposição dos cartões muda por recorte contínuo. A prévia usa apenas identidade pública durante o gesto.
+- Os testes de interface usam dados fictícios. O movimento direto segue as referências `$apple-design` de interrupção e integração da velocidade. Os controles, os materiais, a confirmação e o contraste seguem `$apple-hig`. [Design System](DESIGN_SYSTEM.md)
+- A análise de gargalos é estática e funcional. O orçamento por quadro é de aproximadamente 16,67 ms a 60 Hz ou 8,33 ms a 120 Hz. UI e rasterização precisam de confirmação no dispositivo para se estimar estabilidade real. O teste cronometrado de busca da suíte usa registros fictícios no host e não mede os quadros do aplicativo. Nenhum teste ou acesso ao cofre pessoal foi realizado.
+- APK release ARM64 compilado offline, alinhado e verificado. `br.com.nevkey`, versão `0.12.0-dev.1`, build `14`, mesmo certificado e permissões da Etapa 11. O bytecode de release manteve `FLAG_SECURE` e a proteção em recentes. SHA-256 `fbba168e4f5213cedc06d599bd43b7a3c5424b8e90edee8c7733617a08923f25`.
+
 ## Etapa 11 · 0.11.0-dev.1+13
 
 - O ponto de restauração `nevkey-pre-etapa-11` aponta para `ff29092`. O Flutter Analyze terminou sem apontamentos. Na rodada final, 47 testes passaram com dados fictícios. A consulta externa opcional da Amazon ficou desativada. A rodada inicial incluiu o teste cronometrado de busca já existente, que foi excluído da seleção final.

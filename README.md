@@ -1,36 +1,54 @@
-# NevKey
+<p align="center">
+  <img src="docs/branding/banner.png" alt="NevKey, cofre de senhas offline para Android" width="960">
+</p>
 
-NevKey é um gerenciador de senhas e cofre digital offline para Android, escrito em Flutter e Dart, com interface em português brasileiro.
+<p align="center">
+  <strong>Um cofre pessoal para suas senhas e credenciais.</strong><br>
+  Android · armazenamento local · interface em português brasileiro
+</p>
 
-**Etapa 05 · identidade visual do cofre.** Crie a senha mestra, desbloqueie o cofre vazio e adicione contas. Os dados são armazenados de forma criptografada no Android. Em Segurança do cofre, configure biometria forte, bloqueio automático e backup manual. O Cofre oferece detalhes centralizados, acesso rápido aos favoritos, formulários por serviço e personalização de tema. A entrada usa uma composição vetorial local e a cápsula acompanha a seleção de forma contínua. Com biometria forte habilitada, o Android pode solicitá-la automaticamente ao abrir o cofre. Use dados fictícios enquanto a revisão independente estiver pendente.
+<p align="center">
+  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.2"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
+  <br>Versão preparada 1.1.2 (build 20) · <a href="README.en.md" lang="en">English</a>
+</p>
 
-## Executar no Android
+> A publicação está em preparação. O botão abrirá a release oficial assim que ela estiver disponível.
 
-A fundação usa Flutter 3.50.2 stable, Dart 3.14.2, Gradle 9.5.0, AGP 9.3.1, SDK 36 e NDK 28.2.13676358. O Gradle do projeto usa o wrapper. No ambiente validado, o Flutter e o Gradle usaram o JBR 25.0.2 do Android Studio. O código Android compila com alvo Java 17.
+## Veja o NevKey
 
-```powershell
-flutter doctor -v
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk --debug
-flutter devices
-flutter run -d <id-do-dispositivo>
-```
+<p align="center">
+  <img src="docs/media/cofre.png" alt="Desbloqueio, cofre em tema claro e credencial no carrossel" width="960">
+</p>
 
-O APK de desenvolvimento fica em `build/app/outputs/flutter-apk/app-debug.apk`. Para instalá-lo independentemente do Flutter, use `adb -s <id-do-dispositivo> install -r build/app/outputs/flutter-apk/app-debug.apk`. O aplicativo aparece como **NevKey Dev**.
+[Ver a galeria completa](docs/screenshots/README.md)
 
-A instalação das ferramentas e a resolução inicial das dependências do projeto precisam de rede. O cofre, o catálogo, o gerador e o backup em pasta local funcionam offline.
+## O que você pode fazer
 
-O backend Android de preferências está fixado em `shared_preferences_android 2.4.28`. A versão 2.5.5 parou a inicialização no Samsung porque o APK debug não incluiu `libdartjni.so`. Valide a abertura no aparelho antes de remover essa restrição.
+- Organize contas por serviço, categoria ou favorito. Encontre credenciais com busca local, lista ou carrossel.
+- Cadastre contas com modelos de serviço ou campos personalizados. Consulte os detalhes e copie campos sob demanda.
+- Gere senhas, configure bloqueio automático e use biometria forte quando disponível.
+- Exporte e restaure backups criptografados. Defina seu tema, escolha um acento por HEX e personalize o ícone do Android.
 
-## Documentação
+## Segurança e privacidade
 
-- [Modelos de cadastro e fontes](docs/SERVICE_TEMPLATES.md)
-- [Arquitetura](docs/ARCHITECTURE.md)
-- [Design system](docs/DESIGN_SYSTEM.md)
-- [Segurança](docs/SECURITY.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Validação](docs/VALIDATION.md)
-- [Histórico](CHANGELOG.md)
-- [Orientações para mudanças no código](AGENTS.md)
+As credenciais ficam no armazenamento privado do Android, cifradas com AES-256-GCM. A senha mestra usa Argon2id para derivação de chave. O Android Keystore protege o material necessário ao desbloqueio biométrico quando o recurso está habilitado. O cofre funciona offline e a consulta de logotipos é opcional. A senha mestra não tem recuperação remota. Guarde seu backup criptografado e a senha do arquivo separadamente.
+
+[Segurança](SECURITY.md) · [Aviso de Privacidade](docs/PRIVACY.md) · [Termos de Uso](docs/TERMS.md) · [Backup e recuperação](docs/BACKUP-RECOVERY.md)
+
+## Instalação
+
+O APK release é destinado a aparelhos **ARM64** (`arm64-v8a`) com **Android 7.0 ou superior** (API 24). A biometria do cofre requer Android 11 ou superior e autenticação forte compatível.
+
+1. Quando a release estiver disponível, baixe o APK ARM64 e confira o SHA-256 nas notas da versão.
+2. Abra o APK pelo Android e autorize a instalação por essa origem se o sistema solicitar.
+3. Para atualizar uma instalação que já usa o certificado definitivo do NevKey, instale sobre a versão atual para preservar os dados.
+
+Instalações anteriores à rotação de assinatura devem seguir o [procedimento de assinatura e recuperação](docs/SIGNING.md).
+
+## Projeto e créditos
+
+Desenvolvido por **Israel Moreno** com Flutter e Dart. [Streak, por InlitX](https://github.com/InlitX/streak), é uma referência de apresentação, fluidez e personalização.
+
+O código original está sob a [licença MIT](LICENSE). Fontes, ícones e marcas seguem seus [avisos e condições de terceiros](docs/THIRD-PARTY.md).
+
+[Histórico de versões](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN_SYSTEM.md)

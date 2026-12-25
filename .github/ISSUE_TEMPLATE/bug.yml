@@ -1,0 +1,26 @@
+name: Relatar um problema
+description: Descreva um problema do NevKey com dados fictícios.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Para vulnerabilidades, use a política de segurança. Não inclua dados de um cofre real.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do NevKey e do Android
+      placeholder: 1.1.2 (build 20), Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Como reproduzir com dados fictícios
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Resultado observado e comportamento esperado
+    validations:
+      required: true
