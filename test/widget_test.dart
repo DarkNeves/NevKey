@@ -1,11 +1,15 @@
-import 'dart:ui' show SemanticsAction;
+import 'dart:ui' show ImageByteFormat, SemanticsAction;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/app/floating_dock.dart';
 import 'package:nevkey/app/nevkey_app.dart';
+import 'package:nevkey/core/design_system/nev_brand.dart';
 import 'package:nevkey/core/design_system/nevkey_theme.dart';
+import 'package:nevkey/core/design_system/nev_vault_backdrop.dart';
+import 'package:nevkey/features/vault/vault_widgets.dart';
 import 'package:nevkey/core/design_system/nev_credential.dart';
 import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:nevkey/core/design_system/nev_overlays.dart';
@@ -41,6 +45,8 @@ Future<AppearancePreferences> _launch(
 }) async {
   SharedPreferences.setMockInitialValues({
     AppearancePreferences.backdropKey: false,
+    AppearancePreferences.acceptanceKey:
+        '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
   });
   final prefs = AppearancePreferences(
     await SharedPreferences.getInstance(),
@@ -64,6 +70,13 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Finder _activeDetail() => find.byWidgetPredicate(
+  (widget) => widget is AccountDetail && !widget.masked,
+);
+
+Finder _inActive(Finder finder) =>
+    find.descendant(of: _activeDetail(), matching: finder);
+
 Color _background(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor;
 
@@ -85,6 +98,103 @@ class _UnlockProbeSession extends VaultSession {
 }
 
 void main() {
+  testWidgets('malha ambiental preenche o Cofre em temas claro e escuro', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final prefs = await _launch(tester);
+    final mesh = find.byKey(const ValueKey('nev-vault-mesh'));
+    final shell = find.byType(Scaffold);
+    for (final theme in [AppearanceTheme.light, AppearanceTheme.dark]) {
+      await prefs.setTheme(theme);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(mesh), tester.getRect(shell));
+      final base = tester.element(mesh).palette.surface.toARGB32();
+      final layer = tester.renderObject<RenderRepaintBoundary>(mesh);
+      final samples = await tester.runAsync(() async {
+        final image = await layer.toImage(pixelRatio: .2);
+        try {
+          final data = (await image.toByteData(
+            format: ImageByteFormat.rawRgba,
+          ))!;
+          int pixel(double x, double y) {
+            final offset =
+                ((image.height * y).floor() * image.width +
+                    (image.width * x).floor()) *
+                4;
+            return Color.fromARGB(
+              data.getUint8(offset + 3),
+              data.getUint8(offset),
+              data.getUint8(offset + 1),
+              data.getUint8(offset + 2),
+            ).toARGB32();
+          }
+
+          return [
+            pixel(.20, .10),
+            pixel(.50, .50),
+            pixel(.80, .92),
+            pixel(.12, .90),
+          ];
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(samples, isNot(contains(base)));
+      expect(samples!.toSet().length, greaterThan(1));
+    }
+  });
+
+  test('fundo ambiental preserva matiz e neutros nos dois temas', () {
+    for (final dark in [false, true]) {
+      for (final source in [const Color(0xff38a350), const Color(0xff276abd)]) {
+        final hue = HSLColor.fromColor(source).hue;
+        final palette = nevBackdropTints(source, dark: dark);
+        expect(palette.toSet(), hasLength(3));
+        for (final color in palette) {
+          final tone = HSLColor.fromColor(color);
+          expect(tone.hue, closeTo(hue, 2));
+          expect(
+            tone.saturation,
+            lessThan(HSLColor.fromColor(source).saturation),
+          );
+        }
+      }
+      for (final color in nevBackdropTints(
+        const Color(0xff909090),
+        dark: dark,
+      )) {
+        expect(color.r, color.g);
+        expect(color.g, color.b);
+      }
+    }
+  });
+
+  test(
+    'placa da lista garante contraste preservando a cor extrema escolhida',
+    () {
+      for (final surface in [
+        Colors.white,
+        Colors.black,
+        const Color(0xfff1f6ff),
+      ]) {
+        for (final ink in [
+          Colors.white,
+          Colors.black,
+          const Color(0xff777777),
+        ]) {
+          final backing =
+              contrastIconPlate(ink, surface) ??
+              Color.alphaBlend(ink.withValues(alpha: .11), surface);
+          final two = [ink.computeLuminance(), backing.computeLuminance()]
+            ..sort();
+          expect((two.last + .05) / (two.first + .05), greaterThanOrEqualTo(3));
+        }
+      }
+    },
+  );
+
   testWidgets('mantém o campo e a conexão de pesquisa ao digitar e limpar', (
     tester,
   ) async {
@@ -117,47 +227,92 @@ void main() {
     expect(find.text('Gmail'), findsNothing);
   });
 
-  testWidgets('carrossel troca de conta sem expor dados das vizinhas', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(430, 820));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await _launch(tester);
-    await _tap(tester, find.text('ceu.de.papel'));
-    final tray = find.byType(AccountCarousel);
-    Finder inside(String text) =>
-        find.descendant(of: tray, matching: find.text(text));
-    expect(inside('sala.estelar'), findsNothing);
-    await _tap(tester, findNevTooltip('Mostrar senha'));
-    expect(inside('Exemplo!Azul#1'), findsOneWidget);
-    final swipe = await tester.startGesture(tester.getCenter(tray));
-    final initialSize = tester.getSize(
-      find.byKey(const ValueKey('nev-overlay-card')),
-    );
-    await swipe.moveBy(const Offset(-110, 0));
-    await tester.pump();
-    expect(inside('Exemplo!Azul#1'), findsNothing);
-    expect(inside('sala.estelar'), findsNothing);
-    await swipe.moveBy(const Offset(-170, 0));
-    await swipe.up();
-    await tester.pumpAndSettle();
-    expect(inside('sala.estelar'), findsWidgets);
-    expect(inside('ceu.de.papel'), findsNothing);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('nev-overlay-card'))),
-      initialSize,
-    );
-    await tester.drag(tray, const Offset(280, 0));
-    await tester.pumpAndSettle();
-    expect(inside('ceu.de.papel'), findsWidgets);
-    expect(inside('Exemplo!Azul#1'), findsNothing);
-    await tester.drag(tray, const Offset(280, 0));
-    await tester.pumpAndSettle();
-    expect(inside('caixa.aurora'), findsWidgets);
-    await tester.drag(tray, const Offset(280, 0));
-    await tester.pumpAndSettle();
-    expect(inside('estudio-visitantes'), findsWidgets);
-  });
+  testWidgets(
+    'carrossel mantém credenciais montadas e oculta segredos durante a troca',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 820));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _launch(tester);
+      await _tap(tester, find.text('ceu.de.papel'));
+      final tray = find.byType(AccountCarousel);
+      final initial = tester.widget<AccountCarousel>(tray).initialIndex;
+      final outgoing = find.byKey(ValueKey('carousel-card-$initial'));
+      final incoming = find.byKey(ValueKey('carousel-card-${initial + 1}'));
+      Finder detailOf(Finder slot) =>
+          find.descendant(of: slot, matching: find.byType(AccountDetail));
+      Finder textOn(Finder slot, String value) =>
+          find.descendant(of: slot, matching: find.text(value));
+      final initialSize = tester.getSize(outgoing);
+      final stride = initialSize.width * .85;
+      final incomingState = tester.state(detailOf(incoming));
+      final outgoingState = tester.state(detailOf(outgoing));
+      expect(textOn(incoming, 'sala.estelar'), findsWidgets);
+      expect(tester.widget<AccountDetail>(detailOf(incoming)).masked, isTrue);
+      expect(_inActive(findNevTooltip('Mostrar senha')), findsOneWidget);
+      await _tap(tester, _inActive(findNevTooltip('Mostrar senha')));
+      expect(textOn(outgoing, 'Exemplo!Azul#1'), findsOneWidget);
+
+      final gesture = await tester.startGesture(tester.getCenter(outgoing));
+      await gesture.moveBy(Offset(-stride * .47, 0));
+      await tester.pump();
+      final start = tester.getCenter(incoming);
+      expect(textOn(outgoing, 'ceu.de.papel'), findsWidgets);
+      expect(textOn(incoming, 'sala.estelar'), findsWidgets);
+      expect(textOn(outgoing, 'Exemplo!Azul#1'), findsNothing);
+      expect(
+        tester
+            .widget<IgnorePointer>(
+              find
+                  .descendant(
+                    of: incoming,
+                    matching: find.byType(IgnorePointer),
+                  )
+                  .first,
+            )
+            .ignoring,
+        isTrue,
+      );
+      expect(
+        find.descendant(of: tray, matching: find.byType(ClipPath)),
+        findsNothing,
+      );
+
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(tester.getCenter(incoming), start);
+      await gesture.moveBy(Offset(-stride * .06, 0));
+      await tester.pump();
+      expect(tester.state(detailOf(incoming)), same(incomingState));
+      expect(tester.state(detailOf(outgoing)), same(outgoingState));
+      expect(tester.getCenter(incoming).dx, lessThan(start.dx));
+      expect(tester.getSize(incoming), initialSize);
+      expect(tester.getSize(outgoing), initialSize);
+      await gesture.moveBy(Offset(stride * .10, 0));
+      await tester.pump();
+      expect(tester.getCenter(incoming).dx, greaterThan(start.dx));
+      expect(textOn(incoming, 'sala.estelar'), findsWidgets);
+
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      expect(_inActive(find.text('ceu.de.papel')), findsWidgets);
+      expect(tester.state(_activeDetail()), same(outgoingState));
+      expect(find.text('Exemplo!Azul#1'), findsNothing);
+
+      await tester.drag(tray, const Offset(-280, 0));
+      await tester.pumpAndSettle();
+      expect(_inActive(find.text('sala.estelar')), findsWidgets);
+      expect(tester.state(_activeDetail()), same(incomingState));
+      expect(tester.getSize(_activeDetail()), initialSize);
+      for (final account in [
+        'ceu.de.papel',
+        'caixa.aurora',
+        'estudio-visitantes',
+      ]) {
+        await tester.drag(tray, const Offset(280, 0));
+        await tester.pumpAndSettle();
+        expect(_inActive(find.text(account)), findsWidgets);
+      }
+    },
+  );
 
   testWidgets(
     'seleciona marca local e pré-visualiza imagem fictícia da galeria',
@@ -173,7 +328,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await _launch(tester);
       await _tap(tester, find.text('ceu.de.papel'));
-      await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+      await _tap(tester, _inActive(find.byKey(const ValueKey('detail-edit'))));
       final logo = find.byKey(const ValueKey('account-logo'));
       await _tap(tester, logo);
       await _tap(tester, find.text('Escolher do catálogo'));
@@ -338,7 +493,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await _launch(tester);
       await _tap(tester, find.text('ceu.de.papel'));
-      await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+      await _tap(tester, _inActive(find.byKey(const ValueKey('detail-edit'))));
       final add = find.byKey(const ValueKey('add-custom-field'));
       final name = find.byKey(const ValueKey('custom-field-name'));
       Finder field(String title) => find.widgetWithText(TextFormField, title);
@@ -399,12 +554,18 @@ void main() {
       await _tap(tester, saveAccount);
       expect(find.text('Código editado'), findsOneWidget);
       expect(find.text('Segredo-local-example'), findsNothing);
-      await _tap(tester, findNevTooltip('Copiar Código editado'));
+      await _tap(tester, _inActive(findNevTooltip('Copiar Código editado')));
       expect(copied, ['Segredo-local-example']);
       expect(find.text('Segredo-local-example'), findsNothing);
-      await _tap(tester, findNevTooltip('Mostrar conteúdo confidencial'));
+      await _tap(
+        tester,
+        _inActive(findNevTooltip('Mostrar conteúdo confidencial')),
+      );
       expect(find.text('Segredo-local-example'), findsOneWidget);
-      await _tap(tester, findNevTooltip('Ocultar conteúdo confidencial'));
+      await _tap(
+        tester,
+        _inActive(findNevTooltip('Ocultar conteúdo confidencial')),
+      );
       expect(find.text('Segredo-local-example'), findsNothing);
       expect(
         tester
@@ -413,7 +574,7 @@ void main() {
             .hasAction(SemanticsAction.tap),
         isTrue,
       );
-      await _tap(tester, findNevTooltip('Fechar'));
+      await _tap(tester, _inActive(findNevTooltip('Fechar')));
       expect(find.text('Código editado'), findsNothing);
     },
   );
@@ -436,9 +597,9 @@ void main() {
     expect(prefs.carouselAxis, Axis.vertical);
     await _tap(tester, find.text('ceu.de.papel'));
     final tray = find.byKey(const ValueKey('account-carousel'));
-    await _tap(tester, findNevTooltip('Mostrar senha'));
-    final top = tester.getRect(tray).topCenter.translate(0, 25);
-    final first = await tester.startGesture(top);
+    await _tap(tester, _inActive(findNevTooltip('Mostrar senha')));
+    final detail = _inActive(find.byKey(const ValueKey('nev-overlay-card')));
+    final first = await tester.startGesture(tester.getCenter(detail));
     await first.moveBy(const Offset(0, -290));
     await tester.pump();
     expect(find.text('Exemplo!Azul#1'), findsNothing);
@@ -446,6 +607,11 @@ void main() {
       find.descendant(of: tray, matching: find.text('caixa.aurora')),
       findsWidgets,
     );
+    expect(
+      find.descendant(of: tray, matching: find.byType(ClipPath)),
+      findsNothing,
+    );
+    final top = tester.getRect(tray).topCenter.translate(0, 25);
     await first.up();
     await tester.pump(const Duration(milliseconds: 24));
     final reverse = await tester.startGesture(top);
@@ -453,7 +619,7 @@ void main() {
     await tester.pump();
     await reverse.up();
     await tester.pumpAndSettle();
-    expect(find.byType(AccountDetail), findsOneWidget);
+    expect(_activeDetail(), findsOneWidget);
     expect(
       find.descendant(of: tray, matching: find.text('ceu.de.papel')),
       findsWidgets,
@@ -469,7 +635,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await _launch(tester);
     await _tap(tester, find.text('ceu.de.papel'));
-    await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+    await _tap(tester, _inActive(find.byKey(const ValueKey('detail-edit'))));
     await _tap(tester, find.byKey(const ValueKey('account-logo')));
     await _tap(tester, find.text('Ícone genérico'));
     await _tap(tester, findNevTooltip('Cadeado'));
@@ -487,7 +653,7 @@ void main() {
     await _tap(tester, find.text('Confirmar'));
     await _tap(tester, find.text('Salvar conta'));
     final surface = find.descendant(
-      of: find.byType(AccountDetail),
+      of: _activeDetail(),
       matching: find.byType(NevCredentialSurface),
     );
     expect(tester.widget<NevCredentialSurface>(surface).palette?.solid, isTrue);
@@ -496,7 +662,7 @@ void main() {
       AccentColor.sky.color,
     );
     expect(
-      find.descendant(of: find.byType(AccountDetail), matching: glyph),
+      find.descendant(of: _activeDetail(), matching: glyph),
       findsOneWidget,
     );
   });
@@ -508,7 +674,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await _launch(tester);
     await _tap(tester, find.text('ceu.de.papel'));
-    await _tap(tester, find.byKey(const ValueKey('detail-edit')));
+    await _tap(tester, _inActive(find.byKey(const ValueKey('detail-edit'))));
     await _tap(tester, find.text('Categoria'));
     await _tap(tester, find.text('Nova categoria'));
     final name = find.widgetWithText(TextField, 'Nome da categoria');
@@ -517,7 +683,7 @@ void main() {
     await _tap(tester, find.text('Confirmar'));
     expect(find.text('Projetos fictícios'), findsOneWidget);
     await _tap(tester, find.text('Salvar conta'));
-    await _tap(tester, findNevTooltip('Fechar'));
+    await _tap(tester, _inActive(findNevTooltip('Fechar')));
     await _tap(tester, find.byKey(const ValueKey('filter-category')));
     await _tap(tester, find.text('Projetos fictícios'));
     expect(find.text('ceu.de.papel'), findsOneWidget);
@@ -579,24 +745,58 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetViewInsets);
       await _launch(tester);
-      final card = find.byKey(const ValueKey('nev-overlay-card'));
+      final card = _inActive(find.byKey(const ValueKey('nev-overlay-card')));
       final blur = find.byKey(const ValueKey('nev-overlay-blur'));
       await tester.tap(find.text('ceu.de.papel'));
       await tester.pump();
+      expect(tester.getRect(card).top, greaterThan(810));
       await tester.pump(const Duration(milliseconds: 16));
       expect(card, findsOneWidget);
       expect(blur, findsOneWidget);
+      final firstCenter = tester.getCenter(card).dy;
+      final route = ModalRoute.of(tester.element(card))!;
+      expect(route.transitionDuration, NevMotion.credentialEntrance);
+      expect(route.reverseTransitionDuration, NevMotion.credentialEntrance);
       final fade = find.ancestor(
         of: card,
         matching: find.byType(FadeTransition),
       );
-      expect(
-        tester.widget<FadeTransition>(fade.first).opacity.value,
-        inExclusiveRange(0, 1),
+      expect(fade, findsNothing);
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(tester.getCenter(card).dy, lessThan(firstCenter));
+      expect(tester.getCenter(card).dy, greaterThan(405));
+      final carousel = tester.widget<AccountCarousel>(
+        find.byType(AccountCarousel),
       );
+      Finder slot(int offset) => find.byKey(
+        ValueKey('carousel-card-${carousel.initialIndex + offset}'),
+      );
+      expect(
+        tester.getCenter(slot(1)).dy,
+        greaterThan(tester.getCenter(card).dy),
+      );
+      final opening = [
+        for (final offset in [-2, -1, 0, 1, 2]) tester.getRect(slot(offset)),
+      ];
       await tester.pumpAndSettle();
-      expect(tester.getCenter(card).dx, closeTo(195, 1));
-      expect(tester.getCenter(card).dy, closeTo(405, 1));
+      final center = tester.getRect(card);
+      expect(center.center.dx, closeTo(195, 1));
+      expect(center.center.dy, closeTo(405, 1));
+      for (final side in [-1, 1]) {
+        expect(
+          tester.getRect(slot(side)).width / center.width,
+          closeTo(NevSize.credentialFirstDepth, .003),
+        );
+        expect(
+          tester.getRect(slot(side * 2)).width / center.width,
+          closeTo(NevSize.credentialSecondDepth, .003),
+        );
+        expect(tester.getRect(slot(side)).bottom, greaterThan(center.bottom));
+        expect(
+          tester.getRect(slot(side * 2)).bottom,
+          greaterThan(tester.getRect(slot(side)).bottom),
+        );
+      }
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 250);
       await tester.pumpAndSettle();
@@ -607,30 +807,102 @@ void main() {
 
       final actions = [
         for (final action in ['delete', 'edit', 'favorite'])
-          tester.getRect(find.byKey(ValueKey('detail-$action'))),
+          tester.getRect(_inActive(find.byKey(ValueKey('detail-$action')))),
       ];
       expect(actions.map((bounds) => bounds.top).toSet(), hasLength(1));
       expect(actions.last.width, closeTo(actions.first.width, .01));
       expect(actions.last.height, actions.first.height);
-      await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
-      expect(findNevTooltip('Favoritar'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('detail-favorite')));
-      expect(findNevTooltip('Favoritado'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('detail-delete')));
+      await _tap(
+        tester,
+        _inActive(find.byKey(const ValueKey('detail-favorite'))),
+      );
+      expect(_inActive(findNevTooltip('Favoritar')), findsOneWidget);
+      await _tap(
+        tester,
+        _inActive(find.byKey(const ValueKey('detail-favorite'))),
+      );
+      expect(_inActive(findNevTooltip('Favoritado')), findsOneWidget);
+      await _tap(
+        tester,
+        _inActive(find.byKey(const ValueKey('detail-delete'))),
+      );
       expect(find.text('Excluir esta conta?'), findsOneWidget);
       expect(blur, findsOneWidget);
       await _tap(tester, find.text('Cancelar'));
 
-      await tester.tap(findNevTooltip('Fechar'));
+      final scrim = find.byKey(const ValueKey('nev-overlay-scrim'));
+      final fullShade = tester.widget<ColoredBox>(scrim).color.a;
+      final close = _inActive(findNevTooltip('Fechar'));
+      final closePosition = tester.getCenter(close);
+      await tester.tap(close);
+      await tester.tapAt(closePosition);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(card, findsOneWidget);
+      expect(_activeDetail(), findsNothing);
+      expect(slot(0), findsOneWidget);
+      await tester.pump(
+        NevMotion.credentialEntrance - const Duration(milliseconds: 126),
+      );
       expect(blur, findsOneWidget);
+      expect(tester.widget<ColoredBox>(scrim).color.a, lessThan(fullShade));
+      for (var offset = -2; offset <= 2; offset++) {
+        final bounds = tester.getRect(slot(offset));
+        final previous = opening[offset + 2];
+        expect(bounds.left, closeTo(previous.left, .1));
+        expect(bounds.top, closeTo(previous.top, .1));
+        expect(bounds.width, closeTo(previous.width, .1));
+        expect(bounds.height, closeTo(previous.height, .1));
+      }
+      await tester.pump(const Duration(milliseconds: 125));
+      for (var offset = -2; offset <= 2; offset++) {
+        expect(tester.getRect(slot(offset)).top, greaterThan(810));
+      }
       await tester.pumpAndSettle();
-      expect(card, findsNothing);
+      expect(slot(0), findsNothing);
       expect(blur, findsNothing);
+      expect(find.text('ceu.de.papel'), findsOneWidget);
     },
   );
+
+  testWidgets('voltar durante a subida encerra a pilha da posição atual', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 810));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester);
+    await tester.tap(find.text('ceu.de.papel'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 105));
+    final carousel = tester.widget<AccountCarousel>(
+      find.byType(AccountCarousel),
+    );
+    final card = find.byKey(ValueKey('carousel-card-${carousel.initialIndex}'));
+    final before = tester.getCenter(card).dy;
+    expect(before, greaterThan(455));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(tester.getCenter(card).dy, closeTo(before, 2));
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+  });
+
+  testWidgets('movimento reduzido apresenta a credencial na posição final', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 810));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _launch(tester);
+    await tester.tap(find.text('ceu.de.papel'));
+    await tester.pump();
+    final card = _inActive(find.byKey(const ValueKey('nev-overlay-card')));
+    expect(tester.getCenter(card).dy, closeTo(405, 1));
+    expect(
+      ModalRoute.of(tester.element(card))!.transitionDuration,
+      Duration.zero,
+    );
+  });
 
   testWidgets('bloqueia durante a abertura sem manter conteúdo protegido', (
     tester,
@@ -640,7 +912,7 @@ void main() {
     await tester.tap(find.text('ceu.de.papel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    expect(find.byType(AccountDetail), findsOneWidget);
+    expect(_activeDetail(), findsOneWidget);
     session.lock();
     await tester.pump();
     expect(find.byType(AccountDetail), findsNothing);
@@ -674,7 +946,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 320);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final action = find.byKey(const ValueKey('detail-delete'));
+      final action = _inActive(find.byKey(const ValueKey('detail-delete')));
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
       expect(action.hitTestable(), findsOneWidget);
@@ -686,6 +958,8 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({
       AppearancePreferences.backdropKey: false,
+      AppearancePreferences.acceptanceKey:
+          '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
     });
     final prefs = AppearancePreferences(
       await SharedPreferences.getInstance(),
@@ -724,6 +998,8 @@ void main() {
     (tester) async {
       SharedPreferences.setMockInitialValues({
         AppearancePreferences.backdropKey: false,
+        AppearancePreferences.acceptanceKey:
+            '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
       });
       final prefs = AppearancePreferences(
         await SharedPreferences.getInstance(),
@@ -905,12 +1181,12 @@ void main() {
       expect(find.text('040400'), findsNothing);
       await _tap(tester, find.text('+5500000000100'));
       expect(find.text('040400'), findsNothing);
-      await _tap(tester, findNevTooltip('Mostrar senha'));
+      await _tap(tester, _inActive(findNevTooltip('Mostrar senha')));
       expect(find.text('040400'), findsOneWidget);
       await _tap(
         tester,
         find.descendant(
-          of: find.byType(AccountDetail),
+          of: _activeDetail(),
           matching: findNevTooltip('Fechar'),
         ),
       );
@@ -951,7 +1227,7 @@ void main() {
     await _tap(tester, find.text('Salvar conta'));
     await _tap(tester, find.byKey(const ValueKey('notice-close')));
     await _tap(tester, find.text('Leituras fictícias'));
-    await _tap(tester, findNevTooltip('Editar'));
+    await _tap(tester, _inActive(findNevTooltip('Editar')));
     await tester.enterText(
       find.byKey(const ValueKey('account-username')),
       'Leituras de teste',
@@ -961,19 +1237,13 @@ void main() {
 
     await _tap(
       tester,
-      find.descendant(
-        of: find.byType(AccountDetail),
-        matching: findNevTooltip('Excluir'),
-      ),
+      find.descendant(of: _activeDetail(), matching: findNevTooltip('Excluir')),
     );
     await _tap(tester, find.text('Cancelar'));
     expect(find.text('Leituras de teste'), findsWidgets);
     await _tap(
       tester,
-      find.descendant(
-        of: find.byType(AccountDetail),
-        matching: findNevTooltip('Excluir'),
-      ),
+      find.descendant(of: _activeDetail(), matching: findNevTooltip('Excluir')),
     );
     await _tap(
       tester,
@@ -1002,24 +1272,64 @@ void main() {
     await _launch(tester);
     await _tap(tester, find.text('ceu.de.papel'));
     expect(find.text('Exemplo!Azul#1'), findsNothing);
-    await _tap(tester, findNevTooltip('Copiar nome de usuário'));
-    await _tap(tester, findNevTooltip('Copiar e-mail'));
-    await _tap(tester, findNevTooltip('Copiar senha'));
+    await _tap(tester, _inActive(findNevTooltip('Copiar nome de usuário')));
+    await _tap(tester, _inActive(findNevTooltip('Copiar e-mail')));
+    await _tap(tester, _inActive(findNevTooltip('Copiar senha')));
     expect(copied, ['ceu.de.papel', 'arte@nebula.example', 'Exemplo!Azul#1']);
-    await _tap(tester, findNevTooltip('Mostrar senha'));
+    await _tap(tester, _inActive(findNevTooltip('Mostrar senha')));
     expect(find.text('Exemplo!Azul#1'), findsOneWidget);
-    await _tap(tester, findNevTooltip('Ocultar senha'));
+    await _tap(tester, _inActive(findNevTooltip('Ocultar senha')));
     expect(find.text('Exemplo!Azul#1'), findsNothing);
-    await _tap(tester, findNevTooltip('Mostrar senha'));
+    await _tap(tester, _inActive(findNevTooltip('Mostrar senha')));
     await _tap(
       tester,
-      find.descendant(
-        of: find.byType(AccountDetail),
-        matching: findNevTooltip('Fechar'),
-      ),
+      find.descendant(of: _activeDetail(), matching: findNevTooltip('Fechar')),
     );
     await _tap(tester, find.text('ceu.de.papel'));
     expect(find.text('Exemplo!Azul#1'), findsNothing);
+  });
+
+  testWidgets('protege copiar e recortar pelo teclado no editor de contas', (
+    tester,
+  ) async {
+    const channel = MethodChannel('br.com.nevkey/clipboard');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final copies = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'copy');
+      copies.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await _launch(tester);
+    await _tap(tester, find.text('ceu.de.papel'));
+    await _tap(tester, _inActive(findNevTooltip('Editar')));
+
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('account-username')),
+      matching: find.byType(EditableText),
+    );
+    await tester.ensureVisible(field);
+    await tester.showKeyboard(field);
+    final editable = tester.state<EditableTextState>(field);
+    final controller = editable.widget.controller;
+    controller.selection = const TextSelection(baseOffset: 0, extentOffset: 3);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(copies, [
+      {'value': 'ceu', 'seconds': 30},
+    ]);
+    expect(controller.text, 'ceu.de.papel');
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyX);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(copies, hasLength(2));
+    expect(controller.text, '.de.papel');
   });
 
   testWidgets(
@@ -1030,15 +1340,15 @@ void main() {
       addTearDown(dispatcher.clearPlatformBrightnessTestValue);
       final feedback = _FeedbackRecorder();
       final controller = await _launch(tester, feedback: feedback);
-      expect(_background(tester), const Color(0xFF071123));
+      expect(_background(tester), NevBrand.premiumBlack);
 
       await _tap(tester, find.text('Configurações'));
       await _tap(tester, find.text('Personalização'));
       for (final (label, background) in [
-        ('Claro', const Color(0xFFF1F6FF)),
-        ('Escuro', const Color(0xFF071123)),
+        ('Claro', NevBrand.polarWhite),
+        ('Escuro', NevBrand.premiumBlack),
         ('AMOLED', Colors.black),
-        ('Sistema', const Color(0xFF071123)),
+        ('Sistema', NevBrand.premiumBlack),
       ]) {
         await _tap(tester, find.text(label).last);
         expect(_background(tester), background);
@@ -1053,10 +1363,12 @@ void main() {
       expect(controller.value.accent, AccentColor.violet);
       await _tap(tester, find.byKey(const ValueKey('accent-selector')));
       await _tap(tester, find.text('Cor personalizada'));
-      await tester.enterText(
-        find.byKey(const ValueKey('accent-hex')),
-        '96550C',
-      );
+      final hex = find.byKey(const ValueKey('accent-hex'));
+      await tester.enterText(hex, 'XYZ');
+      await tester.pumpAndSettle();
+      expect(find.text('Use seis dígitos hexadecimais'), findsOneWidget);
+      expect(controller.value.customAccent, isNull);
+      await tester.enterText(hex, '96550C');
       await _tap(tester, find.text('Aplicar cor'));
       expect(controller.value.customAccent, const Color(0xFF96550C));
       await _tap(tester, find.byKey(const ValueKey('accent-selector')));
@@ -1073,6 +1385,7 @@ void main() {
       final store = await SharedPreferences.getInstance();
       expect(store.getKeys(), {
         AppearancePreferences.backdropKey,
+        AppearancePreferences.acceptanceKey,
         AppearancePreferences.themeKey,
         AppearancePreferences.styleKey,
         AppearancePreferences.accentKey,
@@ -1098,9 +1411,9 @@ void main() {
       await _tap(tester, find.text('Cor do aplicativo'));
       await _tap(tester, find.text('Cor do fundo ambiental'));
       await _tap(tester, findNevTooltip('Menta'));
+      await _tap(tester, find.text('Aplicar cor'));
       expect(preferences.visualOptions.ambientSeed, AccentColor.mint.color);
       expect(preferences.value.accent, AccentColor.blue);
-      await _tap(tester, find.text('Fechar'));
 
       final reopened = AppearancePreferences(
         await SharedPreferences.getInstance(),
@@ -1178,12 +1491,12 @@ void main() {
   ) async {
     await _launch(tester);
     await _tap(tester, find.text('ceu.de.papel'));
-    expect(findNevTooltip('Copiar nome de usuário'), findsOneWidget);
+    expect(_inActive(findNevTooltip('Copiar nome de usuário')), findsOneWidget);
     final session = tester.widget<NevKeyApp>(find.byType(NevKeyApp)).session;
     session.autoLockSeconds = 30;
     session.lifecycle(AppLifecycleState.hidden);
     await tester.pump(const Duration(seconds: 29));
-    expect(findNevTooltip('Copiar nome de usuário'), findsOneWidget);
+    expect(_inActive(findNevTooltip('Copiar nome de usuário')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(findNevTooltip('Copiar nome de usuário'), findsNothing);

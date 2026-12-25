@@ -1,5 +1,55 @@
 # Histórico de alterações
 
+## 1.1.2 · build 20
+
+- Adiciona o link do repositório oficial do NevKey à seção Sobre. O navegador abre somente quando o usuário aciona o link.
+- Prepara a documentação bilíngue, a galeria demonstrativa e os materiais da primeira publicação no GitHub.
+
+## 1.1.1 · build 19
+
+- Corrige os ícones adaptativos Original, Preto e Branco no launcher Android. O monograma mantém suas proporções em uma camada central e o fundo de cada variante preenche toda a máscara do sistema.
+- A escolha do ícone continua vinculada aos mesmos Activity Aliases, preservando a configuração na atualização.
+
+## 1.1.0 · 2026-12-25
+
+- Identidade oficial em três variantes, ícone nativo selecionável e nova abertura geométrica que acompanha a inicialização e respeita o movimento reduzido.
+- Paleta oficial centralizada, com preservação de temas, acentos, ajustes HEX e fundo ambiental.
+- Seção Sobre o NevKey com versão do Android, autoria, crédito ao Streak, documentos locais, licença MIT do código original e avisos de terceiros.
+- Termos e aviso de privacidade apresentados no primeiro acesso e depois da autenticação em instalações existentes. Aceite versionado no aparelho e opção de continuar com acesso ao cofre e aos backups.
+- Atualização ARM64 para instalações já migradas à assinatura definitiva. O esquema do cofre e os mecanismos de autenticação permanecem os mesmos.
+
+## 1.0.0 · build 17 · 24/12/2026
+
+- O APK ARM64 de transição usa a chave definitiva e a linhagem validada. A variante para Android 13 ou posterior preserva o pacote e usa a proteção nativa de receptores não exportados. O Samsung aceitou a atualização do build 16 para o build 17 e o proprietário confirmou a conferência manual. [Validação](docs/VALIDATION.md#transição-para-100-build-17)
+- A compilação release exige o certificado exclusivo do NevKey, verificado pelo SHA-256 público antes de produzir o artefato.
+- O desbloqueio biométrico usa um buffer próprio para a chave devolvida pelo Android, permitindo apagá-lo no encerramento da operação.
+
+- Exportação e importação aceitam somente documentos reconhecidos pelo Android. As operações do seletor usam uma fila separada do SQLite do cofre.
+
+- A saída das credenciais inverte a trajetória da abertura. Os cartões terminam abaixo da tela, com geometria preservada, desfoque sincronizado e interação suspensa.
+- Copiar ou recortar texto no editor de contas usa o clipboard sensível com o mesmo prazo configurado para a cópia no detalhe.
+- Documentos de auditoria, privacidade, ameaças e recuperação, com inventário CycloneDX para ARM64 e critérios de liberação. [Auditoria](docs/SECURITY-AUDIT.md)
+
+## 0.14.0-dev.1 · 2026-12-24
+
+- Pilha de credenciais com escalas visuais de 100%, 95% e 92%, interpoladas nos dois eixos sem alterar as dimensões do layout.
+- Entrada da pilha por baixo em 420 ms, com acomodação amortecida, escalonamento discreto e desfoque sincronizado. A saída mantém o movimento e a duração anteriores.
+- Malha ambiental com menor saturação e intensidade, campos mais difusos e ciclo contínuo mais lento.
+
+## 0.13.0-dev.1 · 2026-12-24
+
+- Credenciais vizinhas completas durante o carrossel, com campos confidenciais ocultos e ações limitadas ao cartão central assentado.
+- Cartões inteiros se deslocam em ambos os eixos e retomam a mola a partir da posição atual, com sobreposição pelo empilhamento.
+- Fundo ambiental distribuído por toda a área do Cofre, com uma passagem de shader, três campos difusos e trajetórias cíclicas.
+
+## 0.12.0-dev.1 · 2026-12-24
+
+- Catálogo com nove novas marcas locais e símbolos de categoria durante o carregamento ou quando a marca estiver indisponível. A busca inicial reutiliza o catálogo e as imagens continuam sob demanda.
+- Carrossel com passagem contínua entre planos, acomodação por mola e prévias públicas durante o gesto. O eixo vertical aceita arraste sobre o conteúdo e oferece controles de rolagem para detalhes longos.
+- Entrada da credencial em 330 ms e fechamento com as regras anteriores. A pintura do painel completo é mantida durante o deslocamento.
+- Seletor visual compartilhado com área cromática, espectro, sugestões e HEX validado. Fundo ambiental da mesma família cromática, com confirmação de cores personalizadas.
+- Placa de contraste no cofre para manter legível a cor de ícone escolhida.
+
 ## 0.11.0-dev.1 · 2026-12-20
 
 - Catálogo offline com 1.000 serviços e 809 logotipos empacotados. Busca por nome, sigla, URL, prefixo e erros curtos, com sugestões para correspondências ambíguas.

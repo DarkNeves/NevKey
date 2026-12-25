@@ -383,12 +383,7 @@ const _expandedBrands = <String, BrandMark>{
     ["C6"],
     assetExtension: null,
   ),
-  "sicredi": BrandMark(
-    0xff176b55,
-    ["sicredi.com.br"],
-    [],
-    assetExtension: null,
-  ),
+  "sicredi": BrandMark(null, ["sicredi.com.br"], [], assetExtension: "svg"),
   "sicoob": BrandMark(0xff176b55, ["sicoob.com.br"], [], assetExtension: null),
   "xpinvestimentos": BrandMark(
     0xff176b55,
@@ -511,7 +506,7 @@ const _expandedBrands = <String, BrandMark>{
   "headspace": BrandMark(0xfff47d31, ["headspace.com"], []),
   "alltrails": BrandMark(0xff142800, ["alltrails.com"], []),
   "komoot": BrandMark(0xff6aa127, ["komoot.com"], []),
-  "claro": BrandMark(0xffc52c35, ["claro.com.br"], [], assetExtension: null),
+  "claro": BrandMark(null, ["claro.com.br"], [], assetExtension: "svg"),
   "tim": BrandMark(0xff266470, ["tim.com.br"], [], assetExtension: null),
   "oi": BrandMark(0xff266470, ["oi.com.br"], [], assetExtension: null),
   "verizon": BrandMark(0xffcd040b, ["verizon.com"], []),

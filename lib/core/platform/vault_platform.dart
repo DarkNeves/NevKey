@@ -58,8 +58,14 @@ class AndroidVaultPlatform implements VaultStore, VaultDevice {
   Future<Uint8List> wrapWithBiometrics(Uint8List key) async =>
       (await _channel.invokeMethod<Uint8List>('biometricWrap', key))!;
   @override
-  Future<Uint8List> unwrapWithBiometrics(Uint8List envelope) async =>
-      (await _channel.invokeMethod<Uint8List>('biometricUnwrap', envelope))!;
+  Future<Uint8List> unwrapWithBiometrics(Uint8List envelope) async {
+    final key = await _channel.invokeMethod<Uint8List>(
+      'biometricUnwrap',
+      envelope,
+    );
+    return Uint8List.fromList(key!);
+  }
+
   @override
   Future<void> deleteBiometricKey() => _channel.invokeMethod('biometricDelete');
   @override

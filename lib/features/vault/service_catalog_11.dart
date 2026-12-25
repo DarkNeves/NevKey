@@ -747,10 +747,10 @@ const _additionalServices = [
 
 const _additionalMarks = <String, BrandMark>{
   "senac": BrandMark(
-    0xff335c99,
+    null,
     ["senac.br", "rr.senac.br"],
     ["Serviço Nacional de Aprendizagem Comercial", "Senac RR", "Senac Roraima"],
-    assetExtension: null,
+    assetExtension: "svg",
   ),
   "senai": BrandMark(
     0xff335c99,
@@ -783,10 +783,10 @@ const _additionalMarks = <String, BrandMark>{
     assetExtension: null,
   ),
   "pluxee": BrandMark(
-    0xff23664d,
+    null,
     ["pluxee.com.br", "pluxee.com"],
     ["Sodexo Benefícios", "Pluxee Brasil"],
-    assetExtension: null,
+    assetExtension: "svg",
   ),
   "vrbeneficios": BrandMark(
     0xff23664d,
@@ -1208,10 +1208,10 @@ const _additionalMarks = <String, BrandMark>{
     assetExtension: null,
   ),
   "amil": BrandMark(
-    0xff60547c,
+    null,
     ["amil.com.br"],
     ["Amil Saúde"],
-    assetExtension: null,
+    assetExtension: "svg",
   ),
   "dasa": BrandMark(
     0xff60547c,
@@ -1226,10 +1226,10 @@ const _additionalMarks = <String, BrandMark>{
     assetExtension: null,
   ),
   "drogasil": BrandMark(
-    0xff60547c,
+    null,
     ["drogasil.com.br"],
     ["Farmácia Drogasil"],
-    assetExtension: null,
+    assetExtension: "png",
   ),
   "drogaraia": BrandMark(
     0xff60547c,
@@ -1280,23 +1280,13 @@ const _additionalMarks = <String, BrandMark>{
     ["Meu Carrefour"],
     assetExtension: null,
   ),
-  "assai": BrandMark(
-    0xff60547c,
-    ["assai.com.br"],
-    ["Assaí"],
-    assetExtension: null,
-  ),
-  "atacadao": BrandMark(
-    0xff60547c,
-    ["atacadao.com.br"],
-    [],
-    assetExtension: null,
-  ),
+  "assai": BrandMark(null, ["assai.com.br"], ["Assaí"], assetExtension: "svg"),
+  "atacadao": BrandMark(null, ["atacadao.com.br"], [], assetExtension: "svg"),
   "pontofrio": BrandMark(
-    0xff60547c,
+    null,
     ["pontofrio.com.br"],
     ["Ponto Frio"],
-    assetExtension: null,
+    assetExtension: "svg",
   ),
   "madeiramadeira": BrandMark(
     0xff60547c,

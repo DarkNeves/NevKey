@@ -57,6 +57,16 @@ class _CardColorPickerState extends State<CardColorPicker> {
   _Target _target = _Target.surface;
   bool _editEnd = false;
   bool _showEditor = false;
+  bool _validColor = true;
+  final _previewRevision = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _previewRevision.dispose();
+    super.dispose();
+  }
+
+  void _validateColor(bool valid) => setState(() => _validColor = valid);
 
   @override
   void initState() {
@@ -74,7 +84,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
   AccountCardColor _solid(int value) =>
       (primary: value, middle: null, end: null);
 
-  void _surfaceColor(Color value) => setState(() {
+  void _surfaceColor(Color value) {
     final previous = _selection!;
     final primary = _editEnd ? previous.primary : _rgb(value);
     final end = _editEnd ? _rgb(value) : previous.end;
@@ -85,7 +95,8 @@ class _CardColorPickerState extends State<CardColorPicker> {
           : _rgb(Color.lerp(accountInk(primary), accountInk(end), .5)!),
       end: end,
     );
-  });
+    _previewRevision.value++;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,21 +110,13 @@ class _CardColorPickerState extends State<CardColorPicker> {
       AccountLogoSource.catalog => widget.appearance.logo.catalogId,
       _ => null,
     };
-    final preview = ServiceAppearance(
-      website: widget.appearance.website,
-      logo: widget.appearance.logo,
-      cardColor: _selection,
-      iconColor: _icon,
-      detailColor: _detail,
-      textColor: _text,
-    );
-    final base =
-        customCredentialPalette(_selection) ??
+    final fallback =
         (context.visual.serviceColors
             ? _sampled ?? catalogCredentialPalette(resolved)
             : null) ??
         NevCredentialPalette.fromSeed(context.visual.seed);
-    final tones = applyCredentialInks(base, preview);
+    NevCredentialPalette base() =>
+        customCredentialPalette(_selection) ?? fallback;
     final targets = {
       _Target.surface: strings.stageColorSurface,
       _Target.icon: strings.stageColorIcon,
@@ -125,45 +128,64 @@ class _CardColorPickerState extends State<CardColorPicker> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
         children: [
-          NevCredentialSurface(
-            palette: tones,
-            child: Padding(
-              padding: const EdgeInsets.all(NevSpace.md),
-              child: Row(
-                spacing: NevSpace.md,
+          ListenableBuilder(
+            listenable: _previewRevision,
+            builder: (context, _) {
+              final preview = ServiceAppearance(
+                website: widget.appearance.website,
+                logo: widget.appearance.logo,
+                cardColor: _selection,
+                iconColor: _icon,
+                detailColor: _detail,
+                textColor: _text,
+              );
+              final tones = applyCredentialInks(base(), preview);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ServiceBadge(
-                    category: widget.category,
-                    serviceId: widget.serviceId,
-                    serviceName: widget.service,
-                    appearance: preview,
-                    size: NevSize.action,
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.service.isEmpty
-                          ? strings.carouselAccount
-                          : widget.service,
-                      style: context.type.titleMedium?.copyWith(
-                        color: tones.foreground,
+                  NevCredentialSurface(
+                    palette: tones,
+                    child: Padding(
+                      padding: const EdgeInsets.all(NevSpace.md),
+                      child: Row(
+                        spacing: NevSpace.md,
+                        children: [
+                          ServiceBadge(
+                            category: widget.category,
+                            serviceId: widget.serviceId,
+                            serviceName: widget.service,
+                            appearance: preview,
+                            size: NevSize.action,
+                          ),
+                          Expanded(
+                            child: Text(
+                              widget.service.isEmpty
+                                  ? strings.carouselAccount
+                                  : widget.service,
+                              style: context.type.titleMedium?.copyWith(
+                                color: tones.foreground,
+                              ),
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: NevIcon(NevIcons.copy, color: tones.details),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  ExcludeSemantics(
-                    child: NevIcon(NevIcons.copy, color: tones.details),
-                  ),
+                  if (tones.hasLowTextContrast(context.visual.vividGradient))
+                    Padding(
+                      padding: const EdgeInsets.only(top: NevSpace.xs),
+                      child: Text(
+                        strings.stageColorContrast,
+                        style: context.type.bodySmall,
+                      ),
+                    ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
-          if (tones.hasLowTextContrast(context.visual.vividGradient))
-            Padding(
-              padding: const EdgeInsets.only(top: NevSpace.xs),
-              child: Text(
-                strings.stageColorContrast,
-                style: context.type.bodySmall,
-              ),
-            ),
           const SizedBox(height: NevSpace.md),
           NevSelector(
             label: strings.cardColor,
@@ -180,14 +202,19 @@ class _CardColorPickerState extends State<CardColorPicker> {
                     (value: option.key, label: option.value),
                 ],
               );
-              if (mounted && target != null) setState(() => _target = target);
+              if (mounted && target != null && target != _target) {
+                setState(() {
+                  _target = target;
+                  _validColor = true;
+                });
+              }
             },
           ),
           const SizedBox(height: NevSpace.sm),
           if (_target == _Target.surface)
             ..._surfaceOptions(strings)
           else
-            ..._inkOptions(strings, base),
+            ..._inkOptions(strings, base()),
         ],
       ),
       actions: NevActionStrip(
@@ -201,12 +228,14 @@ class _CardColorPickerState extends State<CardColorPicker> {
             label: strings.confirmChoice,
             compact: true,
             tone: NevActionTone.accent,
-            onTap: () => Navigator.pop<CardColorSelection>(context, (
-              color: _selection,
-              icon: _icon,
-              detail: _detail,
-              text: _text,
-            )),
+            onTap: !_validColor
+                ? null
+                : () => Navigator.pop<CardColorSelection>(context, (
+                    color: _selection,
+                    icon: _icon,
+                    detail: _detail,
+                    text: _text,
+                  )),
           ),
         ],
       ),
@@ -268,6 +297,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
                 if (mode == option.key) return;
                 setState(() {
                   _showEditor = false;
+                  _validColor = true;
                   _editEnd = false;
                   _selection = switch (option.key) {
                     _Surface.automatic => null,
@@ -281,21 +311,26 @@ class _CardColorPickerState extends State<CardColorPicker> {
       ),
       if (color != null) ...[
         const SizedBox(height: NevSpace.sm),
-        NevColorGrid(
-          swatches: [
-            for (final (label, option) in options)
-              NevColorSwatch(
-                label: label,
-                selected: color == option,
-                colors: [
-                  accountInk(option.primary)!,
-                  if (option.middle case final middle?) accountInk(middle)!,
-                  if (option.end case final end?) accountInk(end)!,
-                ],
-                onTap: () => setState(() => _selection = option),
-              ),
-          ],
-        ),
+        if (!_showEditor)
+          NevColorGrid(
+            swatches: [
+              for (final (label, option) in options)
+                NevColorSwatch(
+                  label: label,
+                  selected: color == option,
+                  colors: [
+                    accountInk(option.primary)!,
+                    if (option.middle case final middle?) accountInk(middle)!,
+                    if (option.end case final end?) accountInk(end)!,
+                  ],
+                  onTap: () => setState(() {
+                    _selection = option;
+                    _showEditor = false;
+                    _validColor = true;
+                  }),
+                ),
+            ],
+          ),
         if (color.end != null)
           NevActionStrip(
             actions: [
@@ -304,7 +339,8 @@ class _CardColorPickerState extends State<CardColorPicker> {
                 compact: true,
                 selected: _showEditor && !_editEnd,
                 onTap: () => setState(() {
-                  _showEditor = true;
+                  _validColor = true;
+                  _showEditor = !_showEditor || _editEnd;
                   _editEnd = false;
                 }),
               ),
@@ -313,7 +349,8 @@ class _CardColorPickerState extends State<CardColorPicker> {
                 compact: true,
                 selected: _showEditor && _editEnd,
                 onTap: () => setState(() {
-                  _showEditor = true;
+                  _validColor = true;
+                  _showEditor = !_showEditor || !_editEnd;
                   _editEnd = true;
                 }),
               ),
@@ -324,7 +361,10 @@ class _CardColorPickerState extends State<CardColorPicker> {
             label: strings.stageColorCustom,
             compact: true,
             selected: _showEditor,
-            onTap: () => setState(() => _showEditor = !_showEditor),
+            onTap: () => setState(() {
+              _showEditor = !_showEditor;
+              _validColor = true;
+            }),
           ),
         if (_showEditor) ...[
           const SizedBox(height: NevSpace.sm),
@@ -332,6 +372,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
             key: ValueKey(_editEnd),
             value: accountInk(_editEnd ? color.end : color.primary)!,
             onChanged: _surfaceColor,
+            onValidityChanged: _validateColor,
           ),
         ],
       ],
@@ -360,7 +401,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
       if (_target == _Target.text) _Ink.black: strings.stageColorBlack,
       _Ink.custom: strings.stageColorCustom,
     };
-    void setInk(int? value) => setState(() {
+    void setInk(int? value) {
       switch (_target) {
         case _Target.icon:
           _icon = value;
@@ -371,7 +412,9 @@ class _CardColorPickerState extends State<CardColorPicker> {
         case _Target.surface:
           break;
       }
-    });
+      _previewRevision.value++;
+    }
+
     return [
       Wrap(
         spacing: NevSpace.sm,
@@ -384,21 +427,25 @@ class _CardColorPickerState extends State<CardColorPicker> {
               inline: true,
               selected: option.key == mode,
               onTap: () {
+                if (option.key == mode) return;
+                _validColor = true;
                 if (_target == _Target.text) {
                   _customText = option.key == _Ink.custom;
                 }
-                setInk(switch (option.key) {
-                  _Ink.automatic => null,
-                  _Ink.white => 0xffffff,
-                  _Ink.black => 0,
-                  _Ink.custom =>
-                    active ??
-                        _rgb(
-                          _target == _Target.detail
-                              ? base.details
-                              : base.foreground,
-                        ),
-                });
+                setState(
+                  () => setInk(switch (option.key) {
+                    _Ink.automatic => null,
+                    _Ink.white => 0xffffff,
+                    _Ink.black => 0,
+                    _Ink.custom =>
+                      active ??
+                          _rgb(
+                            _target == _Target.detail
+                                ? base.details
+                                : base.foreground,
+                          ),
+                  }),
+                );
               },
             ),
         ],
@@ -409,6 +456,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
           key: ValueKey(_target),
           value: accountInk(active)!,
           onChanged: (value) => setInk(_rgb(value)),
+          onValidityChanged: _validateColor,
         ),
       ],
     ];

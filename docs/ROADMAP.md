@@ -24,7 +24,6 @@ Entrada vetorial, acesso rápido no Cofre, configurações agrupadas, cartões c
 
 Composição dos fluxos em torno de superfícies neutras, campos e ações compartilhados, navegação sem reinício da animação do conteúdo e adaptação às restrições do Android. [Design system](DESIGN_SYSTEM.md) · [Validação](VALIDATION.md)
 
-## Próxima revisão · Qualidade e evolução
+## 1.0.0 · Manutenção
 
-- Completar as verificações físicas que exigem o proprietário do aparelho e realizar auditoria independente de segurança.
-- Avaliar preenchimento automático, anexos e formatos adicionais depois da revisão de segurança.
+A transição para a assinatura definitiva foi concluída no build 17, após atualização e confirmação do proprietário. O projeto entra em manutenção, com foco em correções de segurança, estabilidade e compatibilidade. A auditoria independente e as verificações complementares registradas permanecem itens de manutenção. [Validação](VALIDATION.md#transição-para-100-build-17) · [Auditoria](SECURITY-AUDIT.md)

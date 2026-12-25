@@ -166,6 +166,14 @@ abstract final class ServiceCatalog {
     ..._additionalServices,
   ];
   static List<CatalogService> get all => _all;
+
+  static AccountCategory? categoryForId(String? id) => _byId[id]?.category;
+
+  static String? assetFor(String? id) {
+    final extension = _logos[id]?.assetExtension;
+    return extension == null ? null : 'assets/brands/$id.$extension';
+  }
+
   static final _expansionById = {
     for (final service in [..._expandedServices, ..._additionalServices])
       service.id: service,
@@ -605,8 +613,9 @@ abstract final class ServiceCatalog {
     }.take(5).toList();
   }
 
-  static Iterable<CatalogService> search(String query) {
+  static List<CatalogService> search(String query) {
     final term = normalizeVaultQuery(query);
+    if (term.isEmpty) return _all;
     final identified = identify(name: query);
     return [
       ?identified,

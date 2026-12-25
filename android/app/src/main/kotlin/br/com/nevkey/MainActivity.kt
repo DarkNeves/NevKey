@@ -31,6 +31,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        val identity = AppIdentity(this)
+        MethodChannel(messenger, "br.com.nevkey/identity").setMethodCallHandler(identity::handle)
         bridge = VaultBridge(this).also { vault ->
             MethodChannel(messenger, "br.com.nevkey/vault").setMethodCallHandler(vault::handle)
         }

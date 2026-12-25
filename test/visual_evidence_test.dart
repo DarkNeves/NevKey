@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/app/nevkey_app.dart';
+import 'package:nevkey/core/design_system/nev_brand.dart';
+import 'package:nevkey/core/design_system/nev_brand_mark.dart';
 import 'package:nevkey/core/platform/native_feedback.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/settings/appearance_preferences.dart';
@@ -20,6 +22,9 @@ import 'support/tooltips.dart';
 void main() {
   final output = Platform.environment['NEVKEY_VISUAL_EVIDENCE'];
   if (output == null) return;
+  final publication =
+      Platform.environment['NEVKEY_PUBLICATION_EVIDENCE'] == '1';
+  final identity = Platform.environment['NEVKEY_IDENTITY_EVIDENCE'] == '1';
   final refinement = Platform.environment['NEVKEY_REFINEMENT_EVIDENCE'] == '1';
 
   testWidgets('registra a interface com um cofre fictício em memória', (
@@ -40,7 +45,13 @@ void main() {
         ? Future.value(ByteData.sublistView(monoFont.readAsBytesSync()))
         : rootBundle.load('assets/fonts/Manrope-Variable.ttf');
     await (FontLoader('monospace')..addFont(monoData)).load();
-    SharedPreferences.setMockInitialValues({'appearance.theme': 'light'});
+    SharedPreferences.setMockInitialValues({
+      AppearancePreferences.themeKey: 'light',
+      AppearancePreferences.backdropKey: !identity,
+      if (!identity)
+        AppearancePreferences.acceptanceKey:
+            '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
+    });
     final preferences = AppearancePreferences(
       await SharedPreferences.getInstance(),
       feedback: const FlutterNativeFeedback(),
@@ -62,8 +73,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> capture(String name) async {
-      await tester.pumpAndSettle();
+    Future<void> capture(String name, {bool settle = true}) async {
+      if (settle) await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final renderer =
           boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -88,11 +99,125 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await launch();
-    await capture('primeiro-acesso');
+    if (identity || publication) {
+      const bridge = MethodChannel('br.com.nevkey/identity');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        bridge,
+        (call) async => switch (call.method) {
+          'version' => publication ? '1.1.2+20' : '1.1.0+18',
+          'getIcon' => 'original',
+          _ => null,
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          bridge,
+          null,
+        ),
+      );
+    }
+
+    if (identity) {
+      session.configured = false;
+      await launch();
+      final brandContext = tester.element(find.byType(NevBrandMark));
+      await tester.runAsync(() async {
+        await Future.wait([
+          for (final icon in NevAppIcon.values)
+            precacheImage(AssetImage(icon.asset), brandContext),
+        ]);
+      });
+      await tester.pumpAndSettle();
+      await capture('primeiro-acesso-termos');
+      await tap(find.text('Li e aceito os Termos de Uso'));
+      await capture('primeiro-acesso-senha');
+      session.configured = true;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await launch();
+      await capture('desbloqueio');
+      await preferences.setTheme(AppearanceTheme.amoled);
+      await capture('desbloqueio-amoled');
+      await preferences.setTheme(AppearanceTheme.light);
+      session.controller = VaultController(sampleVaultAccounts(), (_) async {});
+      await tester.pumpWidget(const SizedBox.shrink());
+      await launch();
+      await tap(find.byKey(const ValueKey('dock-destination-2')));
+      await tap(find.text('Sobre o NevKey'));
+      await capture('sobre-nevkey');
+      await tap(findNevTooltip('Voltar'));
+      await tap(find.text('Personalização'));
+      await tap(find.text('Ícone do aplicativo'));
+      await capture('seletor-icone');
+
+      // Reuse the shipped widget and assets away from the startup clock.
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: MaterialApp(
+            home: ColoredBox(
+              color: NevBrand.nightBlue,
+              child: Center(
+                child: Builder(
+                  builder: (context) => const SizedBox.square(
+                    dimension: 192,
+                    child: NevBrandMark(dimension: 192),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        final context = tester.element(find.byType(NevBrandMark));
+        await Future.wait([
+          precacheImage(AssetImage(NevAppIcon.original.asset), context),
+          precacheImage(
+            const AssetImage('assets/identity/opening_mark.png'),
+            context,
+          ),
+        ]);
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: const MaterialApp(
+            home: ColoredBox(
+              color: NevBrand.nightBlue,
+              child: Center(
+                child: NevBrandMark(
+                  key: ValueKey('entrance-preview'),
+                  dimension: 192,
+                  animateOnMount: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var frame = 0; frame <= 14; frame++) {
+        if (frame > 0) await tester.pump(const Duration(milliseconds: 32));
+        await capture('abertura-$frame', settle: false);
+      }
+      return;
+    }
+
+    if (!publication) {
+      await launch();
+      await capture('primeiro-acesso');
+    }
     session.configured = true;
     await tester.pumpWidget(const SizedBox.shrink());
     await launch();
+    if (publication) {
+      final brandContext = tester.element(find.byType(NevBrandMark));
+      await tester.runAsync(() async {
+        await Future.wait([
+          for (final icon in NevAppIcon.values)
+            precacheImage(AssetImage(icon.asset), brandContext),
+        ]);
+      });
+    }
     await capture('desbloqueio');
     await tap(find.text('Inserir senha mestra'));
     await capture('desbloqueio-senha');
@@ -100,6 +225,12 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await launch();
     await capture('cofre');
+    if (publication) {
+      await preferences.setTheme(AppearanceTheme.dark);
+      await capture('cofre-escuro');
+      await preferences.setTheme(AppearanceTheme.light);
+      await tester.pumpAndSettle();
+    }
     if (refinement) {
       final vault = session.controller!;
       final accounts = sampleVaultAccounts();
@@ -129,6 +260,33 @@ void main() {
     final carousel = find.byKey(const ValueKey('account-carousel'));
     await tester.drag(carousel, const Offset(-240, 0));
     await capture('carrossel-segunda-conta');
+    if (publication) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(findNevTooltip('Adicionar conta'));
+      await capture('catalogo');
+      await tap(find.text('Serviço personalizado'));
+      await capture('cadastro');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      if (find.text('Escolher serviço').evaluate().isNotEmpty) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      await tap(find.byKey(const ValueKey('dock-destination-1')));
+      expect(find.text('Gerador de senhas'), findsOneWidget);
+      await capture('gerador');
+      await tap(find.byKey(const ValueKey('dock-destination-2')));
+      await capture('configuracoes');
+      await tap(find.text('Personalização'));
+      await capture('personalizacao');
+      await tap(find.text('Ícone do aplicativo'));
+      await capture('seletor-icone');
+      await tap(find.text('Cancelar'));
+      await tap(find.byKey(const ValueKey('accent-selector')));
+      await capture('paleta');
+      return;
+    }
     await tester.drag(carousel, const Offset(240, 0));
     await tester.pumpAndSettle();
     await tap(find.byKey(const ValueKey('detail-delete')));

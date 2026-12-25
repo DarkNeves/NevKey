@@ -16,6 +16,8 @@ import '../../l10n/generated/app_localizations.dart';
 import 'accent_picker.dart';
 import 'appearance_preferences.dart';
 import 'security_screen.dart';
+import 'institution_screen.dart';
+import 'launcher_icon_selector.dart';
 import '../vault/logo_discovery.dart';
 import '../vault/vault_layout.dart';
 import '../vault/category_editor.dart';
@@ -90,7 +92,10 @@ class SettingsScreen extends StatelessWidget {
                 icon: NevIcons.info,
                 title: strings.settingsAbout,
                 subtitle: strings.settingsAboutBody,
-                open: () => pushNevKeyPage<void>(context, const _AboutPage()),
+                open: () => pushNevKeyPage<void>(
+                  context,
+                  InstitutionAbout(preferences: preferences),
+                ),
               ),
             ],
           ),
@@ -132,6 +137,8 @@ class _AppearancePage extends StatelessWidget {
   ) async {
     final choice = await showNevOverlay<AccentSelection>(
       context,
+      sheet: true,
+      sheetFraction: .88,
       builder: (_) => AccentPicker(appearance: appearance),
     );
     if (choice == null) return;
@@ -167,6 +174,8 @@ class _AppearancePage extends StatelessWidget {
       title: strings.settingsPersonalize,
       child: ScreenBody(
         children: [
+          const LauncherIconSelector(),
+          const SizedBox(height: NevSpace.section),
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -283,10 +292,15 @@ class _AppearancePage extends StatelessWidget {
                 ),
                 NevSelector(
                   label: strings.ambientColor,
-                  value: switch (preferences.ambientColor) {
-                    final AccentColor accent => accentName(strings, accent),
-                    null => strings.useAppColor,
-                  },
+                  value: preferences.ambientCustomColor != null
+                      ? strings.colorCustom
+                      : switch (preferences.ambientColor) {
+                          final AccentColor accent => accentName(
+                            strings,
+                            accent,
+                          ),
+                          null => strings.useAppColor,
+                        },
                   onTap: () => showNevOverlay<void>(
                     context,
                     sheet: true,
@@ -416,62 +430,118 @@ class _UsagePage extends StatelessWidget {
   }
 }
 
-class _AmbientPicker extends StatelessWidget {
+class _AmbientPicker extends StatefulWidget {
   const _AmbientPicker(this.preferences);
 
   final AppearancePreferences preferences;
 
   @override
+  State<_AmbientPicker> createState() => _AmbientPickerState();
+}
+
+class _AmbientPickerState extends State<_AmbientPicker> {
+  late AccentColor? _preset = widget.preferences.ambientColor;
+  late Color? _custom = widget.preferences.ambientCustomColor;
+  late final _previewColor = ValueNotifier(_custom ?? _preset?.color);
+  bool _valid = true;
+
+  @override
+  void dispose() {
+    _previewColor.dispose();
+    super.dispose();
+  }
+
+  void _choose(AccentColor? value) => setState(() {
+    _previewColor.value = value?.color;
+    _preset = value;
+    _custom = null;
+    _valid = true;
+  });
+
+  @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: preferences,
-      builder: (context, _) {
-        final selected = preferences.ambientColor;
-        return NevSheetPage(
-          title: strings.ambientColor,
-          body: ListView(
-            padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(context.tokens.radius),
-                child: SizedBox(
-                  height: 102,
-                  child: NevVaultBackdrop(
-                    preview: true,
-                    previewSeed: selected?.color,
-                  ),
-                ),
+    final color = _custom ?? _preset?.color;
+    return NevSheetPage(
+      title: strings.ambientColor,
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(context.tokens.radius),
+            child: SizedBox(
+              height: 102,
+              child: ValueListenableBuilder(
+                valueListenable: _previewColor,
+                builder: (_, preview, _) =>
+                    NevVaultBackdrop(preview: true, previewSeed: preview),
               ),
-              const SizedBox(height: NevSpace.sm),
-              NevAction(
-                label: strings.useAppColor,
-                selected: selected == null,
-                onTap: () => preferences.setAmbientColor(null),
-              ),
-              const SizedBox(height: NevSpace.sm),
-              Wrap(
-                spacing: NevSpace.xs,
-                runSpacing: NevSpace.xs,
-                children: [
-                  for (final accent in AccentColor.values)
-                    NevColorSwatch(
-                      label: accentName(strings, accent),
-                      colors: [accent.color],
-                      selected: selected == accent,
-                      onTap: () => preferences.setAmbientColor(accent),
-                    ),
-                ],
-              ),
-            ],
+            ),
           ),
-          actions: NevAction(
-            label: strings.close,
-            tone: NevActionTone.accent,
+          const SizedBox(height: NevSpace.sm),
+          NevAction(
+            label: strings.useAppColor,
+            selected: color == null,
+            onTap: () => _choose(null),
+          ),
+          NevAction(
+            label: strings.colorCustom,
+            selected: _custom != null,
+            onTap: () => setState(() {
+              _custom ??= color ?? context.visual.seed;
+              _previewColor.value = _custom;
+              _preset = null;
+            }),
+          ),
+          const SizedBox(height: NevSpace.sm),
+          if (_custom case final custom?)
+            NevColorEditor(
+              value: custom,
+              onChanged: (value) {
+                _custom = value;
+                _previewColor.value = value;
+              },
+              onValidityChanged: (valid) => setState(() => _valid = valid),
+            )
+          else
+            NevColorGrid(
+              swatches: [
+                for (final accent in AccentColor.values)
+                  NevColorSwatch(
+                    label: accentName(strings, accent),
+                    colors: [accent.color],
+                    selected: _preset == accent,
+                    onTap: () => _choose(accent),
+                  ),
+              ],
+            ),
+        ],
+      ),
+      actions: NevActionStrip(
+        actions: [
+          NevAction(
+            label: strings.cancel,
+            compact: true,
             onTap: () => Navigator.pop(context),
           ),
-        );
-      },
+          NevAction(
+            label: strings.applyColor,
+            compact: true,
+            tone: NevActionTone.accent,
+            onTap: !_valid
+                ? null
+                : () async {
+                    final preferences = widget.preferences;
+                    if (_custom case final custom?) {
+                      await preferences.setCustomAmbientColor(custom);
+                    } else {
+                      await preferences.setAmbientColor(_preset);
+                    }
+                    if (context.mounted) Navigator.pop(context);
+                  },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -515,36 +585,6 @@ class _ServicesPage extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AboutPage extends StatelessWidget {
-  const _AboutPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    return FeaturePage(
-      title: strings.settingsAbout,
-      child: ScreenBody(
-        children: [
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: NevSpace.md,
-              children: [
-                Text(strings.appVersion, style: context.type.titleMedium),
-                const Text('0.8.0-dev.1+10'),
-                Text(strings.privacyLabel, style: context.type.titleMedium),
-                Text(strings.privacySummary),
-                Text(strings.licenseLabel, style: context.type.titleMedium),
-                Text(strings.licensesSummary),
-              ],
             ),
           ),
         ],

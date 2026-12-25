@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'appearance.dart';
+import 'nev_brand.dart';
 
 abstract final class NevSpace {
   static const xs = 4.0;
@@ -20,6 +23,10 @@ abstract final class NevSize {
   static const double credentialHeight = 420;
   static const double credentialCompactHeight = 368;
   static const double credentialAssist = 32;
+  static const double credentialFirstDepth = .95;
+  static const double credentialSecondDepth = .92;
+  static const double credentialDepthPeek = 8;
+  static const double colorPlane = 144;
   static const double edgeFade = 42;
   static const double serviceSheetFraction = .88;
   static const iconSmall = 16.0;
@@ -50,16 +57,33 @@ abstract final class NevSize {
 }
 
 abstract final class NevMotion {
+  static const brandEntrance = Duration(milliseconds: 420);
   static const feedback = Duration(milliseconds: 110);
   static const themeChange = Duration(milliseconds: 200);
   static const resultNotice = Duration(seconds: 3);
-  static const ambientCycle = Duration(seconds: 49);
+  static const ambientCycle = Duration(seconds: 83);
   static const ambientFrame = Duration(milliseconds: 42);
+  static const credentialEntrance = Duration(milliseconds: 420);
+  static const credentialLift = _DampedLift();
+  static const credentialLiftLag = .027;
+  static const backdropColorChange = Duration(milliseconds: 240);
   static const pageOrigin = Offset(.018, .008);
   static const pageForward = Offset(.09, 0);
   static const pageUnder = Offset(-.032, 0);
   static const overlayOrigin = Offset(0, .022);
-  static const carouselSpring = (mass: 1.0, stiffness: 385.0, damping: 39.0);
+  static const carouselSpring = (mass: 1.0, stiffness: 285.0, damping: 34.0);
+}
+
+class _DampedLift extends Curve {
+  const _DampedLift();
+
+  @override
+  double transformInternal(double t) {
+    // A critically damped arrival with nonzero launch speed.
+    double response(double time) =>
+        1 - (1 + 3.6 * time) * math.exp(-7.8 * time);
+    return response(t) / response(1);
+  }
 }
 
 @immutable
@@ -222,15 +246,15 @@ abstract final class NevKeyTheme {
     final surface = amoled
         ? Colors.black
         : dark
-        ? const Color(0xFF071123)
-        : const Color(0xFFF1F6FF);
+        ? NevBrand.premiumBlack
+        : NevBrand.polarWhite;
     final panel = amoled
         ? const Color(0xFF10151E)
         : dark
-        ? const Color(0xFF151E2D)
-        : const Color(0xFFFDFEFF);
+        ? NevBrand.nightBlue
+        : NevBrand.white;
     final line = Color.lerp(
-      dark ? const Color(0xFF334050) : const Color(0xFFD8E1ED),
+      dark ? const Color(0xFF334050) : NevBrand.blueGray,
       seed,
       .035,
     )!;
@@ -257,8 +281,8 @@ abstract final class NevKeyTheme {
       curve: curve,
       line: line,
       panel: panel,
-      hero: const Color(0xFF0A182B),
-      heroEnd: Color.lerp(const Color(0xFF314D78), highlight, .4)!,
+      hero: NevBrand.nightBlue,
+      heroEnd: NevBrand.deepBlue,
       glow: highlight.withValues(alpha: strength * (amoled ? .35 : 1)),
       glass: Color.lerp(
         panel,

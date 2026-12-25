@@ -1,5 +1,3 @@
-import '../../core/design_system/nev_interaction.dart';
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,10 +7,12 @@ import '../../core/design_system/nevkey_theme.dart';
 import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_choice.dart';
 import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/surfaces.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../generator/password_generator.dart';
+import 'account_selection.dart';
 import 'card_color_picker.dart';
 import 'custom_field_editor.dart';
 import 'service_appearance.dart';
@@ -35,11 +35,13 @@ class AccountEditor extends StatefulWidget {
     required this.persist,
     required this.controller,
     required this.cachedLogo,
+    required this.clipboardSeconds,
     required this.onFeedback,
   });
 
   final VaultAccount? initial;
   final VaultController controller;
+  final int clipboardSeconds;
   final ServiceSelection? selection;
   final Future<void> Function(
     AccountFields fields,
@@ -417,222 +419,230 @@ class _AccountEditorState extends State<AccountEditor> {
         tone: NevActionTone.accent,
         label: _saving ? strings.vaultBusy : strings.saveAccount,
       ),
-      child: Form(
-        key: _form,
-        child: ScreenBody(
-          children: [
-            NevFormSections(
-              children: [
-                if (_id == null)
-                  TextFormField(
-                    contextMenuBuilder: nevTextMenu,
-                    controller: _service,
-                    key: const ValueKey('account-service'),
-                    maxLength: 512,
-                    enableIMEPersonalizedLearning: false,
-                    decoration: InputDecoration(
-                      labelText: strings.service,
-                      counterText: '',
-                    ),
-                    validator: (value) => (value ?? '').trim().isEmpty
-                        ? strings.serviceRequired
-                        : null,
-                  )
-                else
-                  Row(
-                    children: [
-                      ServiceBadge(
-                        category: _category,
-                        serviceId: _id,
-                        serviceName: _service.text,
-                        appearance: ServiceAppearance(
-                          cardColor: _cardColor,
-                          iconColor: _iconColor,
-                          detailColor: _detailColor,
-                          textColor: _textColor,
-                          website: publicServiceHost(_website.text),
-                          logo: _logo,
-                        ),
-                        size: NevSize.action,
+      child: Actions(
+        actions: {CopySelectionTextIntent: _selection.copyAction},
+        child: Form(
+          key: _form,
+          child: ScreenBody(
+            children: [
+              NevFormSections(
+                children: [
+                  if (_id == null)
+                    TextFormField(
+                      contextMenuBuilder: _selection.menu,
+                      controller: _service,
+                      key: const ValueKey('account-service'),
+                      maxLength: 512,
+                      enableIMEPersonalizedLearning: false,
+                      decoration: InputDecoration(
+                        labelText: strings.service,
+                        counterText: '',
                       ),
-                      const SizedBox(width: NevSpace.md),
-                      Expanded(
-                        child: Text(
-                          _service.text,
-                          style: context.type.titleLarge,
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? strings.serviceRequired
+                          : null,
+                    )
+                  else
+                    Row(
+                      children: [
+                        ServiceBadge(
+                          category: _category,
+                          serviceId: _id,
+                          serviceName: _service.text,
+                          appearance: ServiceAppearance(
+                            cardColor: _cardColor,
+                            iconColor: _iconColor,
+                            detailColor: _detailColor,
+                            textColor: _textColor,
+                            website: publicServiceHost(_website.text),
+                            logo: _logo,
+                          ),
+                          size: NevSize.action,
                         ),
-                      ),
-                    ],
-                  ),
-                ServiceBrandEditor(
-                  category: _category,
-                  serviceId: _id,
-                  service: _service,
-                  website: _website,
-                  logo: _logo,
-                  cachedLogo: widget.cachedLogo,
-                  onLogo: (value) => setState(() {
-                    _logo = value;
-                    _downloadSite = publicServiceHost(_website.text);
-                  }),
-                ),
-                if (_legacyLabel)
-                  TextFormField(
-                    contextMenuBuilder: nevTextMenu,
-                    key: const ValueKey('account-name'),
-                    controller: _label,
-                    maxLength: 512,
-                    enableIMEPersonalizedLearning: false,
-                    decoration: InputDecoration(
-                      labelText: strings.accountName,
-                      counterText: '',
-                    ),
-                  ),
-                NevSelector(
-                  label: strings.accessMethod,
-                  value: strings.signInLabel(_method),
-                  onTap: () async {
-                    final result = await pickNevOption(
-                      context,
-                      title: strings.accessMethod,
-                      selected: _method,
-                      options: [
-                        for (final method
-                            in _template.methods.toSet()..add(_method))
-                          (value: method, label: strings.signInLabel(method)),
+                        const SizedBox(width: NevSpace.md),
+                        Expanded(
+                          child: Text(
+                            _service.text,
+                            style: context.type.titleLarge,
+                          ),
+                        ),
                       ],
-                    );
-                    if (mounted && result != null) {
-                      setState(() => _method = result);
-                    }
-                  },
-                ),
-                if (_id == 'bb')
+                    ),
+                  ServiceBrandEditor(
+                    category: _category,
+                    serviceId: _id,
+                    service: _service,
+                    website: _website,
+                    textMenu: _selection.menu,
+                    logo: _logo,
+                    cachedLogo: widget.cachedLogo,
+                    onLogo: (value) => setState(() {
+                      _logo = value;
+                      _downloadSite = publicServiceHost(_website.text);
+                    }),
+                  ),
+                  if (_legacyLabel)
+                    TextFormField(
+                      contextMenuBuilder: _selection.menu,
+                      key: const ValueKey('account-name'),
+                      controller: _label,
+                      maxLength: 512,
+                      enableIMEPersonalizedLearning: false,
+                      decoration: InputDecoration(
+                        labelText: strings.accountName,
+                        counterText: '',
+                      ),
+                    ),
                   NevSelector(
-                    label: strings.bankIdKind,
-                    value: _bbCpf ? strings.cpfField : strings.branchAndAccount,
+                    label: strings.accessMethod,
+                    value: strings.signInLabel(_method),
                     onTap: () async {
                       final result = await pickNevOption(
                         context,
-                        title: strings.bankIdKind,
-                        selected: _bbCpf,
+                        title: strings.accessMethod,
+                        selected: _method,
                         options: [
-                          (value: false, label: strings.branchAndAccount),
-                          (value: true, label: strings.cpfField),
+                          for (final method
+                              in _template.methods.toSet()..add(_method))
+                            (value: method, label: strings.signInLabel(method)),
                         ],
                       );
                       if (mounted && result != null) {
-                        setState(() => _bbCpf = result);
+                        setState(() => _method = result);
                       }
                     },
                   ),
-                if (listed.isNotEmpty || _customFields.isNotEmpty)
-                  Panel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: NevSpace.md,
-                      children: [
-                        for (final field in listed) _field(strings, field),
-                        for (final field in _customFields)
-                          _customInput(strings, field),
-                      ],
+                  if (_id == 'bb')
+                    NevSelector(
+                      label: strings.bankIdKind,
+                      value: _bbCpf
+                          ? strings.cpfField
+                          : strings.branchAndAccount,
+                      onTap: () async {
+                        final result = await pickNevOption(
+                          context,
+                          title: strings.bankIdKind,
+                          selected: _bbCpf,
+                          options: [
+                            (value: false, label: strings.branchAndAccount),
+                            (value: true, label: strings.cpfField),
+                          ],
+                        );
+                        if (mounted && result != null) {
+                          setState(() => _bbCpf = result);
+                        }
+                      },
                     ),
-                  ),
-                NevActionStrip(
-                  actions: [
-                    NevAction(
-                      key: const ValueKey('add-custom-field'),
-                      label: _customFields.length >= CustomFieldLimits.count
-                          ? strings.customFieldLimit
-                          : strings.customFieldAdd,
-                      icon: NevIcons.plus,
-                      compact: true,
-                      onTap:
-                          _saving ||
-                              _customFields.length >= CustomFieldLimits.count
-                          ? null
-                          : _editField,
+                  if (listed.isNotEmpty || _customFields.isNotEmpty)
+                    Panel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: NevSpace.md,
+                        children: [
+                          for (final field in listed) _field(strings, field),
+                          for (final field in _customFields)
+                            _customInput(strings, field),
+                        ],
+                      ),
                     ),
-                    NevAction(
-                      label: strings.cardColor,
-                      icon: NevIcons.palette,
-                      compact: true,
-                      onTap: _saving ? null : _chooseCardColor,
-                    ),
-                  ],
-                ),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: NevSpace.sm,
-                    children: [
-                      if (listed.contains(VaultField.password))
-                        Expanded(
-                          child: NevChoice(
-                            key: const ValueKey('generate-password'),
-                            label: _generated
-                                ? strings.generatedFeedback
-                                : strings.generateQuick,
-                            icon: _generated
-                                ? NevIcons.check
-                                : NevIcons.shuffle,
-                            selected: _generated,
-                            onTap: _generate,
-                          ),
-                        ),
-                      Expanded(
-                        child: NevChoice(
-                          label: _favorite
-                              ? strings.accountFavoriteOn
-                              : strings.favorite,
-                          icon: NevIcons.star,
-                          selected: _favorite,
-                          onTap: () {
-                            unawaited(widget.onFeedback());
-                            setState(() => _favorite = !_favorite);
-                          },
-                        ),
+                  NevActionStrip(
+                    actions: [
+                      NevAction(
+                        key: const ValueKey('add-custom-field'),
+                        label: _customFields.length >= CustomFieldLimits.count
+                            ? strings.customFieldLimit
+                            : strings.customFieldAdd,
+                        icon: NevIcons.plus,
+                        compact: true,
+                        onTap:
+                            _saving ||
+                                _customFields.length >= CustomFieldLimits.count
+                            ? null
+                            : _editField,
+                      ),
+                      NevAction(
+                        label: strings.cardColor,
+                        icon: NevIcons.palette,
+                        compact: true,
+                        onTap: _saving ? null : _chooseCardColor,
                       ),
                     ],
                   ),
-                ),
-                NevSelector(
-                  label: strings.category,
-                  value: vaultCategoryLabel(
-                    strings,
-                    widget.controller,
-                    _categoryChoice,
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: NevSpace.sm,
+                      children: [
+                        if (listed.contains(VaultField.password))
+                          Expanded(
+                            child: NevChoice(
+                              key: const ValueKey('generate-password'),
+                              label: _generated
+                                  ? strings.generatedFeedback
+                                  : strings.generateQuick,
+                              icon: _generated
+                                  ? NevIcons.check
+                                  : NevIcons.shuffle,
+                              selected: _generated,
+                              onTap: _generate,
+                            ),
+                          ),
+                        Expanded(
+                          child: NevChoice(
+                            label: _favorite
+                                ? strings.accountFavoriteOn
+                                : strings.favorite,
+                            icon: NevIcons.star,
+                            selected: _favorite,
+                            onTap: () {
+                              unawaited(widget.onFeedback());
+                              setState(() => _favorite = !_favorite);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  onTap: () async {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    final value = await pickVaultCategory(
-                      context,
+                  NevSelector(
+                    label: strings.category,
+                    value: vaultCategoryLabel(
+                      strings,
                       widget.controller,
-                      title: strings.selectCategory,
-                      selected: _categoryChoice,
-                      allowNew: true,
-                    );
-                    if (mounted && value != null) {
-                      setState(() {
-                        _category = value.builtin;
-                        _categoryId = value.custom;
-                      });
-                    }
-                  },
-                ),
-              ],
-            ),
-          ],
+                      _categoryChoice,
+                    ),
+                    onTap: () async {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      final value = await pickVaultCategory(
+                        context,
+                        widget.controller,
+                        title: strings.selectCategory,
+                        selected: _categoryChoice,
+                        allowNew: true,
+                      );
+                      if (mounted && value != null) {
+                        setState(() {
+                          _category = value.builtin;
+                          _categoryId = value.custom;
+                        });
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  AccountSelection get _selection => AccountSelection(widget.clipboardSeconds);
+
   Widget _field(AppLocalizations strings, VaultField field) {
     final bankPassword =
         field == VaultField.password && (_id == 'bb' || _id == 'nubank');
     return TextFormField(
-      contextMenuBuilder: field.secret ? nevSensitiveTextMenu : nevTextMenu,
+      contextMenuBuilder: field.secret ? nevSensitiveTextMenu : _selection.menu,
       key: ValueKey('account-${field.name}'),
       controller: _fields[field],
       keyboardType: switch (field) {

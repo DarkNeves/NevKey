@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native launch resources mirror NevBrand. -->
+    <color name="nevkey_blue">#2C67C5</color>
+    <color name="nevkey_night_blue">#111C30</color>
+    <color name="nevkey_premium_black">#080C14</color>
+    <color name="nevkey_polar_white">#F5F8FF</color>
+</resources>

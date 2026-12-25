@@ -29,6 +29,7 @@ class ServiceBrandEditor extends StatefulWidget {
     required this.serviceId,
     required this.service,
     required this.website,
+    required this.textMenu,
     required this.logo,
     required this.onLogo,
     required this.cachedLogo,
@@ -38,6 +39,7 @@ class ServiceBrandEditor extends StatefulWidget {
   final String? serviceId;
   final TextEditingController service;
   final TextEditingController website;
+  final EditableTextContextMenuBuilder textMenu;
   final AccountLogo logo;
   final ValueChanged<AccountLogo> onLogo;
   final AccountLogo? Function(String host) cachedLogo;
@@ -462,7 +464,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
             autocorrect: false,
             enableSuggestions: false,
             enableIMEPersonalizedLearning: false,
-            contextMenuBuilder: nevTextMenu,
+            contextMenuBuilder: widget.textMenu,
             decoration: InputDecoration(labelText: strings.serviceWebsite),
             validator: (text) =>
                 (text?.trim().isNotEmpty ?? false) &&

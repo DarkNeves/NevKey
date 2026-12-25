@@ -7,6 +7,7 @@ import '../core/design_system/nevkey_theme.dart';
 import '../core/design_system/nev_scroll_behavior.dart';
 import '../core/design_system/nev_overlays.dart';
 import '../features/settings/appearance_preferences.dart';
+import '../features/settings/institution_screen.dart';
 import '../features/vault/logo_discovery.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../core/security/vault_session.dart';
@@ -61,6 +62,25 @@ class _NevKeyAppState extends State<NevKeyApp> {
     super.dispose();
   }
 
+  Widget _home(AppearancePreferences preferences, VaultSession session) {
+    final needsSetup =
+        !preferences.acceptedDocuments &&
+        session.configured == false &&
+        session.controller == null;
+    final showNotice =
+        session.controller != null && preferences.shouldShowDocumentNotice;
+    if (!_booting && (needsSetup || showNotice)) {
+      return InstitutionWelcome(
+        preferences: preferences,
+        firstAccess: needsSetup,
+      );
+    }
+    if (session.controller == null || _booting) {
+      return UnlockScreen(session: session, booting: _booting);
+    }
+    return NevKeyShell(preferences: preferences, session: session);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.preferences, widget.session]),
@@ -105,9 +125,7 @@ class _NevKeyAppState extends State<NevKeyApp> {
             ? Duration.zero
             : NevMotion.themeChange,
         themeAnimationCurve: Curves.easeOutCubic,
-        home: session.controller == null
-            ? UnlockScreen(session: session, booting: _booting)
-            : NevKeyShell(preferences: preferences, session: session),
+        home: _home(preferences, session),
       );
     },
   );

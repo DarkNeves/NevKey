@@ -16,7 +16,7 @@ O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keys
 
 O shell reúne Cofre, Gerador e Configurações. A cápsula calcula sua posição compartilhada de seleção de forma independente da transição da aba. `groupVaultAccounts` ordena em memória por inicial, data de criação ou categoria. O carrossel circular usa a mesma sequência e alterna o eixo pelas Preferências. A pintura isolada do fundo pausa quando a aba, a rota ou o estado de primeiro plano mudam. Sua tonalidade é independente do acento nas ações.
 
-Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A sobreposição no topo produz o único desfoque de tela e inclui as superfícies anteriores na amostra. Seletores e o catálogo usam um painel inferior com gesto no puxador. A rota do editor mantém o painel montado abaixo dela. `NevScrollEdges` usa o alfa do conteúdo para mostrar o fundo real antes do recorte. No carrossel, a borda da credencial é transparente durante o deslocamento. O eixo vertical deixa a rolagem do corpo dos campos com o primeiro gesto dentro desse corpo.
+Os modais pertencem à pilha da sessão e compartilham o progresso entre superfície e fundo. A sobreposição no topo produz o único desfoque de tela e inclui as superfícies anteriores na amostra. Seletores e o catálogo usam um painel inferior com gesto no puxador. A rota do editor mantém o painel montado abaixo dela. `NevScrollEdges` usa o alfa do conteúdo para mostrar o fundo real antes do recorte. O carrossel usa `Flow` para transladar e escalonar a pintura das credenciais sobre layouts de dimensões fixas. A entrada compartilha o relógio da rota com o desfoque, e a trilha de saída preserva os valores anteriores. A sobreposição muda quando os cartões centrais se encontram lado a lado. No eixo vertical, o gesto navega pelo carrossel e os controles acessíveis continuam disponíveis para conteúdo longo.
 
 ## Persistência e migrações
 
@@ -37,7 +37,7 @@ Ao bloquear, a chave e o controller são descartados e o MaterialApp monta uma p
 
 O editor oferece associação automática, escolha de marca do catálogo, imagem da galeria e ícone genérico. O seletor Android devolve apenas PNG de tamanho controlado ao editor da sessão atual. Uma ação explícita confirma o uso da imagem antes da gravação. O payload v4 cifra as associações e deduplica imagens de bytes iguais em cada instantâneo e backup. Imagens deixadas sem referência saem da próxima gravação. O reaproveitamento automático de resultados de descoberta é restrito ao mesmo domínio público.
 
-As cores da credencial vêm do catálogo ou de uma amostra reduzida dos pixels de imagens já presentes na sessão. O carrossel prepara a conta central e vizinhas quando assentado, aplica resultados estáveis durante o gesto e descarta suas referências ao fechar. Prévia lateral usa somente identidade pública do catálogo. A ausência de uma amostra confiável segue para a marca conhecida ou o acento do aplicativo.
+As cores da credencial vêm do catálogo ou de uma amostra reduzida dos pixels de imagens já presentes na sessão. O carrossel monta até cinco credenciais completas na rota, aplica resultados de paleta estáveis durante o gesto e descarta suas referências ao fechar. Apenas o cartão central assentado recebe interação e semântica. A ausência de uma amostra confiável segue para a marca conhecida ou o acento do aplicativo.
 
 ### Consulta externa opcional
 

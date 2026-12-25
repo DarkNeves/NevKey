@@ -25,6 +25,15 @@ class _ServicePickerState extends State<ServicePicker> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   bool _opening = false;
+  List<CatalogService> _options = ServiceCatalog.all;
+
+  void _searchChanged(String value) =>
+      setState(() => _options = ServiceCatalog.search(value));
+
+  void _clearSearch() {
+    _search.clear();
+    _searchChanged('');
+  }
 
   Future<void> _select(ServiceSelection value) async {
     if (_opening) return;
@@ -50,7 +59,7 @@ class _ServicePickerState extends State<ServicePicker> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final options = ServiceCatalog.search(_search.text).toList();
+    final options = _options;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -80,6 +89,9 @@ class _ServicePickerState extends State<ServicePicker> {
             footer: true,
             child: CustomScrollView(
               controller: _scroll,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(
+                NevSize.touch * 2,
+              ),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverPadding(
@@ -97,12 +109,12 @@ class _ServicePickerState extends State<ServicePicker> {
                         label: strings.searchServices,
                         icon: NevIcons.search,
                         compact: true,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: _searchChanged,
                         trailing: _search.text.isEmpty
                             ? null
                             : NevIconButton(
                                 tooltip: strings.clearSearch,
-                                onPressed: () => setState(_search.clear),
+                                onPressed: _clearSearch,
                                 icon: const NevIcon(NevIcons.x),
                               ),
                       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,8 +22,11 @@ Future<T?> showNevOverlay<T>(
   double? sheetFraction,
   bool fullWidth = false,
   bool waitForExit = false,
+  bool liftCredentials = false,
 }) {
   final duration = context.motion;
+  final lift = !sheet && liftCredentials && duration != Duration.zero;
+  final entrance = lift ? NevMotion.credentialEntrance : duration;
   final curve = context.tokens.curve;
   final navigator = Navigator.of(context, rootNavigator: true);
   final parent = context.getInheritedWidgetOfExactType<_NevOverlayScope>();
@@ -31,7 +35,8 @@ Future<T?> showNevOverlay<T>(
     barrierDismissible: dismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: duration,
+    transitionDuration: entrance,
+    exitDuration: lift ? NevMotion.credentialEntrance : duration,
     transitionBuilder: (_, _, _, child) => child,
     pageBuilder: (context, animation, _) => _NevOverlayScope(
       covered: covered,
@@ -40,6 +45,7 @@ Future<T?> showNevOverlay<T>(
             ? const AlwaysStoppedAnimation(1.0)
             : animation.drive(CurveTween(curve: curve)),
         covered: covered,
+        credentialRoute: lift ? animation : null,
         duration: duration,
         curve: curve,
         sheet: sheet,
@@ -68,7 +74,13 @@ class _NevOverlayRoute<T> extends RawDialogRoute<T> {
     required super.barrierColor,
     required super.transitionDuration,
     required super.transitionBuilder,
+    required this.exitDuration,
   });
+
+  final Duration exitDuration;
+
+  @override
+  Duration get reverseTransitionDuration => exitDuration;
 
   void finishDrag() {
     controller?.reverseDuration = Duration.zero;
@@ -85,10 +97,30 @@ class _NevOverlayScope extends InheritedWidget {
       covered != oldWidget.covered;
 }
 
+class NevCredentialEntrance extends InheritedWidget {
+  const NevCredentialEntrance({
+    super.key,
+    required this.progress,
+    required this.closing,
+    required super.child,
+  });
+
+  final ValueListenable<double> progress;
+  final bool closing;
+
+  static NevCredentialEntrance? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NevCredentialEntrance>();
+
+  @override
+  bool updateShouldNotify(NevCredentialEntrance oldWidget) =>
+      oldWidget.progress != progress || oldWidget.closing != closing;
+}
+
 class _OverlayFrame extends StatefulWidget {
   const _OverlayFrame({
     required this.progress,
     required this.covered,
+    required this.credentialRoute,
     required this.duration,
     required this.curve,
     required this.sheet,
@@ -98,6 +130,7 @@ class _OverlayFrame extends StatefulWidget {
   });
   final Animation<double> progress;
   final ValueNotifier<bool> covered;
+  final Animation<double>? credentialRoute;
   final Duration duration;
   final Curve curve;
   final bool sheet;
@@ -115,6 +148,24 @@ class _OverlayFrameState extends State<_OverlayFrame>
   final _sheetKey = GlobalKey();
   bool _committed = false;
   double? _dragExtent;
+
+  bool _closingCredentials = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.credentialRoute?.addStatusListener(_credentialStatus);
+  }
+
+  void _credentialStatus(AnimationStatus status) {
+    final closing =
+        status == AnimationStatus.reverse ||
+        status == AnimationStatus.dismissed;
+    if (_closingCredentials != closing) {
+      if (closing) FocusManager.instance.primaryFocus?.unfocus();
+      setState(() => _closingCredentials = closing);
+    }
+  }
 
   Future<void> _end(double velocity, double threshold) async {
     if (_committed) return;
@@ -160,15 +211,32 @@ class _OverlayFrameState extends State<_OverlayFrame>
   @override
   void dispose() {
     if (widget.sheet) _drag.dispose();
+    widget.credentialRoute?.removeStatusListener(_credentialStatus);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewInsetsOf(context);
-    final child = RepaintBoundary(child: Builder(builder: widget.builder));
+    final lift = widget.credentialRoute;
+    final child = Builder(builder: widget.builder);
     if (!widget.sheet) {
-      return Stack(
+      final content = lift != null
+          ? NevCredentialEntrance(
+              progress: lift,
+              closing: _closingCredentials,
+              child: RepaintBoundary(child: child),
+            )
+          : FadeTransition(
+              opacity: widget.progress.drive(
+                CurveTween(curve: const Interval(0, .72)),
+              ),
+              child: ScaleTransition(
+                scale: widget.progress.drive(Tween(begin: .965, end: 1.0)),
+                child: RepaintBoundary(child: child),
+              ),
+            );
+      final stack = Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
@@ -198,23 +266,14 @@ class _OverlayFrameState extends State<_OverlayFrame>
                         ? NevSize.contentMax
                         : NevSize.dialogMax,
                   ),
-                  child: FadeTransition(
-                    opacity: widget.progress.drive(
-                      CurveTween(curve: const Interval(0, .72)),
-                    ),
-                    child: ScaleTransition(
-                      scale: widget.progress.drive(
-                        Tween(begin: .965, end: 1.0),
-                      ),
-                      child: child,
-                    ),
-                  ),
+                  child: content,
                 ),
               ),
             ),
           ),
         ],
       );
+      return lift != null ? ClipRect(child: stack) : stack;
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -225,28 +284,30 @@ class _OverlayFrameState extends State<_OverlayFrame>
         final threshold = (available * .15).clamp(60.0, 135.0);
         return AnimatedBuilder(
           animation: Listenable.merge([widget.progress, widget.covered, _drag]),
-          child: _SheetSurface(
-            key: _sheetKey,
-            height: widget.sheetFraction == null
-                ? null
-                : available * (insets.bottom > 0 ? 1 : widget.sheetFraction!),
-            onDragDown: (_) {
-              if (!_committed) {
-                _dragExtent = _sheetKey.currentContext?.size?.height;
-                _drag.stop();
-              }
-            },
-            onDragUpdate: (event) {
-              if (!_committed) {
-                _drag.value = (_drag.value + event.delta.dy).clamp(
-                  0.0,
-                  available,
-                );
-              }
-            },
-            onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
-            onDragCancel: () => _end(0, double.infinity),
-            child: child,
+          child: RepaintBoundary(
+            child: _SheetSurface(
+              key: _sheetKey,
+              height: widget.sheetFraction == null
+                  ? null
+                  : available * (insets.bottom > 0 ? 1 : widget.sheetFraction!),
+              onDragDown: (_) {
+                if (!_committed) {
+                  _dragExtent = _sheetKey.currentContext?.size?.height;
+                  _drag.stop();
+                }
+              },
+              onDragUpdate: (event) {
+                if (!_committed) {
+                  _drag.value = (_drag.value + event.delta.dy).clamp(
+                    0.0,
+                    available,
+                  );
+                }
+              },
+              onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
+              onDragCancel: () => _end(0, double.infinity),
+              child: child,
+            ),
           ),
           builder: (context, sheet) {
             final p = widget.progress.value;
@@ -760,10 +821,12 @@ class NevSelector extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.leading,
   });
   final String label;
   final String value;
   final VoidCallback onTap;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) => Panel(
@@ -772,6 +835,7 @@ class NevSelector extends StatelessWidget {
     child: NevListRow(
       title: label,
       subtitle: value,
+      leading: leading,
       trailing: NevIcon(
         NevIcons.chevronsUpDown,
         size: NevSize.iconSmall,

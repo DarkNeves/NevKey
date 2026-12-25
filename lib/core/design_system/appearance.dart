@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'nev_brand.dart';
+
 enum AppearanceTheme { system, light, dark, amoled }
 
 enum VisualStyle { classic, minimal, express }
 
 enum AccentColor {
-  blue(Color(0xFF2C67C5)),
+  blue(NevBrand.blue),
   teal(Color(0xFF087B74)),
   violet(Color(0xFF6F4BC6)),
   ocean(Color(0xFF3987D4)),

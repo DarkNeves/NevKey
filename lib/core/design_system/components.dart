@@ -138,17 +138,19 @@ class Panel extends StatelessWidget {
 }
 
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.tint, this.size = 40})
+  const IconTile(this.icon, {super.key, this.tint, this.fill, this.size = 40})
     : assetName = null;
   const IconTile.fromAsset(
     this.assetName, {
     super.key,
     this.tint,
+    this.fill,
     this.size = 40,
   }) : icon = null;
   final NevIcons? icon;
   final String? assetName;
   final Color? tint;
+  final Color? fill;
   final double size;
 
   @override
@@ -159,7 +161,7 @@ class IconTile extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: .11),
+          color: fill ?? color.withValues(alpha: .11),
           borderRadius: BorderRadius.circular(
             context.tokens.controlRadius * .75,
           ),

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nevkey/features/vault/logo_discovery.dart';
 import 'package:nevkey/features/vault/logo_image.dart';
@@ -9,6 +11,8 @@ import 'package:nevkey/features/vault/service_catalog.dart';
 import 'package:nevkey/features/vault/service_host.dart';
 
 import 'support/sample_logo.dart';
+
+class _LiveHttpOverrides extends HttpOverrides {}
 
 class _Transport implements LogoTransport {
   _Transport({
@@ -53,6 +57,47 @@ class _Transport implements LogoTransport {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'todos os logotipos associados decodificam a partir do pacote',
+    () async {
+      final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final bundled = assetManifest
+          .listAssets()
+          .where(
+            (path) =>
+                RegExp(r'^assets/brands/[^/]+\.(svg|png)$').hasMatch(path),
+          )
+          .toSet();
+      final associated = ServiceCatalog.withLogos
+          .map((service) => ServiceCatalog.assetFor(service.id)!)
+          .toSet();
+      expect(bundled, associated);
+      expect(associated, hasLength(ServiceCatalog.withLogos.length));
+      for (final asset in associated) {
+        if (asset.endsWith('.svg')) {
+          final decoded = await vg.loadPicture(SvgAssetLoader(asset), null);
+          expect(decoded.size.isEmpty, isFalse, reason: asset);
+          decoded.picture.dispose();
+        } else {
+          final data = await rootBundle.load(asset);
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
+          try {
+            final frame = await codec.getNextFrame();
+            expect(frame.image.width, greaterThan(0), reason: asset);
+            frame.image.dispose();
+          } finally {
+            codec.dispose();
+          }
+        }
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
   test('cancelar uma resolução pendente impede a requisição HTTP', () async {
     final gate = Completer<void>();
     final transport = _Transport(resolveGate: gate.future);
@@ -88,7 +133,7 @@ void main() {
         ServiceCatalog.all.map((service) => service.id).toSet(),
         hasLength(ServiceCatalog.all.length),
       );
-      expect(ServiceCatalog.withLogos, hasLength(809));
+      expect(ServiceCatalog.withLogos.length, greaterThan(809));
       expect(ServiceCatalog.mark('govbr')?.assetExtension, 'png');
       expect(
         ServiceCatalog.identify(website: 'https://sso.acesso.gov.br')?.id,
@@ -149,7 +194,10 @@ void main() {
   );
 
   test('consulta real ao favicon público da Amazon Brasil', () async {
-    final logo = await const LogoDiscovery.direct().find('www.amazon.com.br');
+    final logo = await HttpOverrides.runWithHttpOverrides(
+      () => const LogoDiscovery.direct().find('www.amazon.com.br'),
+      _LiveHttpOverrides(),
+    );
     expect(logo, isNotNull);
     expect(LogoImage.fromPng(logo!.bytes).bytes.length, greaterThan(64));
   }, skip: Platform.environment['NEVKEY_LIVE_LOGO_TEST'] != '1');

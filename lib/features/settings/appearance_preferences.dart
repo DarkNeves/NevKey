@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,12 +31,13 @@ class AppearancePreferences extends ChangeNotifier {
   Axis get carouselAxis => _read(carouselAxisKey, Axis.values);
   AccentColor? get ambientColor =>
       AccentColor.values.asNameMap()[_store.getString(ambientColorKey)];
+  Color? get ambientCustomColor => _readCustomColor(ambientColorKey);
 
   Future<void> setVaultOrder(VaultOrder value) => _select(vaultOrderKey, value);
   Future<void> setCarouselAxis(Axis value) => _select(carouselAxisKey, value);
 
   Future<void> setAmbientColor(AccentColor? value) async {
-    if (ambientColor == value) return;
+    if (ambientColor == value && ambientCustomColor == null) return;
     if (value == null) {
       await _store.remove(ambientColorKey);
       notifyListeners();
@@ -43,13 +46,16 @@ class AppearancePreferences extends ChangeNotifier {
     }
   }
 
+  Future<void> setCustomAmbientColor(Color color) =>
+      _setCustomColor(ambientColorKey, color);
+
   NevVisualOptions get visualOptions => NevVisualOptions(
     vividGradient: _store.getBool(gradientKey) ?? true,
     compactCards: _store.getBool(densityKey) ?? false,
     reduceGlass: _store.getBool(glassKey) ?? false,
     serviceColors: _store.getBool(serviceColorsKey) ?? true,
     animatedBackdrop: _store.getBool(backdropKey) ?? true,
-    ambientSeed: ambientColor?.color,
+    ambientSeed: ambientCustomColor ?? ambientColor?.color,
   );
 
   Future<void> setGradient(bool value) => _setVisual(gradientKey, value);
@@ -92,6 +98,55 @@ class AppearancePreferences extends ChangeNotifier {
   Future<void> setOnlineLogos(bool enabled) async {
     await _store.setBool(onlineLogosKey, enabled);
     notifyListeners();
+  }
+
+  static const institutionVersion = '1.0';
+  static const acceptanceKey = 'legal.acceptance';
+  static const noticeKey = 'legal.noticeVersion';
+
+  String? _deferredVersion;
+
+  bool get acceptedDocuments {
+    final value = _store.getString(acceptanceKey);
+    if (value == null) return false;
+    try {
+      final data = jsonDecode(value);
+      return data is Map<String, dynamic> &&
+          data['version'] == institutionVersion &&
+          data['acceptedAt'] is String &&
+          DateTime.tryParse(data['acceptedAt'] as String) != null;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  bool get shouldShowDocumentNotice =>
+      !acceptedDocuments &&
+      _deferredVersion != institutionVersion &&
+      _store.getString(noticeKey) != institutionVersion;
+
+  Future<void> acceptDocuments() async {
+    final written = await _store.setString(
+      acceptanceKey,
+      jsonEncode({
+        'version': institutionVersion,
+        'acceptedAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+    if (!written) {
+      await _store.reload();
+      throw StateError('Document acceptance could not be saved.');
+    }
+    notifyListeners();
+  }
+
+  Future<void> deferDocumentNotice() async {
+    _deferredVersion = institutionVersion;
+    try {
+      await _store.setString(noticeKey, institutionVersion);
+    } finally {
+      notifyListeners();
+    }
   }
 
   final SharedPreferences _store;
@@ -138,20 +193,25 @@ class AppearancePreferences extends ChangeNotifier {
   Future<void> setStyle(VisualStyle style) => _select(styleKey, style);
   Future<void> setAccent(AccentColor accent) => _select(accentKey, accent);
 
-  Color? _customAccent() {
-    final saved = _store.getString(accentKey);
+  Color? _customAccent() => _readCustomColor(accentKey);
+
+  Color? _readCustomColor(String key) {
+    final saved = _store.getString(key);
     if (saved == null || !saved.startsWith('custom:')) return null;
     final rgb = saved.substring(7);
     if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(rgb)) return null;
     return Color(0xFF000000 | int.parse(rgb, radix: 16));
   }
 
-  Future<void> setCustomAccent(Color accent) async {
+  Future<void> setCustomAccent(Color accent) =>
+      _setCustomColor(accentKey, accent);
+
+  Future<void> _setCustomColor(String key, Color accent) async {
     final rgb = (accent.toARGB32() & 0xFFFFFF)
         .toRadixString(16)
         .padLeft(6, '0');
-    if (_store.getString(accentKey) == 'custom:$rgb') return;
-    await _store.setString(accentKey, 'custom:$rgb');
+    if (_store.getString(key) == 'custom:$rgb') return;
+    await _store.setString(key, 'custom:$rgb');
     notifyListeners();
     await pulse();
   }

@@ -4,8 +4,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/services.dart' show StandardMethodCodec;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nevkey/core/platform/vault_platform.dart';
 import 'package:nevkey/core/security/vault_crypto.dart';
 import 'package:nevkey/core/security/vault_session.dart';
 import 'package:nevkey/features/vault/vault_account.dart';
@@ -36,6 +38,28 @@ VaultSession start(MemoryVault store, {int autoLock = 60}) {
 }
 
 void main() {
+  test('a chave biométrica recebida do Android pode ser apagada', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const codec = StandardMethodCodec();
+    const channel = 'br.com.nevkey/vault';
+    final sample = Uint8List.fromList(List.filled(32, 7));
+    final readOnly = codec.encodeSuccessEnvelope(sample).asUnmodifiableView();
+    messenger.setMockMessageHandler(channel, (message) async {
+      expect(codec.decodeMethodCall(message!).method, 'biometricUnwrap');
+      return readOnly;
+    });
+    addTearDown(() => messenger.setMockMessageHandler(channel, null));
+
+    final key = await const AndroidVaultPlatform().unwrapWithBiometrics(
+      Uint8List(60),
+    );
+    expect(key, orderedEquals(sample));
+    wipeBytes(key);
+    expect(key, everyElement(0));
+  });
+
   test(
     'mantém categorias, vínculos e três tintas no instantâneo e backup v6',
     () async {

@@ -1,23 +1,37 @@
 #include <flutter/runtime_effect.glsl>
 
 uniform vec2 uSize;
-uniform float uPhase;
 uniform vec3 uBase;
-uniform vec3 uCool;
-uniform vec3 uWarm;
-uniform vec3 uTint;
+uniform vec3 uNear;
+uniform vec3 uMiddle;
+uniform vec3 uFar;
 uniform float uStrength;
+uniform vec4 uAnchors;
+uniform vec2 uLastAnchor;
+uniform vec2 uBend;
 
 out vec4 fragColor;
 
+float weight(vec2 point, vec2 anchor, vec2 spread) {
+  vec2 delta = (point - anchor) * spread;
+  return 1.0 - smoothstep(.025, 1.45, dot(delta, delta));
+}
+
 void main() {
   vec2 uv = FlutterFragCoord().xy / uSize;
-  float wave = sin(4.0 * uv.x + 2.5 * uv.y + uPhase);
-  float fold = uv.x + .24 * wave + .11 * sin(5.8 * uv.y - uPhase);
-  float stream = .5 + .5 * sin(5.2 * fold - 3.1 * uv.y + uPhase);
-  float shift = .5 + .5 * cos(4.0 * uv.x + 5.0 * uv.y - 2.0 * uPhase);
-  vec3 movingColor = mix(mix(uCool, uWarm, stream), uTint, .24 + .43 * shift);
-  float envelope = smoothstep(.08, .25, uv.y) * (1.0 - smoothstep(.36, 1.0, uv.y));
-  float weight = envelope * (.65 + .35 * stream) * uStrength;
-  fragColor = vec4(mix(uBase, movingColor, weight), 1.0);
+  vec2 folded = uv + vec2(
+    uBend.x * (uv.y - .5) * (1.0 + uv.x),
+    uBend.y * (uv.x - .5) * (1.0 + uv.y)
+  );
+  vec2 crossed = uv + vec2(
+    -.15 * (uv.y - .5) * uv.y,
+    .19 * (uv.x - .5) * uv.x
+  );
+  float nearField = .12 + weight(folded, uAnchors.xy, vec2(1.28, 1.05));
+  float middleField = .16 + weight(crossed, uAnchors.zw, vec2(1.10, 1.24));
+  float farField = .10 + weight(mix(folded, crossed, .44), uLastAnchor, vec2(1.14, 1.18));
+  float coverage = nearField + middleField + farField;
+  vec3 mesh = (uNear * nearField + uMiddle * middleField + uFar * farField) / coverage;
+  float strength = uStrength * (.56 + .44 * smoothstep(.55, 2.45, coverage));
+  fragColor = vec4(mix(uBase, mesh, strength), 1.0);
 }

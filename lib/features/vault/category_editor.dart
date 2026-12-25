@@ -140,10 +140,17 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   bool? _editFill;
   bool _saving = false;
   bool _error = false;
+  bool _validColor = true;
+  final _previewRevision = ValueNotifier(0);
+  Color _inkFor(BuildContext context) =>
+      _ink ?? accountInk(widget.initial?.ink) ?? context.palette.primary;
+  Color _fillFor(BuildContext context) =>
+      _fill ?? accountInk(widget.initial?.fill) ?? context.tokens.panel;
   int _rgb(Color value) => value.toARGB32() & 0xffffff;
 
   @override
   void dispose() {
+    _previewRevision.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -195,28 +202,31 @@ class _CategoryEditorState extends State<_CategoryEditor> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
         children: [
-          Panel(
-            child: Row(
-              spacing: NevSpace.md,
-              children: [
-                CategoryBadge(
-                  category: (
-                    id: 0,
-                    name: _name.text,
-                    icon: _icon,
-                    ink: _rgb(ink),
-                    fill: _rgb(fill),
+          ListenableBuilder(
+            listenable: _previewRevision,
+            builder: (context, _) => Panel(
+              child: Row(
+                spacing: NevSpace.md,
+                children: [
+                  CategoryBadge(
+                    category: (
+                      id: 0,
+                      name: _name.text,
+                      icon: _icon,
+                      ink: _rgb(_inkFor(context)),
+                      fill: _rgb(_fillFor(context)),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    _name.text.trim().isEmpty ? title : _name.text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.titleMedium,
+                  Expanded(
+                    child: Text(
+                      _name.text.trim().isEmpty ? title : _name.text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleMedium,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: NevSpace.md),
@@ -259,13 +269,23 @@ class _CategoryEditorState extends State<_CategoryEditor> {
                 label: strings.stageColorIcon,
                 compact: true,
                 selected: _editFill == false,
-                onTap: _saving ? null : () => setState(() => _editFill = false),
+                onTap: _saving || _editFill == false
+                    ? null
+                    : () => setState(() {
+                        _editFill = false;
+                        _validColor = true;
+                      }),
               ),
               NevAction(
                 label: strings.stageColorIconBackground,
                 compact: true,
                 selected: _editFill == true,
-                onTap: _saving ? null : () => setState(() => _editFill = true),
+                onTap: _saving || _editFill == true
+                    ? null
+                    : () => setState(() {
+                        _editFill = true;
+                        _validColor = true;
+                      }),
               ),
             ],
           ),
@@ -274,15 +294,15 @@ class _CategoryEditorState extends State<_CategoryEditor> {
             NevColorEditor(
               key: ValueKey(editingFill),
               value: editingFill ? fill : ink,
+              onValidityChanged: (valid) => setState(() => _validColor = valid),
               onChanged: (value) {
                 if (_saving) return;
-                setState(() {
-                  if (editingFill) {
-                    _fill = value;
-                  } else {
-                    _ink = value;
-                  }
-                });
+                if (editingFill) {
+                  _fill = value;
+                } else {
+                  _ink = value;
+                }
+                _previewRevision.value++;
               },
             ),
           ],
@@ -299,9 +319,9 @@ class _CategoryEditorState extends State<_CategoryEditor> {
             label: strings.confirmChoice,
             tone: NevActionTone.accent,
             compact: true,
-            onTap: _saving || _name.text.trim().isEmpty
+            onTap: _saving || !_validColor || _name.text.trim().isEmpty
                 ? null
-                : () => _save(ink, fill),
+                : () => _save(_inkFor(context), _fillFor(context)),
           ),
         ],
       ),

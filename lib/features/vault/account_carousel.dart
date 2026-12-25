@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
-import 'package:flutter_svg/flutter_svg.dart' show SvgAssetLoader;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/nev_credential.dart';
+import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_detail.dart';
@@ -16,15 +16,9 @@ import 'credential_brand.dart';
 import 'logo_image.dart';
 import 'service_appearance.dart';
 import 'service_catalog.dart';
-import 'vault_account.dart';
 import 'vault_controller.dart';
-import 'vault_widgets.dart';
 
 typedef _Sample = ({LogoImage logo, NevCredentialPalette? colors});
-typedef _PublicBrand = ({
-  CatalogService? service,
-  NevCredentialPalette? palette,
-});
 
 class AccountCarousel extends StatefulWidget {
   const AccountCarousel({
@@ -54,16 +48,17 @@ class _AccountCarouselState extends State<AccountCarousel>
     vsync: this,
     value: widget.initialIndex.toDouble(),
   );
+  static const _residentRadius = 2;
   final _samples = <int, _Sample>{};
-  Map<int, _Sample>? _gestureSamples;
   final _sampling = <int, LogoImage>{};
-  final _publicCards = <int, _PublicBrand>{};
-  final _previews = <(int, double), Widget>{};
-  AccountDetail? _detail;
+  final _catalogPalettes = <int, NevCredentialPalette?>{};
+  final _cards = <int, ({bool active, Widget child})>{};
+  final _deferredColors = <int>{};
+  late int _windowCenter = widget.initialIndex;
+  late int _activeSlot = widget.initialIndex;
   late int _anchor = widget.initialIndex;
   int? _target;
   ({int target, double velocity})? _paused;
-  int? _preparedFront;
   double _reducedDrag = 0;
   bool _dragging = false;
   bool _moving = false;
@@ -71,27 +66,43 @@ class _AccountCarouselState extends State<AccountCarousel>
 
   bool get _canSwipe => widget.accountIds.length > 1;
   int _idAt(int slot) => widget.accountIds[slot % widget.accountIds.length];
+  int get _firstSlot =>
+      _canSwipe ? _windowCenter - _residentRadius : _activeSlot;
+  int get _residentCount => _canSwipe ? 2 * _residentRadius + 1 : 1;
 
   @override
   void initState() {
     super.initState();
+    _position.addListener(_advanceWindow);
     widget.controller.addListener(_accountsChanged);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _previews.clear();
+    if (NevCredentialEntrance.of(context)?.closing == true) {
+      _paused = null;
+      _dragging = false;
+      _position.stop();
+      return;
+    }
+    _schedulePreparation();
+  }
+
+  void _advanceWindow() {
+    if (!_canSwipe) return;
+    final center = _position.value.round();
+    if (center == _windowCenter) return;
+    setState(() {
+      _windowCenter = center;
+      _cards.removeWhere((slot, _) => (slot - center).abs() > _residentRadius);
+    });
     _schedulePreparation();
   }
 
   void _accountsChanged() {
-    setState(() {
-      _publicCards.clear();
-      _previews.clear();
-      _preparedFront = null;
-    });
-    if (!_moving) _schedulePreparation();
+    _catalogPalettes.clear();
+    _schedulePreparation();
   }
 
   void _schedulePreparation() {
@@ -99,62 +110,26 @@ class _AccountCarouselState extends State<AccountCarousel>
     _preparationScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _preparationScheduled = false;
-      if (mounted && !_moving) _prepare(_position.value.round());
+      if (mounted) _prepare();
     });
   }
 
-  _PublicBrand _publicIdentity(int id) => _publicCards.putIfAbsent(id, () {
-    final fields = widget.controller.byId(id)?.fields;
-    final service = ServiceCatalog.identify(
-      id: fields?.serviceId,
-      name: fields?.service,
-    );
-    return (service: service, palette: catalogCredentialPalette(service?.id));
-  });
-
-  void _prepare(int slot) {
+  void _prepare() {
     final nearby = {
-      _idAt(slot),
-      if (_canSwipe) ...{_idAt(slot - 1), _idAt(slot + 1)},
+      for (var i = 0; i < _residentCount; i++) _idAt(_firstSlot + i),
     };
-    _publicCards.removeWhere((id, _) => !nearby.contains(id));
-    _previews.removeWhere((key, _) => !nearby.contains(key.$1));
+    _catalogPalettes.removeWhere((id, _) => !nearby.contains(id));
     _samples.removeWhere((id, _) => !nearby.contains(id));
     _sampling.removeWhere((id, _) => !nearby.contains(id));
+    _deferredColors.removeWhere((id) => !nearby.contains(id));
+    if (!context.visual.serviceColors) return;
     for (final id in nearby) {
-      final account = widget.controller.byId(id);
-      if (account == null) continue;
-      final publicId = _publicIdentity(id).service?.id;
-      final mark = ServiceCatalog.mark(publicId);
-      if (mark?.assetExtension == 'svg') {
-        unawaited(_warmSvg(publicId!));
-      } else if (mark?.assetExtension == 'png') {
-        unawaited(
-          precacheImage(
-            ResizeImage(AssetImage('assets/brands/$publicId.png'), width: 128),
-            context,
-          ),
-        );
+      final logo = widget.controller.byId(id)?.appearance.logo.image;
+      if (logo == null || _samples[id]?.logo == logo || _sampling[id] == logo) {
+        continue;
       }
-      final logo = account.appearance.logo.image;
-      if (logo != null) {
-        unawaited(precacheImage(ServiceBadge.imageProvider(logo), context));
-      }
-      if (context.visual.serviceColors &&
-          logo != null &&
-          _samples[id]?.logo != logo &&
-          _sampling[id] != logo) {
-        _sampling[id] = logo;
-        unawaited(_sample(id, logo));
-      }
-    }
-  }
-
-  Future<void> _warmSvg(String id) async {
-    try {
-      await SvgAssetLoader('assets/brands/$id.svg').loadBytes(context);
-    } on Exception {
-      // The badge can still resolve its bundled asset when brought into view.
+      _sampling[id] = logo;
+      unawaited(_sample(id, logo));
     }
   }
 
@@ -163,8 +138,10 @@ class _AccountCarouselState extends State<AccountCarousel>
     if (!mounted || _sampling[id] != logo) return;
     _sampling.remove(id);
     _samples[id] = (logo: logo, colors: colors);
-    if (!_moving && _idAt(_position.value.round()) == id) {
-      setState(() => _detail = null);
+    if (_moving) {
+      _deferredColors.add(id);
+    } else {
+      setState(() => _cards.removeWhere((slot, _) => _idAt(slot) == id));
     }
   }
 
@@ -177,7 +154,6 @@ class _AccountCarouselState extends State<AccountCarousel>
     if (_moving) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
-      _gestureSamples = Map.of(_samples);
       _moving = true;
     });
   }
@@ -187,7 +163,8 @@ class _AccountCarouselState extends State<AccountCarousel>
     if (context.motion == Duration.zero) {
       _reducedDrag -= distance;
     } else {
-      _position.value -= distance;
+      final next = _position.value - distance;
+      _position.value = next.clamp(_anchor - 3.0, _anchor + 3.0);
     }
   }
 
@@ -234,8 +211,10 @@ class _AccountCarouselState extends State<AccountCarousel>
     _position.value = target.toDouble();
     _target = null;
     setState(() {
-      _gestureSamples = null;
+      _activeSlot = target;
       _moving = false;
+      _cards.removeWhere((slot, _) => _deferredColors.contains(_idAt(slot)));
+      _deferredColors.clear();
     });
     _schedulePreparation();
   }
@@ -253,7 +232,7 @@ class _AccountCarouselState extends State<AccountCarousel>
       return;
     }
     final projected = _position.value + (velocity * .18).clamp(-3.0, 3.0);
-    final target = projected.round();
+    final target = projected.round().clamp(_anchor - 3, _anchor + 3);
     unawaited(_settle(target, velocity));
   }
 
@@ -263,26 +242,10 @@ class _AccountCarouselState extends State<AccountCarousel>
     unawaited(_settle(_anchor + direction, 0));
   }
 
-  void _warmFront(int front) {
-    if (_preparedFront == front) return;
-    _preparedFront = front;
-    final active = {
-      for (var slot = front - 2; slot <= front + 2; slot++) _idAt(slot),
-    };
-    _previews.removeWhere((key, _) => !active.contains(key.$1));
-    _publicCards.removeWhere((id, _) => !active.contains(id));
-    for (final id in active) {
-      final brand = _publicIdentity(id).service?.id;
-      if (brand != null &&
-          ServiceCatalog.mark(brand)?.assetExtension == 'svg') {
-        unawaited(_warmSvg(brand));
-      }
-    }
-  }
-
   @override
   void dispose() {
     widget.controller.removeListener(_accountsChanged);
+    _position.removeListener(_advanceWindow);
     _position.dispose();
     super.dispose();
   }
@@ -291,9 +254,11 @@ class _AccountCarouselState extends State<AccountCarousel>
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final reduced = context.motion == Duration.zero;
+    final entrance = NevCredentialEntrance.of(context);
+    final closing = entrance?.closing ?? false;
     return Semantics(
       customSemanticsActions: {
-        if (_canSwipe) ...{
+        if (_canSwipe && !closing) ...{
           CustomSemanticsAction(label: strings.carouselPrevious): () =>
               _navigate(-1),
           CustomSemanticsAction(label: strings.carouselNext): () =>
@@ -324,8 +289,9 @@ class _AccountCarouselState extends State<AccountCarousel>
               _drag(event.primaryDelta ?? 0, stride, direction);
           void release(DragEndDetails event) =>
               _release(-(event.primaryVelocity ?? 0) * direction / stride);
-          final horizontalDrag = _canSwipe && !vertical && stride > 0;
-          final verticalDrag = _canSwipe && vertical && stride > 0;
+          final horizontalDrag =
+              _canSwipe && !closing && !vertical && stride > 0;
+          final verticalDrag = _canSwipe && !closing && vertical && stride > 0;
           return GestureDetector(
             key: const ValueKey('account-carousel'),
             behavior: HitTestBehavior.translucent,
@@ -340,35 +306,23 @@ class _AccountCarouselState extends State<AccountCarousel>
             onVerticalDragUpdate: verticalDrag ? move : null,
             onVerticalDragEnd: verticalDrag ? release : null,
             onVerticalDragCancel: verticalDrag ? _cancel : null,
-            child: AnimatedBuilder(
-              animation: _position,
-              builder: (context, _) {
-                final page = _position.value;
-                final front = page.round();
-                _warmFront(front);
-                final slots = _canSwipe
-                    ? [
-                        for (
-                          var slot = page.floor() - 1;
-                          slot <= page.ceil() + 1;
-                          slot++
-                        )
-                          if (slot != front && (slot - page).abs() < 1.49) slot,
-                        front,
-                      ]
-                    : [front];
-                return SizedBox(
-                  width: space.maxWidth,
-                  height: space.maxHeight,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      for (final slot in slots)
-                        _card(slot, page, width, height, direction, reduced),
-                    ],
-                  ),
-                );
-              },
+            child: Flow(
+              key: const ValueKey('credential-stack'),
+              clipBehavior: Clip.none,
+              delegate: _CredentialStack(
+                position: _position,
+                entrance:
+                    entrance?.progress ?? const AlwaysStoppedAnimation(1.0),
+                firstSlot: _firstSlot,
+                card: Size(width, height),
+                axis: widget.axis,
+                direction: direction,
+                reduced: reduced,
+              ),
+              children: [
+                for (var i = 0; i < _residentCount; i++)
+                  _card(_firstSlot + i, closing: closing),
+              ],
             ),
           );
         },
@@ -376,158 +330,179 @@ class _AccountCarouselState extends State<AccountCarousel>
     );
   }
 
-  Widget _card(
-    int slot,
-    double page,
-    double width,
-    double height,
-    double direction,
-    bool reduced,
-  ) {
+  Widget _card(int slot, {required bool closing}) {
+    final active = !closing && !_moving && _activeSlot == slot;
+    final cached = _cards[slot];
+    if (cached != null && cached.active == active) return cached.child;
     final id = _idAt(slot);
-    final delta = slot - page;
-    final distance = delta.abs().clamp(0.0, 1.0);
-    final depth = math.max(0.0, (distance - .42) / .58);
-    final active = slot == page.round();
-    final blur = reduced ? 0.0 : (depth * 2).round() * .65;
-    final card = active
-        ? ExcludeSemantics(
-            excluding: _moving,
-            child: IgnorePointer(ignoring: _moving, child: _detailFor(id)),
-          )
-        : _previews.putIfAbsent((id, blur), () {
-            final brand = _publicIdentity(id);
-            return _AccountPreview(
-              service: brand.service,
-              palette: brand.palette,
-              blur: blur,
-            );
-          });
-    final vertical = widget.axis == Axis.vertical;
-    final separation =
-        (vertical ? height : width) *
-        (.125 * delta + .16 * math.sin(distance * math.pi) * delta.sign);
-    return Transform.translate(
-      key: ValueKey('carousel-card-$slot'),
-      offset: vertical
-          ? Offset(0, separation)
-          : Offset(separation * direction, reduced ? 0 : depth * NevSpace.sm),
-      child: Transform.scale(
-        scale: 1 - depth * .13 - math.max(0, delta.abs() - 1) * .26,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: RepaintBoundary(child: card),
+    final child = ExcludeSemantics(
+      key: ValueKey<String>('carousel-card-$slot'),
+      excluding: !active,
+      child: ExcludeFocus(
+        excluding: !active,
+        child: IgnorePointer(
+          ignoring: !active,
+          child: AccountDetail(
+            controller: widget.controller,
+            accountId: id,
+            clipboardSeconds: widget.clipboardSeconds,
+            onFeedback: widget.onFeedback,
+            verticalSwipe: widget.axis == Axis.vertical && _canSwipe,
+            masked: !active,
+            paletteFor: (appearance) => _accountPalette(id, appearance),
+          ),
         ),
       ),
     );
-  }
-
-  AccountDetail _detailFor(int id) {
-    final detail = _detail;
-    if (detail != null && detail.accountId == id && detail.masked == _moving) {
-      return detail;
-    }
-    return _detail = AccountDetail(
-      key: ValueKey(id),
-      controller: widget.controller,
-      accountId: id,
-      clipboardSeconds: widget.clipboardSeconds,
-      onFeedback: widget.onFeedback,
-      masked: _moving,
-      paletteFor: (appearance) => _accountPalette(id, appearance),
-    );
+    _cards[slot] = (active: active, child: child);
+    return child;
   }
 
   NevCredentialPalette? _accountPalette(int id, ServiceAppearance appearance) {
     if (appearance.logo.source == AccountLogoSource.catalog) {
       return catalogCredentialPalette(appearance.logo.catalogId);
     }
-    final sample = (_gestureSamples ?? _samples)[id];
-    if (sample?.colors != null &&
+    final sample = _samples[id];
+    if (!_deferredColors.contains(id) &&
+        sample?.colors != null &&
         identical(sample!.logo, appearance.logo.image)) {
       return sample.colors;
     }
-    return _publicIdentity(id).palette;
+    return _catalogPalettes.putIfAbsent(id, () {
+      final fields = widget.controller.byId(id)?.fields;
+      final brand = ServiceCatalog.identify(
+        id: fields?.serviceId,
+        name: fields?.service,
+      );
+      return catalogCredentialPalette(brand?.id);
+    });
   }
 }
 
-class _AccountPreview extends StatelessWidget {
-  const _AccountPreview({
-    required this.service,
-    required this.palette,
-    required this.blur,
-  });
+class _CredentialStack extends FlowDelegate {
+  _CredentialStack({
+    required this.position,
+    required this.entrance,
+    required this.firstSlot,
+    required this.card,
+    required this.axis,
+    required this.direction,
+    required this.reduced,
+  }) : super(repaint: Listenable.merge([position, entrance]));
 
-  final CatalogService? service;
-  final NevCredentialPalette? palette;
-  final double blur;
+  final Animation<double> position;
+  final ValueListenable<double> entrance;
+  final int firstSlot;
+  final Size card;
+  final Axis axis;
+  final double direction;
+  final bool reduced;
 
   @override
-  Widget build(BuildContext context) {
-    Widget header = Row(
-      children: [
-        ServiceBadge(
-          category: service?.category ?? AccountCategory.other,
-          serviceId: service?.id,
-          size: 56,
-        ),
-        const SizedBox(width: NevSpace.md),
-        Expanded(
-          child: Text(
-            service?.name ?? AppLocalizations.of(context).carouselAccount,
-            style: context.type.titleLarge?.copyWith(
-              color: NevCredentialSurface.ink,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-    if (blur > 0) {
-      header = ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: header,
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      BoxConstraints.tight(card);
+
+  @override
+  bool shouldRelayout(_CredentialStack oldDelegate) => oldDelegate.card != card;
+
+  @override
+  bool shouldRepaint(_CredentialStack oldDelegate) =>
+      oldDelegate.position != position ||
+      oldDelegate.entrance != entrance ||
+      oldDelegate.firstSlot != firstSlot ||
+      oldDelegate.card != card ||
+      oldDelegate.axis != axis ||
+      oldDelegate.direction != direction ||
+      oldDelegate.reduced != reduced;
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final page = position.value;
+    final floor = page.floor();
+    final leading = floor - firstSlot;
+    final trailing = leading + 1;
+    final origin = context.size.center(Offset.zero) - card.center(Offset.zero);
+    final horizontal = axis == Axis.horizontal;
+    final lift = reduced ? 1.0 : entrance.value;
+
+    void paint(int index) {
+      if (index < 0 || index >= context.childCount) return;
+      final delta = index + firstSlot - page;
+      final distance = delta.abs();
+      if (distance >= 2.5) return;
+      final travel = _travel(distance) * delta.sign;
+      final scale = _scale(distance);
+      final inset = card.center(Offset.zero) * (1 - scale);
+      final tail = _ease(((distance - 2) * 2).clamp(0.0, 1.0));
+      final depthOffset = horizontal
+          ? (inset.dy +
+                    (1 - scale) *
+                        NevSize.credentialDepthPeek /
+                        (1 - NevSize.credentialSecondDepth)) *
+                (1 - tail)
+          : 0.0;
+      final lag = math.min(2.0, distance) * NevMotion.credentialLiftLag;
+      final rise = ((lift - lag) / (1 - lag)).clamp(0.0, 1.0);
+      final fromBottom = rise < 1
+          ? (context.size.height -
+                    origin.dy +
+                    card.height * .18 +
+                    NevSpace.xs) *
+                (1 - NevMotion.credentialLift.transform(rise))
+          : 0.0;
+      context.paintChild(
+        index,
+        transform: Matrix4.translationValues(
+          origin.dx +
+              inset.dx +
+              (horizontal ? card.width * travel * direction : 0),
+          origin.dy +
+              inset.dy +
+              depthOffset +
+              fromBottom +
+              (horizontal ? 0 : card.height * travel),
+          0,
+        )..scaleByDouble(scale, scale, 1, 1),
       );
     }
-    final radius = BorderRadius.circular(context.tokens.controlRadius);
-    return ExcludeSemantics(
-      child: IgnorePointer(
-        child: NevCredentialSurface(
-          palette: context.visual.serviceColors ? palette : null,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: const BoxDecoration(color: Color(0x1c080f1a)),
-            child: Padding(
-              padding: EdgeInsets.all(
-                context.visual.compactCards ? NevSpace.md : NevSpace.lg,
-              ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: NevSpace.md,
-                  children: [
-                    Flexible(child: header),
-                    for (var i = 0; i < 2; i++)
-                      Flexible(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: radius,
-                            color: NevCredentialSurface.fieldFill,
-                          ),
-                          child: const SizedBox(height: NevSize.action),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+
+    // The center pair still changes order only after their footprints clear.
+    paint(leading - 2);
+    paint(trailing + 2);
+    paint(leading - 1);
+    paint(trailing + 1);
+    if (page - floor < .5) {
+      paint(trailing);
+      paint(leading);
+    } else {
+      paint(leading);
+      paint(trailing);
+    }
   }
+
+  static double _travel(double distance) {
+    if (distance <= .5) return distance;
+    if (distance < 1) {
+      final t = (distance - .5) * 2;
+      // Continuous velocity at the handoff and a resting overlap.
+      return .5 + t * (.5 + t * (-2.125 + 1.25 * t));
+    }
+    const secondPeek = .165;
+    if (distance <= 2) {
+      return .125 + (secondPeek - .125) * _ease(distance - 1);
+    }
+    // Exit the resident window behind the card on the same side.
+    final t = distance - 2;
+    return secondPeek + (t - secondPeek) * _ease(2 * t);
+  }
+
+  static double _scale(double distance) {
+    const first = NevSize.credentialFirstDepth;
+    const second = NevSize.credentialSecondDepth;
+    return distance <= 1
+        ? 1 + (first - 1) * _ease(distance)
+        : first + (second - first) * _ease(math.min(1.0, distance - 1));
+  }
+
+  static double _ease(double t) => t * t * (3 - 2 * t);
 }

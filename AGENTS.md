@@ -1,5 +1,7 @@
 # NevKey
 
+O NevKey está em manutenção desde a versão 1.0.0. Priorize correções de segurança, estabilidade e compatibilidade. Mantenha o escopo de funcionalidades enquanto vigorar esta fase.
+
 ## Escopo e arquitetura
 
 - Mantenha o app Android e em português brasileiro. O cofre opera offline. A consulta opcional de logotipos é o único uso de rede autorizado.
@@ -12,7 +14,7 @@
 - Use as superfícies de `Panel`, `NevField` e `NevAction`. Use texto puro nos títulos de Configurações e ícones nas opções. Preserve o indicador contínuo da cápsula e a ocultação imediata de conteúdo no bloqueio.
 - Concentre os campos declarativos em `ServiceTemplates`. Mantenha o identificador da conta independente de senhas e mostre apenas campos preenchidos no detalhe. Preserve campos legados mesmo quando deixarem de aparecer no editor.
 - Use `NevFormSections` para o espaçamento externo contínuo dos formulários. Use `NevScrollBehavior` como fonte da inércia e dos limites elásticos. Preserve a identidade dos campos focados durante reconstruções e transfira a posição e a velocidade do gesto ao encerrar um painel inferior.
-- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, restrinja o detalhe a uma conta central com dimensões comuns e use somente dados públicos do catálogo nas prévias laterais. Use a superfície de credencial para o detalhe, com ações iconográficas semânticas e alvo de toque preservado. Retire conteúdos revelados no início do deslocamento e ao bloquear.
+- A cápsula e a ação de adicionar compacta compartilham um recorte de fundo. Em carrosséis, mantenha credenciais completas com dimensões comuns em uma janela curta da sessão desbloqueada. Restrinja ações, foco e semântica ao cartão central assentado. Aplique a ocultação normal dos campos confidenciais às contas vizinhas e descarte as revelações ao iniciar o deslocamento. Use a superfície de credencial para o detalhe, com ações iconográficas semânticas e alvo de toque preservado. Retire conteúdos revelados no início do deslocamento e ao bloquear.
 - Derive lista e carrossel da mesma organização filtrada nas Preferências. Organize por inicial, criação ou categoria sem alterar registros. Reuse a mesma física circular nos dois eixos. No eixo vertical, preserve a rolagem dos campos dentro da credencial. Use acento sólido com contraste nas ações e seleções e `NevScrollEdges` junto aos controles fixos. Pause o fundo do Cofre fora do destino ativo e em segundo plano.
 - Mantenha cores e ícones individuais no payload cifrado e o tom ambiental nas preferências de aparência. Integre campos adicionais ao bloco principal de entradas. Valide logotipos empacotados e registre fontes e limites de redistribuição antes de adicionar marcas.
 

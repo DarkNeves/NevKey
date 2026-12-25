@@ -58,6 +58,7 @@ class VaultScreenState extends State<VaultScreen> {
   bool _favorites = false;
   bool _dockCollapsed = false;
   bool _adding = false;
+  bool _openingAccount = false;
   CategoryChoice? _category;
   CategoryChoice? get _activeCategory {
     final category = _category;
@@ -120,6 +121,7 @@ class VaultScreenState extends State<VaultScreen> {
           AccountEditor(
             selection: service,
             controller: widget.controller,
+            clipboardSeconds: widget.clipboardSeconds,
             cachedLogo: widget.controller.cachedWebsiteLogo,
             persist: (fields, profile, customFields, appearance, category) =>
                 widget.controller.save(
@@ -145,24 +147,32 @@ class VaultScreenState extends State<VaultScreen> {
   }
 
   Future<void> _open(VaultAccount account, List<VaultAccount> ordered) async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    unawaited(widget.onFeedback());
-    final result = await showNevOverlay<AccountDetailResult>(
-      context,
-      fullWidth: true,
-      builder: (_) => AccountCarousel(
-        axis: widget.carouselAxis,
-        accountIds: ordered
-            .map((account) => account.id)
-            .toList(growable: false),
-        initialIndex: ordered.indexWhere((entry) => entry.id == account.id),
-        controller: widget.controller,
-        clipboardSeconds: widget.clipboardSeconds,
-        onFeedback: widget.onFeedback,
-      ),
-    );
-    if (mounted && result == AccountDetailResult.deleted) {
-      showNevNotice(context, AppLocalizations.of(context).accountDeleted);
+    if (_openingAccount) return;
+    _openingAccount = true;
+    try {
+      FocusManager.instance.primaryFocus?.unfocus();
+      unawaited(widget.onFeedback());
+      final result = await showNevOverlay<AccountDetailResult>(
+        context,
+        fullWidth: true,
+        liftCredentials: true,
+        waitForExit: true,
+        builder: (_) => AccountCarousel(
+          axis: widget.carouselAxis,
+          accountIds: ordered
+              .map((account) => account.id)
+              .toList(growable: false),
+          initialIndex: ordered.indexWhere((entry) => entry.id == account.id),
+          controller: widget.controller,
+          clipboardSeconds: widget.clipboardSeconds,
+          onFeedback: widget.onFeedback,
+        ),
+      );
+      if (mounted && result == AccountDetailResult.deleted) {
+        showNevNotice(context, AppLocalizations.of(context).accountDeleted);
+      }
+    } finally {
+      _openingAccount = false;
     }
   }
 
@@ -527,6 +537,7 @@ class _AccountTile extends StatelessWidget {
         serviceId: fields.serviceId,
         serviceName: fields.service,
         appearance: account.appearance,
+        listSurface: true,
         size: 40,
       ),
       trailing: fields.favorite

@@ -34,6 +34,36 @@ migrate_working_dir/
 /lib/l10n/generated/
 /coverage/
 
+# Local credentials, personal vault data, and distribution artifacts
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.pem
+*.lineage
+*.nevkey
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.apk
+*.aab
+*.idsig
+*.jks.bak
+*.keystore.bak
+**/key.properties
+**/local.properties
+
+# Android private signing material
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pk8
+
 # Symbolication related
 app.*.symbols
 

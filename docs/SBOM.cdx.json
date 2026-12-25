@@ -1,0 +1,4397 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:pub/nevkey@1.1.2+20",
+      "name": "nevkey",
+      "version": "1.1.2+20",
+      "scope": "required",
+      "licenses": [
+        {"license": {"id": "MIT"}}
+      ],
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "pubspec.lock e Gradle"
+        }
+      ],
+      "purl": "pkg:pub/nevkey@1.1.2+20"
+    },
+    "properties": [
+      {
+        "name": "nevkey:scope",
+        "value": "Pub runtime/dev; APK release ARM64; assets; APIs Android"
+      },
+      {
+        "name": "nevkey:resolution",
+        "value": "pubspec.lock e Gradle releaseRuntimeClasspath offline"
+      },
+      {
+        "name": "nevkey:excluded-other-abis",
+        "value": "io.flutter:armeabi_v7a_release:1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 FAILED; io.flutter:x86_64_release:1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 FAILED"
+      },
+      {
+        "name": "nevkey:license-coverage",
+        "value": "LICENSE Pub e POM local quando identificável; ativo de marcas tem proveniência separada"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity-ktx@1.8.1",
+      "name": "activity-ktx",
+      "version": "1.8.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity-ktx@1.8.1",
+      "group": "androidx.activity"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity@1.8.1",
+      "name": "activity",
+      "version": "1.8.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity@1.8.1",
+      "group": "androidx.activity",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation-experimental@1.4.0",
+      "name": "annotation-experimental",
+      "version": "1.4.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation-experimental@1.4.0",
+      "group": "androidx.annotation"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation-jvm@1.8.1",
+      "name": "annotation-jvm",
+      "version": "1.8.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation-jvm@1.8.1",
+      "group": "androidx.annotation"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation@1.8.1",
+      "name": "annotation",
+      "version": "1.8.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation@1.8.1",
+      "group": "androidx.annotation"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.appcompat/appcompat-resources@1.1.0",
+      "name": "appcompat-resources",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.appcompat/appcompat-resources@1.1.0",
+      "group": "androidx.appcompat"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.appcompat/appcompat@1.1.0",
+      "name": "appcompat",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.appcompat/appcompat@1.1.0",
+      "group": "androidx.appcompat"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+      "name": "core-common",
+      "version": "2.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+      "group": "androidx.arch.core"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+      "name": "core-runtime",
+      "version": "2.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+      "group": "androidx.arch.core"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.asynclayoutinflater/asynclayoutinflater@1.0.0",
+      "name": "asynclayoutinflater",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.asynclayoutinflater/asynclayoutinflater@1.0.0",
+      "group": "androidx.asynclayoutinflater"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.collection/collection-ktx@1.1.0",
+      "name": "collection-ktx",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.collection/collection-ktx@1.1.0",
+      "group": "androidx.collection"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.collection/collection@1.1.0",
+      "name": "collection",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.collection/collection@1.1.0",
+      "group": "androidx.collection"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+      "name": "concurrent-futures",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+      "group": "androidx.concurrent"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.coordinatorlayout/coordinatorlayout@1.0.0",
+      "name": "coordinatorlayout",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.coordinatorlayout/coordinatorlayout@1.0.0",
+      "group": "androidx.coordinatorlayout"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core-ktx@1.13.1",
+      "name": "core-ktx",
+      "version": "1.13.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core-ktx@1.13.1",
+      "group": "androidx.core"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core@1.13.1",
+      "name": "core",
+      "version": "1.13.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core@1.13.1",
+      "group": "androidx.core"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.cursoradapter/cursoradapter@1.0.0",
+      "name": "cursoradapter",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.cursoradapter/cursoradapter@1.0.0",
+      "group": "androidx.cursoradapter"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.customview/customview@1.1.0",
+      "name": "customview",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.customview/customview@1.1.0",
+      "group": "androidx.customview"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-android@1.1.7",
+      "name": "datastore-android",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-android@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+      "name": "datastore-core-android",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-core-okio-jvm@1.1.7",
+      "name": "datastore-core-okio-jvm",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-core-okio-jvm@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-core-okio@1.1.7",
+      "name": "datastore-core-okio",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-core-okio@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+      "name": "datastore-core",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences-android@1.1.7",
+      "name": "datastore-preferences-android",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences-android@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences-core-android@1.1.7",
+      "name": "datastore-preferences-core-android",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences-core-android@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences-core@1.1.7",
+      "name": "datastore-preferences-core",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences-core@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences-external-protobuf@1.1.7",
+      "name": "datastore-preferences-external-protobuf",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences-external-protobuf@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences-proto@1.1.7",
+      "name": "datastore-preferences-proto",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences-proto@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences@1.1.7",
+      "name": "datastore-preferences",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore@1.1.7",
+      "name": "datastore",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore@1.1.7",
+      "group": "androidx.datastore",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.documentfile/documentfile@1.0.0",
+      "name": "documentfile",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.documentfile/documentfile@1.0.0",
+      "group": "androidx.documentfile"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.drawerlayout/drawerlayout@1.0.0",
+      "name": "drawerlayout",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.drawerlayout/drawerlayout@1.0.0",
+      "group": "androidx.drawerlayout"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.exifinterface/exifinterface@1.4.1",
+      "name": "exifinterface",
+      "version": "1.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.exifinterface/exifinterface@1.4.1",
+      "group": "androidx.exifinterface",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.fragment/fragment-ktx@1.7.1",
+      "name": "fragment-ktx",
+      "version": "1.7.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.fragment/fragment-ktx@1.7.1",
+      "group": "androidx.fragment",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.fragment/fragment@1.7.1",
+      "name": "fragment",
+      "version": "1.7.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.fragment/fragment@1.7.1",
+      "group": "androidx.fragment",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+      "name": "interpolator",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+      "group": "androidx.interpolator"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.legacy/legacy-support-core-ui@1.0.0",
+      "name": "legacy-support-core-ui",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.legacy/legacy-support-core-ui@1.0.0",
+      "group": "androidx.legacy"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.legacy/legacy-support-core-utils@1.0.0",
+      "name": "legacy-support-core-utils",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.legacy/legacy-support-core-utils@1.0.0",
+      "group": "androidx.legacy"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.7.0",
+      "name": "lifecycle-common-java8",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+      "name": "lifecycle-common",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.7.0",
+      "name": "lifecycle-livedata-core-ktx",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+      "name": "lifecycle-livedata-core",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata@2.7.0",
+      "name": "lifecycle-livedata",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-livedata@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-process@2.7.0",
+      "name": "lifecycle-process",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-process@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.7.0",
+      "name": "lifecycle-runtime-ktx",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+      "name": "lifecycle-runtime",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.7.0",
+      "name": "lifecycle-viewmodel-ktx",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.7.0",
+      "name": "lifecycle-viewmodel-savedstate",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+      "name": "lifecycle-viewmodel",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+      "group": "androidx.lifecycle",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.loader/loader@1.0.0",
+      "name": "loader",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.loader/loader@1.0.0",
+      "group": "androidx.loader"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.0.0",
+      "name": "localbroadcastmanager",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.0.0",
+      "group": "androidx.localbroadcastmanager"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.preference/preference@1.2.1",
+      "name": "preference",
+      "version": "1.2.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.preference/preference@1.2.1",
+      "group": "androidx.preference",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.print/print@1.0.0",
+      "name": "print",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.print/print@1.0.0",
+      "group": "androidx.print"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+      "name": "profileinstaller",
+      "version": "1.3.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+      "group": "androidx.profileinstaller"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.recyclerview/recyclerview@1.0.0",
+      "name": "recyclerview",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.recyclerview/recyclerview@1.0.0",
+      "group": "androidx.recyclerview"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate-ktx@1.2.1",
+      "name": "savedstate-ktx",
+      "version": "1.2.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate-ktx@1.2.1",
+      "group": "androidx.savedstate"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+      "name": "savedstate",
+      "version": "1.2.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+      "group": "androidx.savedstate"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.slidingpanelayout/slidingpanelayout@1.2.0",
+      "name": "slidingpanelayout",
+      "version": "1.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.slidingpanelayout/slidingpanelayout@1.2.0",
+      "group": "androidx.slidingpanelayout",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+      "name": "startup-runtime",
+      "version": "1.1.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+      "group": "androidx.startup"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.swiperefreshlayout/swiperefreshlayout@1.0.0",
+      "name": "swiperefreshlayout",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.swiperefreshlayout/swiperefreshlayout@1.0.0",
+      "group": "androidx.swiperefreshlayout"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.tracing/tracing@1.2.0",
+      "name": "tracing",
+      "version": "1.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.tracing/tracing@1.2.0",
+      "group": "androidx.tracing"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.transition/transition@1.4.1",
+      "name": "transition",
+      "version": "1.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.transition/transition@1.4.1",
+      "group": "androidx.transition",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.vectordrawable/vectordrawable-animated@1.1.0",
+      "name": "vectordrawable-animated",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.vectordrawable/vectordrawable-animated@1.1.0",
+      "group": "androidx.vectordrawable"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0",
+      "name": "vectordrawable",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0",
+      "group": "androidx.vectordrawable"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+      "name": "versionedparcelable",
+      "version": "1.1.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+      "group": "androidx.versionedparcelable"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.viewpager/viewpager@1.0.0",
+      "name": "viewpager",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.viewpager/viewpager@1.0.0",
+      "group": "androidx.viewpager"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.window.extensions.core/core@1.0.0",
+      "name": "core",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.window.extensions.core/core@1.0.0",
+      "group": "androidx.window.extensions.core"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.window/window-java@1.2.0",
+      "name": "window-java",
+      "version": "1.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.window/window-java@1.2.0",
+      "group": "androidx.window",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.window/window@1.2.0",
+      "name": "window",
+      "version": "1.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/androidx.window/window@1.2.0",
+      "group": "androidx.window",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.getkeepsafe.relinker/relinker@1.4.5",
+      "name": "relinker",
+      "version": "1.4.5",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/com.getkeepsafe.relinker/relinker@1.4.5",
+      "group": "com.getkeepsafe.relinker",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.guava/listenablefuture@1.0",
+      "name": "listenablefuture",
+      "version": "1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/com.google.guava/listenablefuture@1.0",
+      "group": "com.google.guava"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.squareup.okio/okio-jvm@3.4.0",
+      "name": "okio-jvm",
+      "version": "3.4.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.4.0",
+      "group": "com.squareup.okio",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.squareup.okio/okio@3.4.0",
+      "name": "okio",
+      "version": "3.4.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio@3.4.0",
+      "group": "com.squareup.okio",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.flutter/arm64_v8a_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "name": "arm64_v8a_release",
+      "version": "1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/io.flutter/arm64_v8a_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "group": "io.flutter"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.flutter/flutter_embedding_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "name": "flutter_embedding_release",
+      "version": "1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/io.flutter/flutter_embedding_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "group": "io.flutter"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-android-extensions-runtime@1.9.22",
+      "name": "kotlin-android-extensions-runtime",
+      "version": "1.9.22",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-android-extensions-runtime@1.9.22",
+      "group": "org.jetbrains.kotlin",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-parcelize-runtime@1.9.22",
+      "name": "kotlin-parcelize-runtime",
+      "version": "1.9.22",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-parcelize-runtime@1.9.22",
+      "group": "org.jetbrains.kotlin",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.8.20",
+      "name": "kotlin-stdlib-jdk7",
+      "version": "1.8.20",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.8.20",
+      "group": "org.jetbrains.kotlin",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+      "name": "kotlin-stdlib-jdk8",
+      "version": "1.8.20",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+      "group": "org.jetbrains.kotlin"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+      "name": "kotlin-stdlib",
+      "version": "2.4.20",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+      "group": "org.jetbrains.kotlin",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3",
+      "name": "kotlinx-coroutines-android",
+      "version": "1.7.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3",
+      "group": "org.jetbrains.kotlinx"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.7.3",
+      "name": "kotlinx-coroutines-bom",
+      "version": "1.7.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.7.3",
+      "group": "org.jetbrains.kotlinx"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.7.3",
+      "name": "kotlinx-coroutines-core-jvm",
+      "version": "1.7.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.7.3",
+      "group": "org.jetbrains.kotlinx"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3",
+      "name": "kotlinx-coroutines-core",
+      "version": "1.7.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3",
+      "group": "org.jetbrains.kotlinx"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains/annotations@23.0.0",
+      "name": "annotations",
+      "version": "23.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains/annotations@23.0.0",
+      "group": "org.jetbrains"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jspecify/jspecify@1.0.0",
+      "name": "jspecify",
+      "version": "1.0.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Gradle releaseRuntimeClasspath"
+        }
+      ],
+      "purl": "pkg:maven/org.jspecify/jspecify@1.0.0",
+      "group": "org.jspecify"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/args@2.7.0",
+      "name": "args",
+      "version": "2.7.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/args@2.7.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/async@2.13.1",
+      "name": "async",
+      "version": "2.13.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/async@2.13.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/boolean_selector@2.1.2",
+      "name": "boolean_selector",
+      "version": "2.1.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/boolean_selector@2.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/characters@1.4.1",
+      "name": "characters",
+      "version": "1.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/characters@1.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/cli_util@0.6.2",
+      "name": "cli_util",
+      "version": "0.6.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/cli_util@0.6.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/clock@1.1.3",
+      "name": "clock",
+      "version": "1.1.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/clock@1.1.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/code_assets@2.2.0",
+      "name": "code_assets",
+      "version": "2.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/code_assets@2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/collection@1.19.1",
+      "name": "collection",
+      "version": "1.19.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/collection@1.19.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/crypto@3.0.8",
+      "name": "crypto",
+      "version": "3.0.8",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/crypto@3.0.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/cryptography@2.9.0",
+      "name": "cryptography",
+      "version": "2.9.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/cryptography@2.9.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/cupertino_ui@1.1.7",
+      "name": "cupertino_ui",
+      "version": "1.1.7",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/cupertino_ui@1.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/fake_async@1.3.3",
+      "name": "fake_async",
+      "version": "1.3.3",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/fake_async@1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/ffi@2.2.0",
+      "name": "ffi",
+      "version": "2.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/ffi@2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/file@7.0.1",
+      "name": "file",
+      "version": "7.0.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/file@7.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/flutter_lints@6.0.0",
+      "name": "flutter_lints",
+      "version": "6.0.0",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart dev (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/flutter_lints@6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/flutter_svg@2.5.1",
+      "name": "flutter_svg",
+      "version": "2.5.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/flutter_svg@2.5.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/hooks@2.2.0",
+      "name": "hooks",
+      "version": "2.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/hooks@2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/http@1.6.0",
+      "name": "http",
+      "version": "1.6.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/http@1.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/http_parser@4.1.2",
+      "name": "http_parser",
+      "version": "4.1.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/http_parser@4.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/intl@0.20.3",
+      "name": "intl",
+      "version": "0.20.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/intl@0.20.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/leak_tracker@11.0.2",
+      "name": "leak_tracker",
+      "version": "11.0.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/leak_tracker@11.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+      "name": "leak_tracker_flutter_testing",
+      "version": "3.0.10",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/leak_tracker_testing@3.0.2",
+      "name": "leak_tracker_testing",
+      "version": "3.0.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/leak_tracker_testing@3.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/lints@6.1.0",
+      "name": "lints",
+      "version": "6.1.0",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/lints@6.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/listen@1.0.1",
+      "name": "listen",
+      "version": "1.0.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/listen@1.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/logging@1.3.0",
+      "name": "logging",
+      "version": "1.3.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/logging@1.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/matcher@0.12.20",
+      "name": "matcher",
+      "version": "0.12.20",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/matcher@0.12.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/material_color_utilities@0.13.0",
+      "name": "material_color_utilities",
+      "version": "0.13.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/material_color_utilities@0.13.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/material_ui@1.12.0",
+      "name": "material_ui",
+      "version": "1.12.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/material_ui@1.12.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/meta@1.19.0",
+      "name": "meta",
+      "version": "1.19.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/meta@1.19.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/objective_c@9.6.4",
+      "name": "objective_c",
+      "version": "9.6.4",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/objective_c@9.6.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/path@1.9.1",
+      "name": "path",
+      "version": "1.9.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/path@1.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/path_parsing@1.1.0",
+      "name": "path_parsing",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/path_parsing@1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/path_provider_linux@2.2.2",
+      "name": "path_provider_linux",
+      "version": "2.2.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/path_provider_linux@2.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/path_provider_platform_interface@2.1.3",
+      "name": "path_provider_platform_interface",
+      "version": "2.1.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/path_provider_platform_interface@2.1.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/path_provider_windows@2.3.0",
+      "name": "path_provider_windows",
+      "version": "2.3.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/path_provider_windows@2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/petitparser@7.3.0",
+      "name": "petitparser",
+      "version": "7.3.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/petitparser@7.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/platform@3.2.0",
+      "name": "platform",
+      "version": "3.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/platform@3.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/plugin_platform_interface@2.1.8",
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/plugin_platform_interface@2.1.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/pub_semver@2.2.1",
+      "name": "pub_semver",
+      "version": "2.2.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/pub_semver@2.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/record_use@1.1.1",
+      "name": "record_use",
+      "version": "1.1.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/record_use@1.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences@2.5.6",
+      "name": "shared_preferences",
+      "version": "2.5.6",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences@2.5.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_android@2.4.28",
+      "name": "shared_preferences_android",
+      "version": "2.4.28",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_android@2.4.28",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_foundation@2.6.2",
+      "name": "shared_preferences_foundation",
+      "version": "2.6.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_foundation@2.6.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_linux@2.4.1",
+      "name": "shared_preferences_linux",
+      "version": "2.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_linux@2.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_platform_interface@2.4.2",
+      "name": "shared_preferences_platform_interface",
+      "version": "2.4.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_platform_interface@2.4.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_web@2.4.3",
+      "name": "shared_preferences_web",
+      "version": "2.4.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_web@2.4.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/shared_preferences_windows@2.4.1",
+      "name": "shared_preferences_windows",
+      "version": "2.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/shared_preferences_windows@2.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/source_span@1.10.2",
+      "name": "source_span",
+      "version": "1.10.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/source_span@1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/stack_trace@1.12.2",
+      "name": "stack_trace",
+      "version": "1.12.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/stack_trace@1.12.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/stream_channel@2.1.4",
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/stream_channel@2.1.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/string_scanner@1.4.1",
+      "name": "string_scanner",
+      "version": "1.4.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/string_scanner@1.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/term_glyph@1.2.2",
+      "name": "term_glyph",
+      "version": "1.2.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/term_glyph@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/test_api@0.7.14",
+      "name": "test_api",
+      "version": "0.7.14",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/test_api@0.7.14",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/typed_data@1.4.0",
+      "name": "typed_data",
+      "version": "1.4.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/typed_data@1.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/vector_graphics@1.3.2",
+      "name": "vector_graphics",
+      "version": "1.3.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/vector_graphics@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/vector_graphics_codec@1.2.0",
+      "name": "vector_graphics_codec",
+      "version": "1.2.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/vector_graphics_codec@1.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "name": "vector_graphics_compiler",
+      "version": "1.3.8",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/vector_math@2.4.3",
+      "name": "vector_math",
+      "version": "2.4.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/vector_math@2.4.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/vm_service@15.4.0",
+      "name": "vm_service",
+      "version": "15.4.0",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/vm_service@15.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/web@1.1.2",
+      "name": "web",
+      "version": "1.1.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/web@1.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/xdg_directories@1.1.0",
+      "name": "xdg_directories",
+      "version": "1.1.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/xdg_directories@1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/xml@7.0.1",
+      "name": "xml",
+      "version": "7.0.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/xml@7.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pub/yaml@3.1.4",
+      "name": "yaml",
+      "version": "3.1.4",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (hosted)"
+        }
+      ],
+      "purl": "pkg:pub/yaml@3.1.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:android:keystore",
+      "name": "Android Keystore",
+      "version": "Android API 30+",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Autenticação biométrica por operação"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:android:sqlite",
+      "name": "SQLite (Android framework)",
+      "version": "Android API 24+",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Fornecido pelo sistema"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "urn:nevkey:assets:catalog",
+      "name": "Catálogo local de logotipos",
+      "version": "1.1.2+20",
+      "scope": "required",
+      "licenses": [
+        {"license": {"id": "MIT"}}
+      ],
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "assets/brands/SOURCES.json"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "urn:nevkey:sdk:dart",
+      "name": "Dart SDK",
+      "version": "3.14.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Flutter stable SDK"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "urn:nevkey:sdk:flutter",
+      "name": "Flutter SDK",
+      "version": "3.50.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "7ba05ddf9b7af365a5d690bd7c42718d74a17a75"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:sdk:flutter:flutter",
+      "name": "flutter",
+      "version": "3.50.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (sdk)"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:sdk:flutter:flutter_localizations",
+      "name": "flutter_localizations",
+      "version": "3.50.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart direct (sdk)"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:sdk:flutter:flutter_test",
+      "name": "flutter_test",
+      "version": "3.50.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart dev (sdk)"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:sdk:flutter:flutter_web_plugins",
+      "name": "flutter_web_plugins",
+      "version": "3.50.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (sdk)"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "urn:nevkey:sdk:flutter:sky_engine",
+      "name": "sky_engine",
+      "version": "3.50.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "nevkey:resolution",
+          "value": "Dart transitive (sdk)"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:maven/androidx.activity/activity-ktx@1.8.1",
+      "dependsOn": [
+        "pkg:maven/androidx.activity/activity@1.8.1",
+        "pkg:maven/androidx.core/core-ktx@1.13.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.7.0",
+        "pkg:maven/androidx.savedstate/savedstate-ktx@1.2.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.activity/activity@1.8.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+        "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+        "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+        "pkg:maven/androidx.tracing/tracing@1.2.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.annotation/annotation-experimental@1.4.0",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.annotation/annotation-jvm@1.8.1",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.annotation/annotation@1.8.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation-jvm@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.appcompat/appcompat-resources@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.vectordrawable/vectordrawable-animated@1.1.0",
+        "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.appcompat/appcompat@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.appcompat/appcompat-resources@1.1.0",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.cursoradapter/cursoradapter@1.0.0",
+        "pkg:maven/androidx.drawerlayout/drawerlayout@1.0.0",
+        "pkg:maven/androidx.fragment/fragment@1.7.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.arch.core/core-common@2.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.asynclayoutinflater/asynclayoutinflater@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.collection/collection-ktx@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.collection/collection@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/com.google.guava/listenablefuture@1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.coordinatorlayout/coordinatorlayout@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.customview/customview@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.core/core-ktx@1.13.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.core/core@1.13.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation-experimental@1.4.0",
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+        "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.cursoradapter/cursoradapter@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.customview/customview@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-android@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.datastore/datastore-core-okio@1.1.7",
+        "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+        "pkg:maven/com.squareup.okio/okio@3.4.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-parcelize-runtime@1.9.22",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-core-okio-jvm@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+        "pkg:maven/com.squareup.okio/okio@3.4.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-core-okio@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-core-okio-jvm@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-core-android@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences-android@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-preferences-core@1.1.7",
+        "pkg:maven/androidx.datastore/datastore@1.1.7",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences-core-android@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-core-okio@1.1.7",
+        "pkg:maven/androidx.datastore/datastore-core@1.1.7",
+        "pkg:maven/androidx.datastore/datastore-preferences-proto@1.1.7",
+        "pkg:maven/com.squareup.okio/okio@3.4.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences-core@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-preferences-core-android@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences-external-protobuf@1.1.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences-proto@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-preferences-external-protobuf@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore-preferences@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-preferences-android@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.datastore/datastore@1.1.7",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-android@1.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.documentfile/documentfile@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.drawerlayout/drawerlayout@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.customview/customview@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.exifinterface/exifinterface@1.4.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/org.jspecify/jspecify@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.fragment/fragment-ktx@1.7.1",
+      "dependsOn": [
+        "pkg:maven/androidx.activity/activity-ktx@1.8.1",
+        "pkg:maven/androidx.collection/collection-ktx@1.1.0",
+        "pkg:maven/androidx.core/core-ktx@1.13.1",
+        "pkg:maven/androidx.fragment/fragment@1.7.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.7.0",
+        "pkg:maven/androidx.savedstate/savedstate-ktx@1.2.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.fragment/fragment@1.7.1",
+      "dependsOn": [
+        "pkg:maven/androidx.activity/activity@1.8.1",
+        "pkg:maven/androidx.annotation/annotation-experimental@1.4.0",
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core-ktx@1.13.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+        "pkg:maven/androidx.loader/loader@1.0.0",
+        "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+        "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+        "pkg:maven/androidx.viewpager/viewpager@1.0.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.legacy/legacy-support-core-ui@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.asynclayoutinflater/asynclayoutinflater@1.0.0",
+        "pkg:maven/androidx.coordinatorlayout/coordinatorlayout@1.0.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.cursoradapter/cursoradapter@1.0.0",
+        "pkg:maven/androidx.customview/customview@1.1.0",
+        "pkg:maven/androidx.drawerlayout/drawerlayout@1.0.0",
+        "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+        "pkg:maven/androidx.legacy/legacy-support-core-utils@1.0.0",
+        "pkg:maven/androidx.slidingpanelayout/slidingpanelayout@1.2.0",
+        "pkg:maven/androidx.swiperefreshlayout/swiperefreshlayout@1.0.0",
+        "pkg:maven/androidx.viewpager/viewpager@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.legacy/legacy-support-core-utils@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.documentfile/documentfile@1.0.0",
+        "pkg:maven/androidx.loader/loader@1.0.0",
+        "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.0.0",
+        "pkg:maven/androidx.print/print@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.arch.core/core-common@2.2.0",
+        "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.arch.core/core-common@2.2.0",
+        "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-process@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.arch.core/core-common@2.2.0",
+        "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+        "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core-ktx@1.13.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+        "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.loader/loader@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.7.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.preference/preference@1.2.1",
+      "dependsOn": [
+        "pkg:maven/androidx.activity/activity-ktx@1.8.1",
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.appcompat/appcompat@1.1.0",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.fragment/fragment-ktx@1.7.1",
+        "pkg:maven/androidx.recyclerview/recyclerview@1.0.0",
+        "pkg:maven/androidx.slidingpanelayout/slidingpanelayout@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.print/print@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.profileinstaller/profileinstaller@1.3.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+        "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+        "pkg:maven/com.google.guava/listenablefuture@1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.recyclerview/recyclerview@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.legacy/legacy-support-core-ui@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.savedstate/savedstate-ktx@1.2.1",
+      "dependsOn": [
+        "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.savedstate/savedstate@1.2.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.arch.core/core-common@2.2.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.slidingpanelayout/slidingpanelayout@1.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.customview/customview@1.1.0",
+        "pkg:maven/androidx.transition/transition@1.4.1",
+        "pkg:maven/androidx.window/window@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.tracing/tracing@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.swiperefreshlayout/swiperefreshlayout@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.interpolator/interpolator@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.tracing/tracing@1.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.transition/transition@1.4.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.vectordrawable/vectordrawable-animated@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+        "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.viewpager/viewpager@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.customview/customview@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.window.extensions.core/core@1.0.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.window/window-java@1.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.window/window@1.2.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/androidx.window/window@1.2.0",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.collection/collection@1.1.0",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.window.extensions.core/core@1.0.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/com.getkeepsafe.relinker/relinker@1.4.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/com.google.guava/listenablefuture@1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/com.squareup.okio/okio-jvm@3.4.0",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/com.squareup.okio/okio@3.4.0",
+      "dependsOn": [
+        "pkg:maven/com.squareup.okio/okio-jvm@3.4.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/io.flutter/arm64_v8a_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/io.flutter/flutter_embedding_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+      "dependsOn": [
+        "pkg:maven/androidx.annotation/annotation@1.8.1",
+        "pkg:maven/androidx.core/core@1.13.1",
+        "pkg:maven/androidx.exifinterface/exifinterface@1.4.1",
+        "pkg:maven/androidx.fragment/fragment@1.7.1",
+        "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-process@2.7.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.7.0",
+        "pkg:maven/androidx.tracing/tracing@1.2.0",
+        "pkg:maven/androidx.window/window-java@1.2.0",
+        "pkg:maven/com.getkeepsafe.relinker/relinker@1.4.5"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-android-extensions-runtime@1.9.22",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-parcelize-runtime@1.9.22",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-android-extensions-runtime@1.9.22",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.8.20",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.8.20",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains/annotations@23.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.7.3",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.7.3",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.7.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.7.3",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.7.3",
+        "pkg:maven/org.jetbrains/annotations@23.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.7.3",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains/annotations@23.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.jspecify/jspecify@1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/args@2.7.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/async@2.13.1",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/boolean_selector@2.1.2",
+      "dependsOn": [
+        "pkg:pub/source_span@1.10.2",
+        "pkg:pub/string_scanner@1.4.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/characters@1.4.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/cli_util@0.6.2",
+      "dependsOn": [
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/clock@1.1.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/code_assets@2.2.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/hooks@2.2.0",
+        "pkg:pub/logging@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/collection@1.19.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/crypto@3.0.8",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/cryptography@2.9.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/crypto@3.0.8",
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/typed_data@1.4.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/cupertino_ui@1.1.7",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/intl@0.20.3",
+        "urn:nevkey:sdk:flutter:flutter",
+        "urn:nevkey:sdk:flutter:flutter_localizations"
+      ]
+    },
+    {
+      "ref": "pkg:pub/fake_async@1.3.3",
+      "dependsOn": [
+        "pkg:pub/clock@1.1.3",
+        "pkg:pub/collection@1.19.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/ffi@2.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/file@7.0.1",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/flutter_lints@6.0.0",
+      "dependsOn": [
+        "pkg:pub/lints@6.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/flutter_svg@2.5.1",
+      "dependsOn": [
+        "pkg:pub/http@1.6.0",
+        "pkg:pub/vector_graphics@1.3.2",
+        "pkg:pub/vector_graphics_codec@1.2.0",
+        "pkg:pub/vector_graphics_compiler@1.3.8",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/hooks@2.2.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/crypto@3.0.8",
+        "pkg:pub/logging@1.3.0",
+        "pkg:pub/pub_semver@2.2.1",
+        "pkg:pub/record_use@1.1.1",
+        "pkg:pub/yaml@3.1.4"
+      ]
+    },
+    {
+      "ref": "pkg:pub/http@1.6.0",
+      "dependsOn": [
+        "pkg:pub/async@2.13.1",
+        "pkg:pub/http_parser@4.1.2",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/web@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:pub/http_parser@4.1.2",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/source_span@1.10.2",
+        "pkg:pub/string_scanner@1.4.1",
+        "pkg:pub/typed_data@1.4.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/intl@0.20.3",
+      "dependsOn": [
+        "pkg:pub/clock@1.1.3",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/leak_tracker@11.0.2",
+      "dependsOn": [
+        "pkg:pub/clock@1.1.3",
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/vm_service@15.4.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+      "dependsOn": [
+        "pkg:pub/leak_tracker@11.0.2",
+        "pkg:pub/leak_tracker_testing@3.0.2",
+        "pkg:pub/matcher@0.12.20",
+        "pkg:pub/meta@1.19.0",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/leak_tracker_testing@3.0.2",
+      "dependsOn": [
+        "pkg:pub/leak_tracker@11.0.2",
+        "pkg:pub/matcher@0.12.20",
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/lints@6.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/listen@1.0.1",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/logging@1.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/matcher@0.12.20",
+      "dependsOn": [
+        "pkg:pub/async@2.13.1",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/stack_trace@1.12.2",
+        "pkg:pub/term_glyph@1.2.2",
+        "pkg:pub/test_api@0.7.14"
+      ]
+    },
+    {
+      "ref": "pkg:pub/material_color_utilities@0.13.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/material_ui@1.12.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/cupertino_ui@1.1.7",
+        "pkg:pub/intl@0.20.3",
+        "pkg:pub/material_color_utilities@0.13.0",
+        "pkg:pub/vector_math@2.4.3",
+        "urn:nevkey:sdk:flutter:flutter",
+        "urn:nevkey:sdk:flutter:flutter_localizations"
+      ]
+    },
+    {
+      "ref": "pkg:pub/meta@1.19.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/nevkey@1.1.2+20",
+      "dependsOn": [
+        "pkg:maven/io.flutter/arm64_v8a_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:pub/cryptography@2.9.0",
+        "pkg:pub/cupertino_ui@1.1.7",
+        "pkg:pub/flutter_lints@6.0.0",
+        "pkg:pub/flutter_svg@2.5.1",
+        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/shared_preferences@2.5.6",
+        "pkg:pub/shared_preferences_android@2.4.28",
+        "urn:nevkey:android:keystore",
+        "urn:nevkey:android:sqlite",
+        "urn:nevkey:assets:catalog",
+        "urn:nevkey:sdk:dart",
+        "urn:nevkey:sdk:flutter",
+        "urn:nevkey:sdk:flutter:flutter",
+        "urn:nevkey:sdk:flutter:flutter_localizations",
+        "urn:nevkey:sdk:flutter:flutter_test"
+      ]
+    },
+    {
+      "ref": "pkg:pub/objective_c@9.6.4",
+      "dependsOn": [
+        "pkg:pub/code_assets@2.2.0",
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/hooks@2.2.0",
+        "pkg:pub/logging@1.3.0",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/pub_semver@2.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/path@1.9.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/path_parsing@1.1.0",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/vector_math@2.4.3"
+      ]
+    },
+    {
+      "ref": "pkg:pub/path_provider_linux@2.2.2",
+      "dependsOn": [
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/path_provider_platform_interface@2.1.3",
+        "pkg:pub/xdg_directories@1.1.0",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/path_provider_platform_interface@2.1.3",
+      "dependsOn": [
+        "pkg:pub/platform@3.2.0",
+        "pkg:pub/plugin_platform_interface@2.1.8",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/path_provider_windows@2.3.0",
+      "dependsOn": [
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/path_provider_platform_interface@2.1.3",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/petitparser@7.3.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/platform@3.2.0",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/plugin_platform_interface@2.1.8",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/pub_semver@2.2.1",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/record_use@1.1.1",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/pub_semver@2.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences@2.5.6",
+      "dependsOn": [
+        "pkg:pub/shared_preferences_android@2.4.28",
+        "pkg:pub/shared_preferences_foundation@2.6.2",
+        "pkg:pub/shared_preferences_linux@2.4.1",
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "pkg:pub/shared_preferences_web@2.4.3",
+        "pkg:pub/shared_preferences_windows@2.4.1",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_android@2.4.28",
+      "dependsOn": [
+        "pkg:maven/androidx.datastore/datastore-preferences@1.1.7",
+        "pkg:maven/androidx.datastore/datastore@1.1.7",
+        "pkg:maven/androidx.preference/preference@1.2.1",
+        "pkg:maven/io.flutter/flutter_embedding_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_foundation@2.6.2",
+      "dependsOn": [
+        "pkg:pub/ffi@2.2.0",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/objective_c@9.6.4",
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_linux@2.4.1",
+      "dependsOn": [
+        "pkg:pub/file@7.0.1",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/path_provider_linux@2.2.2",
+        "pkg:pub/path_provider_platform_interface@2.1.3",
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_platform_interface@2.4.2",
+      "dependsOn": [
+        "pkg:pub/plugin_platform_interface@2.1.8",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_web@2.4.3",
+      "dependsOn": [
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "pkg:pub/web@1.1.2",
+        "urn:nevkey:sdk:flutter:flutter",
+        "urn:nevkey:sdk:flutter:flutter_web_plugins"
+      ]
+    },
+    {
+      "ref": "pkg:pub/shared_preferences_windows@2.4.1",
+      "dependsOn": [
+        "pkg:pub/file@7.0.1",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/path_provider_platform_interface@2.1.3",
+        "pkg:pub/path_provider_windows@2.3.0",
+        "pkg:pub/shared_preferences_platform_interface@2.4.2",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/source_span@1.10.2",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/term_glyph@1.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:pub/stack_trace@1.12.2",
+      "dependsOn": [
+        "pkg:pub/path@1.9.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/stream_channel@2.1.4",
+      "dependsOn": [
+        "pkg:pub/async@2.13.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/string_scanner@1.4.1",
+      "dependsOn": [
+        "pkg:pub/source_span@1.10.2"
+      ]
+    },
+    {
+      "ref": "pkg:pub/term_glyph@1.2.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/test_api@0.7.14",
+      "dependsOn": [
+        "pkg:pub/async@2.13.1",
+        "pkg:pub/boolean_selector@2.1.2",
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/source_span@1.10.2",
+        "pkg:pub/stack_trace@1.12.2",
+        "pkg:pub/stream_channel@2.1.4",
+        "pkg:pub/string_scanner@1.4.1",
+        "pkg:pub/term_glyph@1.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:pub/typed_data@1.4.0",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/vector_graphics@1.3.2",
+      "dependsOn": [
+        "pkg:pub/http@1.6.0",
+        "pkg:pub/vector_graphics_codec@1.2.0",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "pkg:pub/vector_graphics_codec@1.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "dependsOn": [
+        "pkg:pub/args@2.7.0",
+        "pkg:pub/cli_util@0.6.2",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/path_parsing@1.1.0",
+        "pkg:pub/vector_graphics_codec@1.2.0",
+        "pkg:pub/xml@7.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/vector_math@2.4.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/vm_service@15.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/web@1.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pub/xdg_directories@1.1.0",
+      "dependsOn": [
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1"
+      ]
+    },
+    {
+      "ref": "pkg:pub/xml@7.0.1",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/petitparser@7.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:pub/yaml@3.1.4",
+      "dependsOn": [
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/source_span@1.10.2",
+        "pkg:pub/string_scanner@1.4.1"
+      ]
+    },
+    {
+      "ref": "urn:nevkey:android:keystore",
+      "dependsOn": []
+    },
+    {
+      "ref": "urn:nevkey:android:sqlite",
+      "dependsOn": []
+    },
+    {
+      "ref": "urn:nevkey:assets:catalog",
+      "dependsOn": []
+    },
+    {
+      "ref": "urn:nevkey:sdk:dart",
+      "dependsOn": []
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter",
+      "dependsOn": []
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter:flutter",
+      "dependsOn": [
+        "pkg:pub/characters@1.4.1",
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/listen@1.0.1",
+        "pkg:pub/material_color_utilities@0.13.0",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/vector_math@2.4.3",
+        "urn:nevkey:sdk:flutter:sky_engine"
+      ]
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter:flutter_localizations",
+      "dependsOn": [
+        "pkg:pub/intl@0.20.3",
+        "pkg:pub/path@1.9.1",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter:flutter_test",
+      "dependsOn": [
+        "pkg:pub/clock@1.1.3",
+        "pkg:pub/collection@1.19.1",
+        "pkg:pub/fake_async@1.3.3",
+        "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+        "pkg:pub/matcher@0.12.20",
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/path@1.9.1",
+        "pkg:pub/stack_trace@1.12.2",
+        "pkg:pub/stream_channel@2.1.4",
+        "pkg:pub/test_api@0.7.14",
+        "pkg:pub/vector_math@2.4.3",
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter:flutter_web_plugins",
+      "dependsOn": [
+        "urn:nevkey:sdk:flutter:flutter"
+      ]
+    },
+    {
+      "ref": "urn:nevkey:sdk:flutter:sky_engine",
+      "dependsOn": []
+    }
+  ]
+}

@@ -62,6 +62,7 @@ class ServiceBadge extends StatelessWidget {
     this.serviceName,
     this.appearance = const ServiceAppearance(),
     this.size = 44,
+    this.listSurface = false,
   });
 
   final AccountCategory category;
@@ -69,6 +70,7 @@ class ServiceBadge extends StatelessWidget {
   final String? serviceName;
   final ServiceAppearance appearance;
   final double size;
+  final bool listSurface;
 
   static ImageProvider imageProvider(LogoImage image) =>
       ResizeImage(MemoryImage(image.bytes), width: LogoImage.maxEdge);
@@ -76,6 +78,9 @@ class ServiceBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final markId = switch (appearance.logo.source) {
+      AccountLogoSource.automatic
+          when serviceName == null && appearance.website == null =>
+        serviceId,
       AccountLogoSource.automatic => ServiceCatalog.identify(
         id: serviceId,
         name: serviceName,
@@ -85,17 +90,22 @@ class ServiceBadge extends StatelessWidget {
       _ => null,
     };
     final mark = ServiceCatalog.mark(markId);
+    final asset = ServiceCatalog.assetFor(markId);
     final image = appearance.logo.image;
     final customInk = appearance.iconColor == null
         ? null
         : Color(0xff000000 | appearance.iconColor!);
-    if (image != null || mark?.assetExtension != null) {
+    if (image != null || asset != null) {
       final color = mark?.argb == null ? null : Color(mark!.argb!);
-      final brandSurface = markId == 'govbr'
-          ? Colors.white
-          : color != null && color.computeLuminance() > .63
-          ? const Color(0xff203044)
-          : const Color(0xfffbfcff);
+      const light = Color(0xfffbfcff);
+      const dark = Color(0xff203044);
+      final brandSurface =
+          markId == 'govbr' ||
+              color == null ||
+              _contrast(color, light) >= _contrast(color, dark)
+          ? light
+          : dark;
+      Widget fallback() => _fallback(context, customInk, markId);
       return ExcludeSemantics(
         child: SizedBox.square(
           dimension: size,
@@ -108,16 +118,25 @@ class ServiceBadge extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(size * (markId == 'govbr' ? .09 : .22)),
               child: image != null
-                  ? Image(image: imageProvider(image), fit: BoxFit.contain)
+                  ? Image(
+                      image: imageProvider(image),
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => fallback(),
+                    )
                   : mark?.assetExtension == 'png'
                   ? Image.asset(
-                      'assets/brands/$markId.png',
+                      asset!,
                       fit: BoxFit.contain,
                       cacheWidth: 128,
+                      frameBuilder: (_, child, frame, synchronous) =>
+                          frame != null || synchronous ? child : fallback(),
+                      errorBuilder: (_, _, _) => fallback(),
                     )
                   : SvgPicture.asset(
-                      'assets/brands/$markId.svg',
+                      asset!,
                       fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => fallback(),
+                      placeholderBuilder: (_) => fallback(),
                       colorFilter: color == null
                           ? null
                           : ColorFilter.mode(color, BlendMode.srcIn),
@@ -127,9 +146,14 @@ class ServiceBadge extends StatelessWidget {
         ),
       );
     }
+    return _fallback(context, customInk, markId);
+  }
+
+  Widget _fallback(BuildContext context, Color? customInk, String? markId) {
+    final fallbackCategory = ServiceCatalog.categoryForId(markId) ?? category;
     final icon = switch (appearance.logo.source == AccountLogoSource.generic
         ? null
-        : serviceId) {
+        : markId ?? serviceId) {
       'instagram' => NevIcons.camera,
       'facebook' => NevIcons.usersRound,
       'gmail' || 'outlook' => NevIcons.mail,
@@ -144,21 +168,55 @@ class ServiceBadge extends StatelessWidget {
       'telegram' || 'whatsapp' || 'discord' => NevIcons.messageCircle,
       'steam' || 'playstation' || 'roblox' => NevIcons.gamepad2,
       'amazon' => NevIcons.shoppingBag,
-      _ => NevIcons.keyRound,
+      _ =>
+        fallbackCategory == AccountCategory.other ||
+                fallbackCategory == AccountCategory.uncategorized
+            ? NevIcons.keyRound
+            : vaultCategoryIcon(fallbackCategory),
     };
-    final base = vaultCategoryColor(category);
+    final base = vaultCategoryColor(fallbackCategory);
     final dark = context.palette.brightness == Brightness.dark;
     final ink =
         customInk ??
         (dark
             ? Color.lerp(base, Colors.white, .45)!
             : Color.lerp(base, Colors.black, .19)!);
+    final fill = listSurface && customInk != null
+        ? contrastIconPlate(ink, context.tokens.panel)
+        : null;
     final generic = appearance.logo.genericIcon;
     if (generic != null && genericAccountIconIds.contains(generic)) {
-      return IconTile.fromAsset(generic, tint: ink, size: size);
+      return IconTile.fromAsset(generic, tint: ink, fill: fill, size: size);
     }
-    return IconTile(icon, tint: ink, size: size);
+    return IconTile(icon, tint: ink, fill: fill, size: size);
   }
+}
+
+double _contrast(Color a, Color b) {
+  final foreground = a.computeLuminance();
+  final background = b.computeLuminance();
+  return foreground > background
+      ? (foreground + .05) / (background + .05)
+      : (background + .05) / (foreground + .05);
+}
+
+Color? contrastIconPlate(Color ink, Color surface) {
+  final existing = Color.alphaBlend(ink.withValues(alpha: .11), surface);
+  if (_contrast(ink, existing) >= 3) return null;
+  final neutral = _contrast(ink, Colors.black) > _contrast(ink, Colors.white)
+      ? Colors.black
+      : Colors.white;
+  var low = 0.0;
+  var high = 1.0;
+  for (var step = 0; step < 7; step++) {
+    final amount = (low + high) / 2;
+    if (_contrast(ink, Color.lerp(existing, neutral, amount)!) >= 3.15) {
+      high = amount;
+    } else {
+      low = amount;
+    }
+  }
+  return Color.lerp(existing, neutral, high);
 }
 
 Color vaultCategoryColor(AccountCategory category) => switch (category) {

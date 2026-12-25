@@ -1,17 +1,20 @@
 package br.com.nevkey
 
 import android.app.Activity
+import android.content.ContentResolver
 import android.content.Intent
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
+import android.provider.DocumentsContract
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.security.KeyStore
+import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -21,6 +24,8 @@ import javax.crypto.spec.GCMParameterSpec
 internal class VaultBridge(private val activity: Activity) {
     private val database = VaultDatabase(activity.applicationContext)
     private val worker = Executors.newSingleThreadExecutor()
+    private val documentWorker = Executors.newSingleThreadExecutor()
+    private var documentBusy = false
     private var picker: MethodChannel.Result? = null
     private var exportBytes: ByteArray? = null
     private var prompt: CancellationSignal? = null
@@ -48,13 +53,21 @@ internal class VaultBridge(private val activity: Activity) {
     private fun write(column: String, call: MethodCall, result: MethodChannel.Result) =
         work(result) { database.update(column, call.arguments as? ByteArray); null }
 
-    private fun work(result: MethodChannel.Result, job: () -> Any?) {
-        worker.execute {
-            try {
-                val value = job()
-                activity.runOnUiThread { result.success(value) }
-            } catch (_: Exception) {
-                activity.runOnUiThread { result.error("vault_io", null, null) }
+    private fun work(
+        result: MethodChannel.Result,
+        executor: Executor = worker,
+        onComplete: (() -> Unit)? = null,
+        job: () -> Any?,
+    ) {
+        executor.execute {
+            val outcome = try {
+                Result.success(job())
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+            activity.runOnUiThread {
+                onComplete?.invoke()
+                outcome.fold(result::success) { result.error("vault_io", null, null) }
             }
         }
     }
@@ -145,7 +158,7 @@ internal class VaultBridge(private val activity: Activity) {
 
     @Suppress("DEPRECATION")
     private fun pick(bytes: ByteArray?, result: MethodChannel.Result) {
-        if (picker != null || (bytes != null && bytes.size > MAX_FILE)) {
+        if (picker != null || documentBusy || (bytes != null && bytes.size > MAX_FILE)) {
             result.error("vault_file", null, null)
             return
         }
@@ -177,7 +190,10 @@ internal class VaultBridge(private val activity: Activity) {
             reply.success(if (bytes == null) null else false)
             return true
         }
-        work(reply) {
+        documentBusy = true
+        work(reply, documentWorker, onComplete = { documentBusy = false }) {
+            check(uri.scheme == ContentResolver.SCHEME_CONTENT)
+            check(DocumentsContract.isDocumentUri(activity, uri))
             if (bytes != null) {
                 checkNotNull(activity.contentResolver.openOutputStream(uri, "rwt")).use { it.write(bytes) }
                 true
@@ -202,6 +218,7 @@ internal class VaultBridge(private val activity: Activity) {
         prompt?.cancel()
         worker.execute { database.close() }
         worker.shutdown()
+        documentWorker.shutdownNow()
     }
 
     private companion object {

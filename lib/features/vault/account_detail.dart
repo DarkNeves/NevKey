@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/nev_credential.dart';
 import '../../core/design_system/nev_icons.dart';
+import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nev_overlays.dart';
 import '../../core/design_system/nev_scroll_edges.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -30,6 +31,7 @@ class AccountDetail extends StatefulWidget {
     required this.onFeedback,
     required this.paletteFor,
     this.masked = false,
+    this.verticalSwipe = false,
   });
 
   final VaultController controller;
@@ -38,6 +40,7 @@ class AccountDetail extends StatefulWidget {
   final Future<void> Function() onFeedback;
   final NevCredentialPalette? Function(ServiceAppearance) paletteFor;
   final bool masked;
+  final bool verticalSwipe;
 
   @override
   State<AccountDetail> createState() => _AccountDetailState();
@@ -56,6 +59,7 @@ class _AccountDetailState extends State<AccountDetail> {
   }
 
   Future<void> _copy(String value, String notice) async {
+    if (widget.masked) return;
     final strings = AppLocalizations.of(context);
     try {
       await VaultClipboard(seconds: widget.clipboardSeconds).copy(value);
@@ -77,6 +81,7 @@ class _AccountDetailState extends State<AccountDetail> {
       AccountEditor(
         initial: account,
         controller: widget.controller,
+        clipboardSeconds: widget.clipboardSeconds,
         cachedLogo: widget.controller.cachedWebsiteLogo,
         persist: (fields, profile, customFields, appearance, category) =>
             widget.controller.save(
@@ -212,7 +217,11 @@ class _AccountDetailState extends State<AccountDetail> {
           NevCredentialAction(
             label: strings.close,
             icon: NevIcons.x,
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              if (ModalRoute.of(context)?.isCurrent == true) {
+                Navigator.of(context).pop();
+              }
+            },
           ),
         ],
       );
@@ -295,14 +304,12 @@ class _AccountDetailState extends State<AccountDetail> {
                   size.maxHeight < 310 ||
                   MediaQuery.textScalerOf(context).scale(14) > 20;
               if (together) {
-                return NevScrollEdges(
-                  enabled: !widget.masked,
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: NevSpace.md,
-                      children: [heading, content, actions],
-                    ),
+                return _CredentialScroll(
+                  directNavigation: widget.verticalSwipe,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: NevSpace.md,
+                    children: [heading, content, actions],
                   ),
                 );
               }
@@ -312,10 +319,10 @@ class _AccountDetailState extends State<AccountDetail> {
                 children: [
                   heading,
                   Expanded(
-                    child: NevScrollEdges(
-                      enabled: !widget.masked,
+                    child: _CredentialScroll(
+                      directNavigation: widget.verticalSwipe,
                       footer: true,
-                      child: SingleChildScrollView(child: content),
+                      child: content,
                     ),
                   ),
                   actions,
@@ -454,4 +461,122 @@ class _AccountDetailState extends State<AccountDetail> {
       ),
     );
   }
+}
+
+/// The vertical carousel owns touch navigation. Long details remain readable
+/// through explicit scroll controls and focus-based scrolling.
+class _CredentialScroll extends StatefulWidget {
+  const _CredentialScroll({
+    required this.directNavigation,
+    required this.child,
+    this.footer = false,
+  });
+
+  final bool directNavigation;
+  final bool footer;
+  final Widget child;
+
+  @override
+  State<_CredentialScroll> createState() => _CredentialScrollState();
+}
+
+class _CredentialScrollState extends State<_CredentialScroll> {
+  final _scroll = ScrollController();
+  var _edges = (up: false, down: false);
+
+  bool _measure(ScrollMetrics metrics) {
+    final next = (up: metrics.extentBefore > 1, down: metrics.extentAfter > 1);
+    if (next != _edges) setState(() => _edges = next);
+    return false;
+  }
+
+  void _page(double direction) {
+    final position = _scroll.position;
+    final target =
+        (position.pixels + direction * position.viewportDimension * .72).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+    final duration = context.motion;
+    if (duration == Duration.zero) {
+      _scroll.jumpTo(target);
+    } else {
+      unawaited(
+        _scroll.animateTo(
+          target,
+          duration: duration,
+          curve: context.tokens.curve,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scrolling = NevScrollEdges(
+      footer: widget.footer,
+      child: SingleChildScrollView(
+        controller: widget.directNavigation ? _scroll : null,
+        physics: widget.directNavigation
+            ? const _CredentialScrollPhysics()
+            : null,
+        child: widget.child,
+      ),
+    );
+    if (!widget.directNavigation) return scrolling;
+    final strings = AppLocalizations.of(context);
+    final ink = NevCredentialSurface.currentOf(context)?.details;
+    return Column(
+      children: [
+        Expanded(
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: (notice) => _measure(notice.metrics),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notice) => _measure(notice.metrics),
+              child: scrolling,
+            ),
+          ),
+        ),
+        if (_edges.up || _edges.down)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              NevIconButton(
+                tooltip: strings.refinementScrollPrevious,
+                onPressed: _edges.up ? () => _page(-1) : null,
+                icon: RotatedBox(
+                  quarterTurns: -1,
+                  child: NevIcon(NevIcons.chevronRight, color: ink),
+                ),
+              ),
+              NevIconButton(
+                tooltip: strings.refinementScrollNext,
+                onPressed: _edges.down ? () => _page(1) : null,
+                icon: RotatedBox(
+                  quarterTurns: 1,
+                  child: NevIcon(NevIcons.chevronRight, color: ink),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _CredentialScrollPhysics extends ClampingScrollPhysics {
+  const _CredentialScrollPhysics({super.parent});
+
+  @override
+  _CredentialScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _CredentialScrollPhysics(parent: buildParent(ancestor));
+
+  @override
+  bool get allowUserScrolling => false;
 }

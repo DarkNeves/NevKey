@@ -5,6 +5,8 @@ import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
+import '../../core/design_system/nev_brand.dart';
+import '../../core/design_system/nev_brand_mark.dart';
 import '../../core/design_system/nev_controls.dart';
 import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -190,6 +192,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                 children: [
                   _UnlockCover(
                     compact: compact,
+                    animateMark: widget.booting,
                     height: compact
                         ? 112
                         : (viewport.maxHeight * .47).clamp(265.0, 430.0),
@@ -383,9 +386,14 @@ class _UnlockScreenState extends State<UnlockScreen> {
 }
 
 class _UnlockCover extends StatelessWidget {
-  const _UnlockCover({required this.compact, required this.height});
+  const _UnlockCover({
+    required this.compact,
+    required this.height,
+    required this.animateMark,
+  });
 
   final bool compact;
+  final bool animateMark;
   final double height;
 
   @override
@@ -393,26 +401,10 @@ class _UnlockCover extends StatelessWidget {
     final tokens = context.tokens;
     final strings = AppLocalizations.of(context);
     final safeTop = MediaQuery.paddingOf(context).top;
-    const brandInk = Color(0xFFF1F6FF);
-    final mark = ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(
-            tokens.heroEnd.withValues(alpha: .55),
-            tokens.hero,
-          ),
-          borderRadius: BorderRadius.circular(tokens.radius),
-          border: Border.all(color: brandInk.withValues(alpha: .22)),
-        ),
-        child: SizedBox.square(
-          dimension: compact ? NevSize.touch : NevSize.entryMark,
-          child: NevIcon(
-            NevIcons.vault,
-            size: compact ? NevSize.iconLarge : 45,
-            color: brandInk,
-          ),
-        ),
-      ),
+    const brandInk = NevBrand.polarWhite;
+    final mark = NevBrandMark(
+      dimension: compact ? NevSize.touch : NevSize.entryMark,
+      animateOnMount: animateMark,
     );
     final wordmark = Text(
       strings.appName,
@@ -482,8 +474,12 @@ class _VaultEngraving extends CustomPainter {
         ..shader = ui.Gradient.radial(
           center,
           size.longestSide * .71,
-          [accent.withValues(alpha: .47), accent.withValues(alpha: 0)],
-          [0, 1],
+          [
+            NevBrand.brightBlue.withValues(alpha: .24),
+            NevBrand.blue.withValues(alpha: .19),
+            accent.withValues(alpha: 0),
+          ],
+          const [0, .48, 1],
         ),
     );
     final engraving = Paint()
