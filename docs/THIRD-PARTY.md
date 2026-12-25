@@ -14,7 +14,7 @@ As bibliotecas Flutter e Dart mantêm seus avisos individuais. A lista de biblio
 
 ## Marcas e materiais gráficos
 
-O catálogo usa nomes e domínios públicos para identificar serviços. O APK distribui ícones de serviço e categoria da coleção Lucide, com seu aviso correspondente. Imagens importadas ou obtidas pela consulta opcional ficam no cofre do usuário e permanecem sujeitas às condições de origem. Os nomes dos serviços pertencem aos titulares respectivos e servem para identificação.
+O catálogo usa nomes e domínios públicos para identificar serviços. O APK distribui ícones de serviço e categoria da coleção Lucide, com seu aviso correspondente. A edição de distribuição não inclui o acervo de 818 logotipos da edição pessoal. Imagens importadas ou obtidas pela consulta opcional ficam no cofre do usuário e permanecem sujeitas às condições de origem. Os nomes dos serviços pertencem aos titulares respectivos e servem para identificação.
 
 A identidade visual oficial do NevKey é reproduzida a partir dos três arquivos aprovados. A licença MIT do código não concede direitos sobre a marca ou seu material visual.
 

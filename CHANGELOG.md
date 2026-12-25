@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.1.6 · build 24 · Edição de distribuição local
+
+- Atualiza os Termos de Uso e o Aviso de Privacidade para a versão 1.1, com data, direitos, contato, exclusão e limites da recuperação.
+- Explica as consultas opcionais de logotipos, inclusive os dados técnicos visíveis ao DNS e ao site.
+
 ## 1.1.5 · build 23 · Edição de distribuição
 
 - O link NevKey no GitHub mostra o símbolo oficial do destino na seção Sobre.

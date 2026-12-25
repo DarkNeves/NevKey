@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.5"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
-  <br>Distribution edition 1.1.5 (build 23) · <a href="README.md" lang="pt-BR">Português</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
+  <br>Local review edition 1.1.6 (build 24) · <a href="README.md" lang="pt-BR">Português</a>
 </p>
 
-> The distribution edition uses Lucide icons in its catalog. The personal edition 1.1.4 (build 22), with 818 local logos, is kept separate. The download button points to the distribution release once it is published.
+> The distribution edition uses Lucide icons in its catalog. The personal edition 1.1.4 (build 22), with 818 local logos, is kept separate. The download button opens the releases page. The gallery shows build 23. Build 24 updates the documents and privacy notices.
 
 ## See NevKey
 
@@ -33,7 +33,7 @@
 
 Credentials live in Android's private app storage and are encrypted with AES-256-GCM. The master password uses Argon2id for key derivation. Android Keystore protects the material needed for biometric unlocking when enabled. The vault works offline and logo lookups are optional. There is no remote master password recovery. Keep your encrypted backup and its password separately.
 
-[Security](SECURITY.md) · [Privacy notice](docs/PRIVACY.md) · [Terms of use](docs/TERMS.md) · [Backup and recovery](docs/BACKUP-RECOVERY.md)
+[Security](SECURITY.md) · [Privacy notice](docs/PRIVACY.md) · [Terms of use](docs/TERMS.md) · [Privacy contact](docs/PRIVACY.md#direitos-e-contato) · [Backup and recovery](docs/BACKUP-RECOVERY.md)
 
 ## Installation
 

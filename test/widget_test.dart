@@ -47,7 +47,7 @@ Future<AppearancePreferences> _launch(
   SharedPreferences.setMockInitialValues({
     AppearancePreferences.backdropKey: false,
     AppearancePreferences.acceptanceKey:
-        '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
+        '{"version":"${AppearancePreferences.institutionVersion}","acceptedAt":"2026-12-24T00:00:00Z"}',
   });
   final prefs = AppearancePreferences(
     await SharedPreferences.getInstance(),
@@ -989,7 +989,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       AppearancePreferences.backdropKey: false,
       AppearancePreferences.acceptanceKey:
-          '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
+          '{"version":"${AppearancePreferences.institutionVersion}","acceptedAt":"2026-12-24T00:00:00Z"}',
     });
     final prefs = AppearancePreferences(
       await SharedPreferences.getInstance(),
@@ -1029,7 +1029,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         AppearancePreferences.backdropKey: false,
         AppearancePreferences.acceptanceKey:
-            '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
+            '{"version":"${AppearancePreferences.institutionVersion}","acceptedAt":"2026-12-24T00:00:00Z"}',
       });
       final prefs = AppearancePreferences(
         await SharedPreferences.getInstance(),

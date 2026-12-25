@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.5"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
-  <br>Edição de distribuição 1.1.5 (build 23) · <a href="README.en.md" lang="en">English</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
+  <br>Edição local em revisão 1.1.6 (build 24) · <a href="README.en.md" lang="en">English</a>
 </p>
 
-> A edição de distribuição usa ícones Lucide no catálogo. A edição pessoal 1.1.4 (build 22), com 818 logotipos locais, permanece separada. O botão de download aponta para a release de distribuição após a publicação.
+> A edição de distribuição usa ícones Lucide no catálogo. A edição pessoal 1.1.4 (build 22), com 818 logotipos locais, permanece separada. O botão leva ao índice de releases. A galeria documenta o build 23. O build 24 atualiza documentos e avisos de privacidade.
 
 ## Veja o NevKey
 
@@ -33,7 +33,7 @@
 
 As credenciais ficam no armazenamento privado do Android, cifradas com AES-256-GCM. A senha mestra usa Argon2id para derivação de chave. O Android Keystore protege o material necessário ao desbloqueio biométrico quando o recurso está habilitado. O cofre funciona offline e a consulta de logotipos é opcional. A senha mestra não tem recuperação remota. Guarde seu backup criptografado e a senha do arquivo separadamente.
 
-[Segurança](SECURITY.md) · [Aviso de Privacidade](docs/PRIVACY.md) · [Termos de Uso](docs/TERMS.md) · [Backup e recuperação](docs/BACKUP-RECOVERY.md)
+[Segurança](SECURITY.md) · [Aviso de Privacidade](docs/PRIVACY.md) · [Termos de Uso](docs/TERMS.md) · [Contato de privacidade](docs/PRIVACY.md#direitos-e-contato) · [Backup e recuperação](docs/BACKUP-RECOVERY.md)
 
 ## Instalação
 

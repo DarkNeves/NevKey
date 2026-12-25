@@ -74,6 +74,7 @@ void main() {
     await tester.runAsync(() async => rootBundle.loadString('docs/TERMS.md'));
     await tester.pumpAndSettle();
     expect(find.text('Termos de Uso'), findsOneWidget);
+    expect(find.text('Licença e direitos de terceiros'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(preferences.acceptedDocuments, isFalse);
@@ -99,14 +100,20 @@ void main() {
       unlocked: true,
       settings: {
         AppearancePreferences.acceptanceKey:
-            '{"version":"0.9","acceptedAt":"2026-01-01T00:00:00Z"}',
-        AppearancePreferences.noticeKey: '0.9',
+            '{"version":"1.0","acceptedAt":"2026-01-01T00:00:00Z"}',
+        AppearancePreferences.noticeKey: '1.0',
         AppearancePreferences.themeKey: 'amoled',
         AppearancePreferences.accentKey: 'emerald',
       },
     );
     expect(preferences.shouldShowDocumentNotice, isTrue);
     expect(find.text('Documentos do NevKey'), findsOneWidget);
+    await _tap(tester, 'Aviso de Privacidade');
+    await tester.runAsync(() async => rootBundle.loadString('docs/PRIVACY.md'));
+    await tester.pumpAndSettle();
+    expect(find.text('Direitos e contato'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await _tap(tester, 'Agora não');
     expect(find.text('Seu cofre'), findsOneWidget);
     expect(preferences.shouldShowDocumentNotice, isFalse);

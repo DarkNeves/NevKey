@@ -50,7 +50,7 @@ void main() {
       AppearancePreferences.backdropKey: !identity,
       if (!identity)
         AppearancePreferences.acceptanceKey:
-            '{"version":"1.0","acceptedAt":"2026-12-24T00:00:00Z"}',
+            '{"version":"${AppearancePreferences.institutionVersion}","acceptedAt":"2026-12-24T00:00:00Z"}',
     });
     final preferences = AppearancePreferences(
       await SharedPreferences.getInstance(),

@@ -1,31 +1,33 @@
 # Termos de Uso
 
-Versão dos documentos 1.0. Texto proposto para uso privado, sujeito a revisão jurídica antes de distribuição pública.
+Versão dos documentos 1.1 · Revisão de 25 de dezembro de 2026 · Edição de distribuição 1.1.6.
 
-## Finalidade
+## Uso do NevKey
 
-O NevKey é um cofre digital pessoal para armazenar e organizar credenciais. Utilize-o apenas para informações que você esteja autorizado a guardar e acessar.
+O NevKey é um cofre digital pessoal, gratuito e de código aberto. Use-o para guardar informações que você tenha autorização para acessar e manter. O cofre funciona no aparelho, com armazenamento criptografado. Você pode utilizá-lo offline e sem cadastro online.
 
-## Funcionamento do cofre
+## Licença e direitos de terceiros
 
-A criação do cofre, o desbloqueio por senha mestra e as operações essenciais funcionam no aparelho sem conta online e sem depender de servidores externos. Os registros do cofre são guardados localmente de forma criptografada. A biometria é opcional e depende dos recursos e configurações do Android.
+A licença MIT acompanha o código original e estabelece as condições de uso, modificação e redistribuição desse código. As fontes, bibliotecas, marcas e ícones de terceiros seguem suas próprias licenças, avisos e condições de uso. Nomes de serviços e marcas identificam seus titulares. Imagens que você importar conservam os direitos de seus respectivos titulares. Os avisos de terceiros estão disponíveis em Sobre o NevKey.
 
-## Senha mestra e recuperação
+## Senha mestra e biometria
 
-Escolha uma senha mestra forte e mantenha-a em local seguro. O NevKey não oferece recuperação remota da senha mestra. Uma biometria indisponível ou alterada pode exigir a senha mestra. A segurança também depende da integridade, das atualizações e das configurações do aparelho e de quem tem acesso a ele.
+Escolha uma senha mestra forte e preserve seu acesso a ela. O projeto não oferece recuperação remota da senha mestra nem das credenciais do cofre. A biometria é opcional e depende dos recursos e configurações do Android. Mudanças no método biométrico ou no aparelho podem exigir a senha mestra.
 
 ## Cópias de segurança
 
-Exporte backups criptografados e mantenha cópias verificadas em locais seguros. Guarde a senha exigida para restaurar cada arquivo. A perda do aparelho, a remoção do app ou a limpeza dos dados pode tornar o cofre inacessível. O provedor de documentos que você escolher pode copiar ou sincronizar o arquivo exportado conforme as próprias regras.
+Faça backups criptografados regularmente, verifique se você consegue restaurá-los e guarde a senha de cada arquivo em local separado. A perda do aparelho, a desinstalação ou a limpeza dos dados pode tornar o cofre inacessível. O provedor escolhido para o arquivo de backup pode guardar ou sincronizar a cópia, conforme suas configurações. Ao restaurar, confira o arquivo e tenha uma cópia da instalação de destino se precisar preservar seus dados, pois a restauração substitui o conteúdo do cofre.
 
-## Recursos opcionais
+## Uso opcional da internet
 
-A consulta online de logotipos e favicons vem desligada. Ela é uma preferência independente da aceitação destes termos. O Aviso de Privacidade explica as informações técnicas envolvidas. Links institucionais são abertos no navegador somente ao seu comando.
+A busca online de logotipos vem desligada. Se você ativá-la, o editor pode consultar domínios públicos para encontrar ícones, como descrito no Aviso de Privacidade. A preferência é independente do aceite destes termos e pode ser desativada. Os links institucionais abrem o navegador quando você os aciona.
 
 ## Atualizações e aceite
 
-O NevKey guarda a versão e a data do aceite neste aparelho. Alterações relevantes poderão solicitar novo aceite. Pessoas com um cofre neste aparelho podem continuar utilizando e exportando seus dados se optarem por ler depois. Termos e Aviso de Privacidade ficam disponíveis offline em Sobre o NevKey.
+Antes de atualizar, confira a origem e a integridade do APK e tenha um backup verificado. Em uma atualização compatível da mesma edição, instale sobre a versão atual. Se o Android indicar incompatibilidade com a assinatura, preserve a instalação existente e consulte as instruções oficiais de recuperação. As atualizações podem trazer correções de segurança, estabilidade e compatibilidade.
 
-## Limites
+O app guarda neste aparelho a versão e a data do aceite dos termos. Depois de uma atualização dos documentos, pessoas com um cofre existente podem adiar a leitura, continuar usando a instalação e exportar seus dados. Você pode reler os documentos em Sobre o NevKey.
 
-As proteções reduzem riscos conforme as condições de uso. Elas dependem da senha escolhida, do ambiente Android e da gestão dos backups. Estes termos preservam os direitos aplicáveis do usuário.
+## Limites técnicos e direitos
+
+Criptografia, biometria, bloqueio e proteção contra capturas reduzem riscos. A segurança também depende da integridade do aparelho, dos serviços que você autoriza, das configurações do Android e das cópias que você mantém. Estes termos preservam os direitos que a legislação aplicável assegura ao usuário.

@@ -1,5 +1,12 @@
 # Validação
 
+## Revisão de privacidade 1.1.6, build 24
+
+- `flutter analyze` passou sem apontamentos. Os 69 testes Flutter passaram, com a consulta real ao favicon externo e a captura visual fora desta rodada. Os testes de rede usaram respostas simuladas e dados fictícios.
+- Os testes institucionais conferiram a abertura dos documentos, o aceite ativo na versão 1.1 e a opção de adiar a leitura em uma instalação com os documentos 1.0 aceitos. O aceite preservou a busca de logos desligada por padrão. O cofre existente permitiu acesso às opções de backup após o adiamento.
+- Foram mantidos os componentes, alvos de toque e rótulos do design system. O Apple HIG orientou a informação sobre dados de rede no momento da escolha. O Apple Design orientou a redação direta e a preservação do controle de ativar e desativar. A suíte incluiu 320 dp, fonte ampliada, temas, bloqueio e movimento reduzido. Esta etapa não produziu imagens e não operou o Samsung.
+- A edição pessoal e o APK 1.1.5+23 preservam seus arquivos. As verificações desta etapa ficam na branch local de distribuição. [Revisão de privacidade](LEGAL-REVIEW.md) · [Publicação](PUBLICATION.md)
+
 ## Edição de distribuição 1.1.5, build 23
 
 - A análise estática passou sem apontamentos. A suíte final aprovou 70 testes, incluindo a galeria com dados fictícios. Na linha pessoal, os seis testes de integração institucional passaram com os ativos de serviço preservados. O teste opcional que acessa o favicon real permaneceu reservado a uma execução específica.
