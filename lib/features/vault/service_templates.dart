@@ -63,7 +63,7 @@ class ServiceTemplate {
   List<SignInMethod> get methods => [
     initialMethod,
     ...alternatives,
-    SignInMethod.other,
+    if (initialMethod != SignInMethod.other) SignInMethod.other,
   ];
 }
 

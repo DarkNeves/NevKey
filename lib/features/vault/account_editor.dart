@@ -16,6 +16,7 @@ import 'account_selection.dart';
 import 'card_color_picker.dart';
 import 'custom_field_editor.dart';
 import 'credential_presentation.dart';
+import 'saved_service.dart';
 import 'service_appearance.dart';
 import 'service_brand_editor.dart';
 import 'service_catalog.dart';
@@ -33,7 +34,6 @@ class AccountEditor extends StatefulWidget {
     super.key,
     this.initial,
     this.selection,
-    required this.persist,
     required this.controller,
     required this.cachedLogo,
     required this.clipboardSeconds,
@@ -44,14 +44,6 @@ class AccountEditor extends StatefulWidget {
   final VaultController controller;
   final int clipboardSeconds;
   final ServiceSelection? selection;
-  final Future<void> Function(
-    AccountFields fields,
-    AccountProfile profile,
-    List<CustomField> customFields,
-    ServiceAppearance appearance,
-    CategoryChoice category,
-  )
-  persist;
   final Future<void> Function() onFeedback;
   final AccountLogo? Function(String host) cachedLogo;
 
@@ -62,24 +54,37 @@ class AccountEditor extends StatefulWidget {
 class _AccountEditorState extends State<AccountEditor> {
   final _form = GlobalKey<FormState>();
   late final _initial = widget.initial?.fields;
-  late final _id = _initial?.serviceId ?? widget.selection?.service?.id;
-  late final _template = ServiceTemplates.forService(
-    _id,
-    catalogCategory: ServiceCatalog.expansionCategory(_id),
-  );
+  SavedService? get _saved => widget.selection?.saved;
+  late final _id =
+      _initial?.serviceId ?? _saved?.catalogId ?? widget.selection?.service?.id;
+  bool get _newCustom =>
+      widget.initial == null && _saved == null && _id == null;
+  bool get _linked => _saved != null || widget.initial?.savedServiceId != null;
+  bool _reuseCatalog = false;
+  late final _template =
+      widget.initial?.serviceTemplate ??
+      _saved?.template ??
+      ServiceTemplates.forService(
+        _id,
+        catalogCategory: ServiceCatalog.expansionCategory(_id),
+      );
   late final _service = TextEditingController(
     text:
         _initial?.service ??
+        _saved?.name ??
         widget.selection?.service?.name ??
         widget.selection?.customName ??
         '',
   );
   late final _website = TextEditingController(
-    text: widget.initial?.appearance.website,
+    text: widget.initial?.appearance.website ?? _saved?.appearance.website,
   );
   late var _logo =
-      widget.initial?.appearance.logo ?? const AccountLogo.automatic();
-  late var _downloadSite = widget.initial?.appearance.website;
+      widget.initial?.appearance.logo ??
+      _saved?.appearance.logo ??
+      const AccountLogo.automatic();
+  late var _downloadSite =
+      widget.initial?.appearance.website ?? _saved?.appearance.website;
   late final _label = TextEditingController(text: _initial?.name);
   late final bool _legacyLabel =
       widget.initial != null &&
@@ -94,18 +99,28 @@ class _AccountEditorState extends State<AccountEditor> {
   late var _method = widget.initial?.profile?.method ?? _template.initialMethod;
   late var _category =
       _initial?.category ??
+      _saved?.category.builtin ??
       widget.selection?.service?.category ??
       AccountCategory.other;
   late var _favorite = _initial?.favorite ?? false;
-  late var _bbCpf = widget.initial?.profile?.bankCpf ?? false;
+  late var _bbCpf =
+      widget.initial?.profile?.bankCpf ?? _saved?.bankCpf ?? false;
   late final _customFields = [
-    ...?widget.initial?.customFields.map(_CustomDraft.new),
+    if (widget.initial case final prior?)
+      ...prior.customFields.map(_CustomDraft.new)
+    else if (_saved case final saved?)
+      for (final field in saved.additionalFields)
+        _CustomDraft((
+          name: field.name,
+          value: '',
+          confidential: field.confidential,
+        )),
   ];
   late AccountCardColor? _cardColor = widget.initial?.appearance.cardColor;
   late int? _iconColor = widget.initial?.appearance.iconColor;
   late int? _detailColor = widget.initial?.appearance.detailColor;
   late int? _textColor = widget.initial?.appearance.textColor;
-  late int? _categoryId = widget.initial?.categoryId;
+  late int? _categoryId = widget.initial?.categoryId ?? _saved?.category.custom;
   CategoryChoice get _categoryChoice =>
       (builtin: _category, custom: _categoryId);
   bool _showPassword = false;
@@ -219,9 +234,42 @@ class _AccountEditorState extends State<AccountEditor> {
       favorite: _favorite,
     );
     final identity = accountIdentifier(draft, profile, maskCpf: false);
+    final website = publicServiceHost(_website.text);
+    final logo =
+        _logo.source == AccountLogoSource.downloaded && _downloadSite != website
+        ? const AccountLogo.automatic()
+        : _logo;
+    final customFields = _customFields.map((field) => field.snapshot).toList();
+    final makeDefault = _newCustom || _reuseCatalog;
+    final template = makeDefault
+        ? ServiceTemplate(
+            _template.required,
+            _template.optional,
+            initialMethod: _method,
+            alternatives: [
+              for (final method in _template.methods.toSet())
+                if (method != _method && method != SignInMethod.other) method,
+            ],
+          )
+        : _saved?.template;
+    final newService = makeDefault
+        ? SavedService(
+            id: SavedService.newId(),
+            name: service,
+            catalogId: _id,
+            bankCpf: profile.bankCpf,
+            category: _categoryChoice,
+            template: template!,
+            appearance: ServiceAppearance(website: website, logo: logo),
+            additionalFields: [
+              for (final field in customFields)
+                (name: field.name, confidential: field.confidential),
+            ],
+          )
+        : null;
     setState(() => _saving = true);
     try {
-      await widget.persist(
+      await widget.controller.save(
         (
           service: draft.service,
           serviceId: draft.serviceId,
@@ -235,29 +283,32 @@ class _AccountEditorState extends State<AccountEditor> {
           category: draft.category,
           favorite: draft.favorite,
         ),
-        profile,
-        List.unmodifiable(_customFields.map((field) => field.snapshot)),
-        ServiceAppearance(
+        id: widget.initial?.id,
+        profile: profile,
+        customFields: customFields,
+        appearance: ServiceAppearance(
           cardColor: _cardColor,
           iconColor: _iconColor,
           detailColor: _detailColor,
           textColor: _textColor,
-          website: publicServiceHost(_website.text),
-          logo:
-              _logo.source == AccountLogoSource.downloaded &&
-                  _downloadSite != publicServiceHost(_website.text)
-              ? const AccountLogo.automatic()
-              : _logo,
+          website: website,
+          logo: logo,
         ),
-        _categoryChoice,
+        categoryChoice: _categoryChoice,
+        savedServiceId: _saved?.id,
+        newService: newService,
+        serviceTemplate: template,
+        replaceCatalogDefaults: _reuseCatalog,
       );
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
       showNevNotice(
         context,
-        AppLocalizations.of(context).accountWriteFailed,
+        error is DuplicateSavedService
+            ? AppLocalizations.of(context).savedServiceDuplicate
+            : AppLocalizations.of(context).accountWriteFailed,
         kind: NevNoticeKind.error,
       );
     }
@@ -436,12 +487,12 @@ class _AccountEditorState extends State<AccountEditor> {
             children: [
               NevFormSections(
                 children: [
-                  if (_id == null)
+                  if (_id == null && !_linked)
                     TextFormField(
                       contextMenuBuilder: _selection.menu,
                       controller: _service,
                       key: const ValueKey('account-service'),
-                      maxLength: 512,
+                      maxLength: _newCustom ? SavedService.maxNameLength : 512,
                       enableIMEPersonalizedLearning: false,
                       decoration: InputDecoration(
                         labelText: strings.service,
@@ -485,11 +536,21 @@ class _AccountEditorState extends State<AccountEditor> {
                     textMenu: _selection.menu,
                     logo: _logo,
                     cachedLogo: widget.cachedLogo,
+                    enableLookup: !_newCustom && !_linked,
                     onLogo: (value) => setState(() {
                       _logo = value;
                       _downloadSite = publicServiceHost(_website.text);
                     }),
                   ),
+                  if (_id != null &&
+                      (_logo.source != AccountLogoSource.automatic ||
+                          _reuseCatalog))
+                    NevToggleRow(
+                      title: Text(strings.savedServiceReuse),
+                      value: _reuseCatalog,
+                      onChanged: (value) =>
+                          setState(() => _reuseCatalog = value),
+                    ),
                   if (_legacyLabel)
                     TextFormField(
                       contextMenuBuilder: _selection.menu,

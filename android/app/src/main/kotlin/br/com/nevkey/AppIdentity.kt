@@ -111,7 +111,9 @@ internal class AppIdentity(private val activity: Activity) {
         val uri = Uri.parse(requireNotNull(url))
         require(uri.scheme == "https" && uri.encodedAuthority == "github.com")
         require(uri.encodedQuery == null && uri.encodedFragment == null)
-        require(Regex("/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*").matches(uri.encodedPath.orEmpty()))
+        val path = uri.encodedPath.orEmpty()
+        val repository = Regex("/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*")
+        require(path == "/DarkNeves" || repository.matches(path))
         val browser = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             addCategory(Intent.CATEGORY_BROWSABLE)

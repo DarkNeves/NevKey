@@ -225,6 +225,7 @@ class VaultSession extends ChangeNotifier {
     final plain = await encodeAccounts(
       accounts.accounts,
       categories: accounts.categories,
+      services: accounts.services,
     );
     try {
       return await _crypto.seal(plain, key, _snapshotAad(id));
@@ -324,6 +325,7 @@ class VaultSession extends ChangeNotifier {
       final plain = await encodeAccounts(
         accounts.accounts,
         categories: accounts.categories,
+        services: accounts.services,
       );
       try {
         final encoded = await _crypto.protect(
@@ -384,6 +386,7 @@ class VaultSession extends ChangeNotifier {
           controller!.replaceFromStorage(
             snapshot.accounts,
             categories: snapshot.categories,
+            services: snapshot.services,
           );
           _pendingBackup = null;
         } finally {
@@ -424,7 +427,14 @@ class VaultSession extends ChangeNotifier {
     _key = null;
     _header = null;
     _vaultId = null;
-    controller?.dispose();
+    final closing = controller;
+    if (closing != null) {
+      // Flutter's decoded image cache is shared across routes.
+      PaintingBinding.instance.imageCache
+        ..clear()
+        ..clearLiveImages();
+    }
+    closing?.dispose();
     controller = null;
     _refresh();
   }

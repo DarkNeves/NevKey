@@ -116,6 +116,7 @@ class VaultScreenState extends State<VaultScreen> {
       sheet: true,
       sheetFraction: NevSize.serviceSheetFraction,
       builder: (_) => ServicePicker(
+        services: widget.controller.services,
         onSelect: (picker, service) => pushNevKeyPage<bool>(
           picker,
           AccountEditor(
@@ -123,14 +124,6 @@ class VaultScreenState extends State<VaultScreen> {
             controller: widget.controller,
             clipboardSeconds: widget.clipboardSeconds,
             cachedLogo: widget.controller.cachedWebsiteLogo,
-            persist: (fields, profile, customFields, appearance, category) =>
-                widget.controller.save(
-                  fields,
-                  profile: profile,
-                  customFields: customFields,
-                  appearance: appearance,
-                  categoryChoice: category,
-                ),
             onFeedback: widget.onFeedback,
           ),
         ),

@@ -7,14 +7,26 @@ import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nev_scroll_edges.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'saved_service.dart';
 import 'service_catalog.dart';
+import 'service_appearance.dart';
+import 'vault_account.dart';
 import 'vault_widgets.dart';
 
-typedef ServiceSelection = ({CatalogService? service, String customName});
+typedef ServiceSelection = ({
+  CatalogService? service,
+  SavedService? saved,
+  String customName,
+});
 
 class ServicePicker extends StatefulWidget {
-  const ServicePicker({super.key, required this.onSelect});
+  const ServicePicker({
+    super.key,
+    required this.onSelect,
+    this.services = const [],
+  });
 
+  final List<SavedService> services;
   final Future<bool?> Function(BuildContext, ServiceSelection) onSelect;
 
   @override
@@ -25,10 +37,42 @@ class _ServicePickerState extends State<ServicePicker> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   bool _opening = false;
-  List<CatalogService> _options = ServiceCatalog.all;
+  late List<ServiceSelection> _options = _matches('');
+
+  @override
+  void didUpdateWidget(covariant ServicePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.services, widget.services)) {
+      _options = _matches(_search.text);
+    }
+  }
+
+  List<ServiceSelection> _matches(String query) {
+    final catalog = ServiceCatalog.search(query);
+    if (widget.services.isEmpty) {
+      return [
+        for (final service in catalog)
+          (service: service, saved: null, customName: ''),
+      ];
+    }
+    final custom = widget.services
+        .where((service) => service.matches(query))
+        .toList();
+    final savedForCatalog = {
+      for (final service in widget.services) ?service.catalogId: service,
+    };
+    final visibleCatalog = catalog.map((service) => service.id).toSet();
+    return <ServiceSelection>[
+      for (final service in custom)
+        if (!visibleCatalog.contains(service.catalogId))
+          (service: null, saved: service, customName: ''),
+      for (final service in catalog)
+        (service: service, saved: savedForCatalog[service.id], customName: ''),
+    ];
+  }
 
   void _searchChanged(String value) =>
-      setState(() => _options = ServiceCatalog.search(value));
+      setState(() => _options = _matches(value));
 
   void _clearSearch() {
     _search.clear();
@@ -125,6 +169,7 @@ class _ServicePickerState extends State<ServicePicker> {
                         tone: NevActionTone.accent,
                         onTap: () => _select((
                           service: null,
+                          saved: null,
                           customName: _search.text.trim(),
                         )),
                       ),
@@ -147,19 +192,29 @@ class _ServicePickerState extends State<ServicePicker> {
                   sliver: SliverList.builder(
                     itemCount: options.length,
                     itemBuilder: (context, index) {
-                      final service = options[index];
+                      final option = options[index];
+                      final saved = option.saved;
+                      final service = option.service;
+                      final category =
+                          saved?.category.builtin ??
+                          service?.category ??
+                          AccountCategory.other;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: NevSpace.sm),
                         child: Panel(
                           padding: EdgeInsets.zero,
                           child: NevListRow(
-                            title: service.name,
-                            subtitle: strings.categoryLabel(service.category),
-                            onTap: () =>
-                                _select((service: service, customName: '')),
+                            title: saved?.name ?? service!.name,
+                            subtitle: saved == null
+                                ? strings.categoryLabel(category)
+                                : strings.savedServiceBadge,
+                            onTap: () => _select(option),
                             leading: ServiceBadge(
-                              category: service.category,
-                              serviceId: service.id,
+                              category: category,
+                              serviceId: saved?.catalogId ?? service?.id,
+                              appearance:
+                                  saved?.appearance ??
+                                  const ServiceAppearance(),
                               size: 40,
                             ),
                             trailing: NevIcon(

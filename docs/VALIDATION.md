@@ -437,3 +437,11 @@ A inspeção do manifesto mesclado no APK release encontrou `USE_BIOMETRIC` e a 
 2. Para repetir a persistência após reiniciar o Samsung, primeiro confira que o registro fictício foi salvo na instalação de teste. Reinicie pelo menu do Android. Desbloqueie o telefone, abra a mesma instalação, informe a senha mestra e verifique usuário, e-mail e senha do registro. Esse procedimento não exige desinstalação nem limpeza de dados.
 
 As verificações de desenvolvimento complementam a revisão interna. Uma auditoria independente ainda é necessária antes de guardar credenciais reais.
+
+## Catálogo personalizado 1.3.0
+
+O catálogo de serviços usa a hierarquia das listas existentes, busca local em memória e confirmação de exclusão. A edição abre pela mesma transição das subpáginas e o editor reutiliza seletores, área segura e componentes acessíveis do NevKey. O catálogo não cria novos efeitos de movimento. [Apple HIG · Searching](https://developer.apple.com/design/human-interface-guidelines/searching) · [Apple HIG · Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)
+
+As suítes automatizadas criam um modelo fictício, reabrem a sessão, reutilizam o serviço sem copiar credenciais, preservam contas ao excluir o modelo e restauram o catálogo em outra sessão com armazenamento isolado. Também ensaiam nomes parecidos e falhas de gravação e restauração.
+
+Use contas fictícias para criar um modelo, reabrir o app, reutilizar o serviço e conferir os campos vazios. Atualize o modelo em Configurações e verifique que contas anteriores conservam sua estrutura e imagem. Exporte um backup cifrado, restaure em uma instalação isolada e confira serviços, logotipos, categorias, modelos e vínculos. Exclua o modelo e confira a preservação das contas.

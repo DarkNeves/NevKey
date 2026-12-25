@@ -34,6 +34,7 @@ class ServiceBrandEditor extends StatefulWidget {
     required this.logo,
     required this.onLogo,
     required this.cachedLogo,
+    this.enableLookup = true,
   });
 
   final AccountCategory category;
@@ -44,6 +45,7 @@ class ServiceBrandEditor extends StatefulWidget {
   final AccountLogo logo;
   final ValueChanged<AccountLogo> onLogo;
   final AccountLogo? Function(String host) cachedLogo;
+  final bool enableLookup;
 
   @override
   State<ServiceBrandEditor> createState() => _ServiceBrandEditorState();
@@ -83,7 +85,8 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final enabled = LogoLookupScope.of(context)?.enabled == true;
+    final enabled =
+        widget.enableLookup && LogoLookupScope.of(context)?.enabled == true;
     if (enabled != _enabled) {
       _enabled = enabled;
       _changed();
@@ -222,6 +225,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
   }
 
   Future<void> _manualOnline() async {
+    if (!_enabled) return;
     final lookup = LogoLookupScope.of(context);
     if (lookup?.enabled != true) return;
     final official = ServiceCatalog.publicSite(
@@ -354,7 +358,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
         (value: _LogoAction.automatic, label: strings.serviceLogoAuto),
         (value: _LogoAction.catalog, label: strings.serviceLogoCatalog),
         (value: _LogoAction.gallery, label: strings.serviceLogoGallery),
-        if (LogoLookupScope.of(context)?.enabled == true)
+        if (_enabled)
           (value: _LogoAction.online, label: strings.serviceLogoOnline),
         (value: _LogoAction.generic, label: strings.serviceLogoGeneric),
       ],

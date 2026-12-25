@@ -84,15 +84,6 @@ class _AccountDetailState extends State<AccountDetail> {
         controller: widget.controller,
         clipboardSeconds: widget.clipboardSeconds,
         cachedLogo: widget.controller.cachedWebsiteLogo,
-        persist: (fields, profile, customFields, appearance, category) =>
-            widget.controller.save(
-              fields,
-              profile: profile,
-              id: account.id,
-              customFields: customFields,
-              appearance: appearance,
-              categoryChoice: category,
-            ),
         onFeedback: widget.onFeedback,
       ),
     );

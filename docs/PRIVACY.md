@@ -8,6 +8,9 @@ O NevKey é gratuito e seu código é aberto. Para criar, desbloquear, pesquisar
 
 O cofre pode conter nomes de contas, usuários, e-mails, senhas, sites, CPF, telefones, notas, categorias, campos personalizados e imagens que você escolher guardar. O app usa esses dados para mostrar, organizar e pesquisar suas contas no aparelho. Durante o desbloqueio, os dados necessários à sessão são usados em memória.
 
+
+Os serviços personalizados, seus logotipos e a estrutura dos campos são guardados no cofre cifrado e integram seu backup. Ao reutilizar um serviço salvo, o NevKey usa o catálogo do aparelho. O modelo não inclui valores de credenciais.
+
 ## O que chega ao desenvolvedor
 
 Nesta edição, o NevKey não envia o conteúdo do cofre a Israel Moreno, desenvolvedor do aplicativo. O projeto não mantém servidor para receber credenciais e o código e as dependências empacotadas não incluem anúncios, rastreadores, telemetria ou envio automático de falhas ao desenvolvedor. Se você enviar uma mensagem de suporte, Israel Moreno poderá receber o endereço de contato e o conteúdo enviado para responder à solicitação e cumprir obrigações aplicáveis. Envie apenas as informações necessárias. Evite anexar senhas, backups, documentos pessoais ou imagens de um cofre real.

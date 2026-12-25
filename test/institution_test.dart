@@ -198,7 +198,7 @@ void main() {
     expect(find.byType(NevBrandMark), findsOneWidget);
     expect(find.text('NevKey'), findsOneWidget);
     expect(find.text('Versão 9.8.7+65'), findsOneWidget);
-    expect(find.text('Desenvolvido por Israel Moreno.'), findsOneWidget);
+    expect(find.text('Desenvolvido por Dark Neves'), findsOneWidget);
     expect(find.textContaining('Desenvolvido por InlitX.'), findsOneWidget);
     expect(find.text('Termos de Uso'), findsOneWidget);
     expect(find.text('Aviso de Privacidade'), findsOneWidget);
@@ -226,8 +226,12 @@ void main() {
     expect(find.text('Streak no GitHub'), findsOneWidget);
     expect(find.text('Licença MIT'), findsOneWidget);
     expect(opened, isEmpty);
+    await _tap(tester, 'Desenvolvido por Dark Neves');
     await _tap(tester, 'NevKey no GitHub');
-    expect(opened, ['https://github.com/DarkNeves/NevKey']);
+    expect(opened, [
+      'https://github.com/DarkNeves',
+      'https://github.com/DarkNeves/NevKey',
+    ]);
   });
 
   testWidgets('movimento reduzido apresenta a arte final no primeiro quadro', (

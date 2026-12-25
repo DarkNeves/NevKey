@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../../core/security/vault_crypto.dart';
 import 'logo_image.dart';
+import 'saved_service.dart';
 import 'service_appearance.dart';
 import 'service_host.dart';
 import 'service_templates.dart';
@@ -13,6 +14,7 @@ import 'vault_snapshot.dart';
 Future<Uint8List> encodeAccounts(
   List<VaultAccount> accounts, {
   List<VaultCategory> categories = const [],
+  List<SavedService> services = const [],
 }) => Isolate.run(() {
   if (accounts.length > 10000) throw const FormatException();
   final categoryRows = [
@@ -29,13 +31,20 @@ Future<Uint8List> encodeAccounts(
       .map((category) => category.id)
       .toSet();
   final version =
-      categories.isNotEmpty ||
+      services.isNotEmpty ||
           accounts.any(
             (account) =>
-                account.categoryId != null ||
-                account.fields.category == AccountCategory.uncategorized ||
-                account.appearance.usesCustomInks,
+                account.savedServiceId != null ||
+                account.serviceTemplate != null,
           )
+      ? 7
+      : categories.isNotEmpty ||
+            accounts.any(
+              (account) =>
+                  account.categoryId != null ||
+                  account.fields.category == AccountCategory.uncategorized ||
+                  account.appearance.usesCustomInks,
+            )
       ? 6
       : accounts.any((account) => account.appearance.usesExtendedBranding)
       ? 5
@@ -74,6 +83,29 @@ Future<Uint8List> encodeAccounts(
     };
   }
 
+  final serviceRows = [
+    for (final service in services)
+      {
+        'id': service.id,
+        'name': service.name,
+        'catalog': ?service.catalogId,
+        if (service.bankCpf) 'bankCpf': true,
+        'category': service.category.builtin.name,
+        'categoryId': ?service.category.custom,
+        'branding': encodeAppearance(service.appearance),
+        'template': _encodeTemplate(service.template),
+        'fields': [
+          for (final field in service.additionalFields)
+            {'name': field.name, 'confidential': field.confidential},
+        ],
+      },
+  ];
+  final serviceIds = _readServices(
+    serviceRows,
+    imageData,
+    categoryIds,
+  ).map((service) => service.id).toSet();
+
   final ids = <int>{};
   final rows = [
     for (final account in accounts)
@@ -88,6 +120,9 @@ Future<Uint8List> encodeAccounts(
         'notes': account.fields.notes,
         'category': account.fields.category.name,
         'categoryId': ?account.categoryId,
+        'savedService': ?account.savedServiceId,
+        if (account.serviceTemplate case final template?)
+          'serviceTemplate': _encodeTemplate(template),
         'favorite': account.fields.favorite,
         'created': account.createdAt.toUtc().toIso8601String(),
         'updated': account.updatedAt.toUtc().toIso8601String(),
@@ -114,7 +149,7 @@ Future<Uint8List> encodeAccounts(
       },
   ];
   for (final row in rows) {
-    _readAccount(row, ids, version, imageData, categoryIds);
+    _readAccount(row, ids, version, imageData, categoryIds, serviceIds);
   }
   final bytes = Uint8List.fromList(
     utf8.encode(
@@ -122,6 +157,7 @@ Future<Uint8List> encodeAccounts(
         'v': version,
         'accounts': rows,
         if (version >= 6) 'categories': categoryRows,
+        if (version >= 7) 'services': serviceRows,
         if (version >= 4) 'logos': images.keys.toList(growable: false),
       }),
     ),
@@ -143,7 +179,7 @@ Future<VaultSnapshot> decodeVault(Uint8List source) => Isolate.run(() {
   final data = jsonDecode(utf8.decode(source));
   if (data is! Map<String, dynamic> ||
       data['v'] is! int ||
-      !const [1, 2, 3, 4, 5, 6].contains(data['v']) ||
+      !const [1, 2, 3, 4, 5, 6, 7].contains(data['v']) ||
       data['accounts'] is! List ||
       (data['accounts'] as List).length > 10000) {
     throw const FormatException();
@@ -155,10 +191,18 @@ Future<VaultSnapshot> decodeVault(Uint8List source) => Isolate.run(() {
       ? _readCategories(data['categories'])
       : const <VaultCategory>[];
   final categoryIds = categories.map((category) => category.id).toSet();
-  return VaultSnapshot([
-    for (final raw in data['accounts'] as List)
-      _readAccount(raw, ids, version, logos, categoryIds),
-  ], categories: categories);
+  final services = version >= 7
+      ? _readServices(data['services'], logos, categoryIds)
+      : const <SavedService>[];
+  final serviceIds = services.map((service) => service.id).toSet();
+  return VaultSnapshot(
+    [
+      for (final raw in data['accounts'] as List)
+        _readAccount(raw, ids, version, logos, categoryIds, serviceIds),
+    ],
+    categories: categories,
+    services: services,
+  );
 });
 
 VaultAccount _readAccount(
@@ -167,6 +211,7 @@ VaultAccount _readAccount(
   int version,
   List<LogoImage> logos,
   Set<int> categoryIds,
+  Set<String> serviceIds,
 ) {
   if (raw is! Map<String, dynamic>) throw const FormatException();
   final id = raw['id'];
@@ -188,6 +233,8 @@ VaultAccount _readAccount(
   final name = text('name');
   final category = AccountCategory.values.asNameMap()[text('category', 32)];
   final categoryId = raw['categoryId'];
+  final savedServiceId = raw['savedService'];
+  final rawTemplate = raw['serviceTemplate'];
   final created = DateTime.tryParse(text('created', 48));
   final updated = DateTime.tryParse(text('updated', 48));
   if (service.trim().isEmpty ||
@@ -198,6 +245,11 @@ VaultAccount _readAccount(
           (categoryId is! int ||
               !categoryIds.contains(categoryId) ||
               category != AccountCategory.other)) ||
+      (savedServiceId != null &&
+          (version < 7 ||
+              savedServiceId is! String ||
+              !serviceIds.contains(savedServiceId))) ||
+      (rawTemplate != null && version < 7) ||
       created == null ||
       updated == null ||
       updated.isBefore(created)) {
@@ -206,6 +258,8 @@ VaultAccount _readAccount(
   return VaultAccount(
     id: id,
     categoryId: categoryId as int?,
+    savedServiceId: savedServiceId as String?,
+    serviceTemplate: rawTemplate == null ? null : _readTemplate(rawTemplate),
     createdAt: created.toLocal(),
     updatedAt: updated.toLocal(),
     profile: _readProfile(raw['access']),
@@ -227,6 +281,117 @@ VaultAccount _readAccount(
       favorite: favorite,
     ),
   );
+}
+
+Map<String, Object> _encodeTemplate(ServiceTemplate template) => {
+  'required': [for (final field in template.required) field.name],
+  'optional': [for (final field in template.optional) field.name],
+  'method': template.initialMethod.name,
+  'alternatives': [for (final method in template.alternatives) method.name],
+};
+
+List<T> _readEnumList<T extends Enum>(Object? raw, List<T> values) {
+  if (raw is! List || raw.length > values.length) throw const FormatException();
+  final byName = values.asNameMap();
+  final seen = <T>{};
+  for (final name in raw) {
+    final value = byName[name];
+    if (value == null || !seen.add(value)) throw const FormatException();
+  }
+  return List.unmodifiable(seen);
+}
+
+ServiceTemplate _readTemplate(Object? raw) {
+  if (raw is! Map || raw.length != 4) throw const FormatException();
+  final required = _readEnumList(raw['required'], VaultField.values);
+  final optional = _readEnumList(raw['optional'], VaultField.values);
+  final primary = SignInMethod.values.asNameMap()[raw['method']];
+  final alternatives = _readEnumList(raw['alternatives'], SignInMethod.values);
+  if (required.any(optional.contains) ||
+      primary == null ||
+      alternatives.contains(primary) ||
+      alternatives.contains(SignInMethod.other)) {
+    throw const FormatException();
+  }
+  return ServiceTemplate(
+    required,
+    optional,
+    initialMethod: primary,
+    alternatives: alternatives,
+  );
+}
+
+List<SavedService> _readServices(
+  Object? raw,
+  List<LogoImage> logos,
+  Set<int> categoryIds,
+) {
+  if (raw is! List || raw.length > SavedService.maxCount) {
+    throw const FormatException();
+  }
+  final services = <SavedService>[];
+  final ids = <String>{};
+  for (final row in raw) {
+    if (row is! Map) throw const FormatException();
+    final id = row['id'];
+    final name = row['name'];
+    final catalogId = row['catalog'];
+    final bankCpf = row['bankCpf'] ?? false;
+    final category = AccountCategory.values.asNameMap()[row['category']];
+    final custom = row['categoryId'];
+    final fieldRows = row['fields'];
+    if (id is! String ||
+        !RegExp(r'^[a-f0-9]{32}$').hasMatch(id) ||
+        !ids.add(id) ||
+        name is! String ||
+        name.isEmpty ||
+        name != name.trim() ||
+        name.length > SavedService.maxNameLength ||
+        (catalogId != null &&
+            (catalogId is! String ||
+                !RegExp(r'^[a-z0-9-]{1,48}$').hasMatch(catalogId))) ||
+        category == null ||
+        bankCpf is! bool ||
+        (bankCpf && catalogId != 'bb') ||
+        (custom != null &&
+            (custom is! int ||
+                !categoryIds.contains(custom) ||
+                category != AccountCategory.other)) ||
+        fieldRows is! List ||
+        fieldRows.length > CustomFieldLimits.count) {
+      throw const FormatException();
+    }
+    final fields = <ServiceFieldShape>[];
+    for (final shape in fieldRows) {
+      if (shape is! Map || shape.length != 2) throw const FormatException();
+      final label = shape['name'];
+      final confidential = shape['confidential'];
+      if (label is! String ||
+          label.trim().isEmpty ||
+          label.length > CustomFieldLimits.name ||
+          confidential is! bool) {
+        throw const FormatException();
+      }
+      fields.add((name: label, confidential: confidential));
+    }
+    final appearance = _readAppearance(row['branding'], 7, logos);
+    if (appearance.cardColor != null || appearance.usesCustomInks) {
+      throw const FormatException();
+    }
+    final service = SavedService(
+      id: id,
+      name: name,
+      catalogId: catalogId as String?,
+      bankCpf: bankCpf,
+      category: (builtin: category, custom: custom as int?),
+      template: _readTemplate(row['template']),
+      appearance: appearance,
+      additionalFields: fields,
+    );
+    if (services.any(service.conflictsWith)) throw const FormatException();
+    services.add(service);
+  }
+  return services;
 }
 
 List<VaultCategory> _readCategories(Object? source) {

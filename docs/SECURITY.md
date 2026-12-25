@@ -8,6 +8,8 @@ O cofre protege contra leitura casual do armazenamento do app, exposição de c�
 
 As três entradas do launcher apontam para a mesma atividade protegida. O canal institucional consulta versão, alterna somente esses componentes e abre links HTTPS de repositórios GitHub mediante ação explícita. A consulta de logotipos permanece a única comunicação opcional feita pelo próprio NevKey.
 
+O catálogo personalizado integra o registro cifrado do cofre. Seu modelo guarda nomes de campos, regras e preferências, sem valores de credenciais. As imagens são deduplicadas no mesmo limite do cofre, ficam na memória durante a sessão e viajam somente no backup cifrado. A gestão e a reutilização de serviços salvos não iniciam consultas externas.
+
 O aceite e o adiamento são preferências locais. O aceite guarda somente versão e data UTC. O aviso em uma instalação existente é apresentado após desbloquear e permite adiar com acesso ao cofre e à exportação. A aceitação fica independente da consulta opcional de logotipos. [Aviso de Privacidade](PRIVACY.md)
 
 ## Criptografia e chaves

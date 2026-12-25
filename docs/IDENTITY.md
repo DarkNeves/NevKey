@@ -16,4 +16,6 @@ O pacote mantém `MainActivity` como destino comum, com `LauncherOriginal`, `Lau
 
 O exame de procedência inspecionou o histórico local, os cabeçalhos e imports Dart/Kotlin, os registros de ativos, os avisos Manrope e Lucide, as dependências já resolvidas e o SBOM de 1.0.0. Não foram identificados trechos ou recursos do Streak integrados ao código. A licença MIT abrange o código original sob titularidade de Israel Moreno. A distribuição 1.1.3 preserva a identidade oficial e usa símbolos Lucide no catálogo. Os 818 logotipos da cópia privada ficaram fora da árvore pública e de suas capturas. O SBOM registra a licença e a fonte das dependências. Os documentos legais permanecem em revisão profissional. [Licença MIT](https://opensource.org/license/mit) · [Créditos e licenças](THIRD-PARTY.md) · [Inventário](SBOM.cdx.json)
 
-O repositório oficial é `https://github.com/DarkNeves/NevKey`. A opção de build aceita exclusivamente uma URL HTTPS de repositório em `github.com`. O app abre esse destino ou a referência ao Streak apenas após a ação correspondente.
+A identidade pública de desenvolvimento é [Dark Neves](https://github.com/DarkNeves). Os avisos de titularidade e a licença mantêm seus termos.
+
+O repositório oficial é `https://github.com/DarkNeves/NevKey`. A opção de build aceita exclusivamente uma URL HTTPS de repositório em `github.com`. O app abre esse destino, o perfil oficial de autoria ou a referência ao Streak apenas após a ação correspondente.

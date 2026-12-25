@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.3.0 · build 27 · Edição de distribuição
+
+- Atualiza os créditos de desenvolvimento para Dark Neves e vincula o perfil oficial.
+- Salva serviços personalizados e modelos de campos no cofre cifrado, com edição em Configurações e restauração por backup. O cadastro reutiliza imagens e estrutura e inicia as credenciais em branco.
+
 ## 1.2.0 · build 25 · Edição de distribuição
 
 - Formata CPF, telefones brasileiros e e-mails na apresentação, preservando credenciais armazenadas.

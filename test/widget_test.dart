@@ -18,6 +18,8 @@ import 'package:nevkey/features/vault/account_detail.dart';
 import 'package:nevkey/features/vault/account_editor.dart';
 import 'package:nevkey/features/vault/account_carousel.dart';
 import 'package:nevkey/features/vault/service_picker.dart';
+import 'package:nevkey/features/vault/saved_service.dart';
+import 'package:nevkey/features/vault/service_templates.dart';
 import 'package:nevkey/features/vault/service_appearance.dart';
 import 'package:nevkey/core/platform/native_feedback.dart';
 import 'package:nevkey/core/security/vault_session.dart';
@@ -1289,6 +1291,91 @@ void main() {
     expect(find.text('Leituras de teste'), findsNothing);
     expect(find.text('Conta excluída.'), findsOneWidget);
   });
+
+  testWidgets('reutiliza serviço personalizado sem copiar credenciais', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await _tap(tester, findNevTooltip('Adicionar conta'));
+    final search = find.byKey(const ValueKey('service-search'));
+    await tester.enterText(search, 'Acérvo Fictício');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Serviço personalizado'));
+    await tester.enterText(
+      find.byKey(const ValueKey('account-username')),
+      'usuário fictício',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('account-email')),
+      'conta@acervo.example',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('account-password')),
+      'Senha-exclusiva-fictícia',
+    );
+    await _tap(tester, find.text('Salvar conta'));
+    await _tap(tester, find.byKey(const ValueKey('notice-close')));
+    await _tap(tester, findNevTooltip('Adicionar conta'));
+    await tester.enterText(search, 'ACERVO FICTICIO');
+    await tester.pumpAndSettle();
+    expect(find.text('Personalizado'), findsOneWidget);
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(ServicePicker),
+        matching: find.text('Acérvo Fictício'),
+      ),
+    );
+    for (final name in ['username', 'email', 'password', 'phone']) {
+      final field = find.byKey(ValueKey('account-$name'));
+      expect(tester.widget<TextFormField>(field).controller!.text, isEmpty);
+    }
+  });
+
+  testWidgets(
+    'gerencia um serviço em Configurações sem alterar logotipos das contas',
+    (tester) async {
+      await _launch(tester);
+      final controller = tester
+          .widget<VaultScreen>(find.byType(VaultScreen))
+          .controller;
+      final count = controller.count;
+      await controller.saveService(
+        SavedService(
+          id: SavedService.newId(),
+          name: 'Modelo Aurora',
+          category: (builtin: AccountCategory.other, custom: null),
+          appearance: const ServiceAppearance(
+            logo: AccountLogo.generic('key-round'),
+          ),
+          template: ServiceTemplates.generic,
+        ),
+      );
+      await _tap(tester, find.text('Configurações'));
+      await _tap(tester, find.text('Cofre e serviços'));
+      await _tap(tester, find.text('Serviços personalizados'));
+      await _tap(tester, find.text('Modelo Aurora'));
+      await tester.enterText(
+        find.byKey(const ValueKey('saved-service-name')),
+        'Modelo Aurora revisado',
+      );
+      await _tap(tester, find.text('Salvar serviço'));
+      expect(controller.services.single.name, 'Modelo Aurora revisado');
+      await _tap(tester, find.text('Modelo Aurora revisado'));
+      await _tap(tester, find.text('Excluir serviço'));
+      await _tap(
+        tester,
+        find
+            .descendant(
+              of: find.byType(NevConfirmation),
+              matching: find.text('Excluir serviço'),
+            )
+            .last,
+      );
+      expect(controller.services, isEmpty);
+      expect(controller.count, count);
+    },
+  );
 
   testWidgets('oculta senhas e envia cada campo fictício ao clipboard nativo', (
     tester,

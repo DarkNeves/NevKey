@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="https://github.com/DarkNeves/NevKey/releases"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
-  <br>Edição de distribuição 1.2.0 (build 25) · <a href="README.en.md" lang="en">English</a>
+  <br>Edição de distribuição 1.3.0 (build 27) · <a href="README.en.md" lang="en">English</a>
 </p>
 
-> A edição de distribuição usa ícones Lucide no catálogo. A edição pessoal 1.1.4 (build 22), com 818 logotipos locais, permanece separada. O botão leva ao índice de releases. A galeria documenta o build 23. A versão 1.2.0 atualiza o app e conserva essas imagens de referência.
+> A edição de distribuição usa ícones Lucide no catálogo. A edição pessoal 1.3.0 (build 28), com 818 logotipos locais, permanece separada. O botão leva ao índice de releases. A galeria documenta o build 23. A versão 1.3.0 atualiza o app e conserva essas imagens de referência.
 
 ## Veja o NevKey
 
@@ -47,7 +47,7 @@ Instalações anteriores à rotação de assinatura devem seguir o [procedimento
 
 ## Projeto e créditos
 
-Desenvolvido por **Israel Moreno** com Flutter e Dart. [Streak, por InlitX](https://github.com/InlitX/streak), é uma referência de apresentação, fluidez e personalização.
+Desenvolvido por [**Dark Neves**](https://github.com/DarkNeves) com Flutter e Dart. [Streak, por InlitX](https://github.com/InlitX/streak), é uma referência de apresentação, fluidez e personalização.
 
 O código original está sob a [licença MIT](LICENSE). Fontes, ícones e marcas seguem seus [avisos e condições de terceiros](docs/THIRD-PARTY.md).
 

@@ -41,6 +41,8 @@ class VaultAccount {
     required this.updatedAt,
     this.profile,
     this.categoryId,
+    this.savedServiceId,
+    this.serviceTemplate,
     this.appearance = const ServiceAppearance(),
     List<CustomField> customFields = const [],
   }) : customFields = List.unmodifiable(customFields);
@@ -51,6 +53,8 @@ class VaultAccount {
   final DateTime updatedAt;
   final AccountProfile? profile;
   final int? categoryId;
+  final String? savedServiceId;
+  final ServiceTemplate? serviceTemplate;
   final ServiceAppearance appearance;
   final List<CustomField> customFields;
 

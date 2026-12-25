@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'saved_service.dart';
 import 'service_appearance.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
@@ -16,19 +17,24 @@ class VaultController extends ChangeNotifier {
 
   VaultController.withSnapshot(VaultSnapshot snapshot, this._persist)
     : _accounts = snapshot.accounts,
-      _categories = snapshot.categories;
+      _categories = snapshot.categories,
+      _services = snapshot.services;
 
   final Future<void> Function(VaultSnapshot) _persist;
   List<VaultAccount> _accounts;
   List<VaultCategory> _categories;
+  List<SavedService> _services;
   bool _active = true;
   bool _writing = false;
 
   int get count => _accounts.length;
   List<VaultAccount> get accounts => _accounts;
   List<VaultCategory> get categories => _categories;
+  List<SavedService> get services => _services;
+  SavedService? savedService(String? id) =>
+      _services.where((service) => service.id == id).firstOrNull;
   VaultSnapshot get snapshot =>
-      VaultSnapshot(_accounts, categories: _categories);
+      VaultSnapshot(_accounts, categories: _categories, services: _services);
   VaultCategory? categoryById(int? id) =>
       _categories.where((category) => category.id == id).firstOrNull;
   VaultAccount? byId(int id) =>
@@ -83,7 +89,21 @@ class VaultController extends ChangeNotifier {
     List<CustomField>? customFields,
     ServiceAppearance? appearance,
     CategoryChoice? categoryChoice,
+    SavedService? newService,
+    String? savedServiceId,
+    ServiceTemplate? serviceTemplate,
+    bool replaceCatalogDefaults = false,
   }) async {
+    final defaults = newService == null
+        ? null
+        : _checkedService(
+            newService,
+            replaceCatalogDefaults: replaceCatalogDefaults,
+          );
+    final link = defaults?.id ?? savedServiceId;
+    if (link != null && defaults == null && savedService(link) == null) {
+      throw StateError('Service unavailable');
+    }
     if (categoryChoice?.custom case final custom?) {
       if (categoryById(custom) == null ||
           fields.category != AccountCategory.other) {
@@ -101,6 +121,8 @@ class VaultController extends ChangeNotifier {
         0,
         VaultAccount(
           id: nextId,
+          savedServiceId: link,
+          serviceTemplate: serviceTemplate,
           categoryId: categoryChoice?.custom,
           fields: fields,
           createdAt: now,
@@ -116,6 +138,8 @@ class VaultController extends ChangeNotifier {
       final previous = next[index];
       next[index] = VaultAccount(
         id: id,
+        savedServiceId: link ?? previous.savedServiceId,
+        serviceTemplate: serviceTemplate ?? previous.serviceTemplate,
         categoryId: categoryChoice == null
             ? previous.categoryId
             : categoryChoice.custom,
@@ -127,7 +151,64 @@ class VaultController extends ChangeNotifier {
         updatedAt: now.isBefore(previous.updatedAt) ? previous.updatedAt : now,
       );
     }
-    await _commit(next);
+    await _commit(
+      next,
+      services: defaults == null ? null : _withService(defaults),
+    );
+  }
+
+  SavedService _checkedService(
+    SavedService service, {
+    bool replaceCatalogDefaults = false,
+  }) {
+    final existing = _services
+        .where((item) => item.id != service.id && item.conflictsWith(service))
+        .firstOrNull;
+    if (existing != null) {
+      if (!replaceCatalogDefaults || service.catalogId == null) {
+        throw const DuplicateSavedService();
+      }
+      return SavedService(
+        id: existing.id,
+        catalogId: service.catalogId,
+        bankCpf: service.bankCpf,
+        name: service.name,
+        category: service.category,
+        appearance: service.appearance,
+        template: service.template,
+        additionalFields: service.additionalFields,
+      );
+    }
+    return service;
+  }
+
+  List<SavedService> _withService(SavedService service) => [
+    for (final prior in _services) prior.id == service.id ? service : prior,
+    if (savedService(service.id) == null) service,
+  ];
+
+  Future<void> saveService(SavedService service) async =>
+      _commit(_accounts, services: _withService(_checkedService(service)));
+
+  Future<void> deleteService(String id) {
+    if (savedService(id) == null) throw StateError('Service unavailable');
+    return _commit([
+      for (final account in _accounts)
+        if (account.savedServiceId == id)
+          VaultAccount(
+            id: account.id,
+            fields: account.fields,
+            createdAt: account.createdAt,
+            updatedAt: account.updatedAt,
+            profile: account.profile,
+            categoryId: account.categoryId,
+            appearance: account.appearance,
+            customFields: account.customFields,
+            serviceTemplate: account.serviceTemplate,
+          )
+        else
+          account,
+    ], services: _services.where((service) => service.id != id).toList());
   }
 
   Future<void> delete(int id) =>
@@ -193,10 +274,19 @@ class VaultController extends ChangeNotifier {
         categoryById(id) == null) {
       throw StateError('Category unavailable');
     }
-    await _commit([
-      for (final account in _accounts)
-        account.categoryId == id ? _recategorize(account, target) : account,
-    ], categories: _categories.where((category) => category.id != id).toList());
+    await _commit(
+      [
+        for (final account in _accounts)
+          account.categoryId == id ? _recategorize(account, target) : account,
+      ],
+      categories: _categories.where((category) => category.id != id).toList(),
+      services: [
+        for (final service in _services)
+          service.category.custom == id
+              ? service.copyWith(category: target)
+              : service,
+      ],
+    );
   }
 
   VaultAccount _recategorize(VaultAccount account, CategoryChoice target) {
@@ -206,6 +296,8 @@ class VaultController extends ChangeNotifier {
       createdAt: account.createdAt,
       updatedAt: account.updatedAt,
       profile: account.profile,
+      savedServiceId: account.savedServiceId,
+      serviceTemplate: account.serviceTemplate,
       customFields: account.customFields,
       appearance: account.appearance,
       categoryId: target.custom,
@@ -226,6 +318,7 @@ class VaultController extends ChangeNotifier {
   Future<void> _commit(
     List<VaultAccount> next, {
     List<VaultCategory>? categories,
+    List<SavedService>? services,
   }) async {
     if (!_active || _writing) throw StateError('Vault unavailable');
     _writing = true;
@@ -233,9 +326,14 @@ class VaultController extends ChangeNotifier {
       final snapshot = VaultSnapshot(
         next,
         categories: categories ?? _categories,
+        services: services ?? _services,
       );
       await _persist(snapshot);
-      replaceFromStorage(snapshot.accounts, categories: snapshot.categories);
+      replaceFromStorage(
+        snapshot.accounts,
+        categories: snapshot.categories,
+        services: snapshot.services,
+      );
     } finally {
       _writing = false;
     }
@@ -244,10 +342,12 @@ class VaultController extends ChangeNotifier {
   void replaceFromStorage(
     List<VaultAccount> accounts, {
     List<VaultCategory>? categories,
+    List<SavedService>? services,
   }) {
     if (!_active) return;
     _accounts = List.unmodifiable(accounts);
     if (categories != null) _categories = List.unmodifiable(categories);
+    if (services != null) _services = List.unmodifiable(services);
     notifyListeners();
   }
 
@@ -256,6 +356,7 @@ class VaultController extends ChangeNotifier {
     _active = false;
     _accounts = const [];
     _categories = const [];
+    _services = const [];
     super.dispose();
   }
 }

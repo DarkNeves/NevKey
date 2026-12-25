@@ -19,6 +19,8 @@ import 'security_screen.dart';
 import 'institution_screen.dart';
 import 'launcher_icon_selector.dart';
 import '../vault/logo_discovery.dart';
+import '../vault/saved_services_page.dart';
+import '../vault/vault_controller.dart';
 import '../vault/vault_layout.dart';
 import '../vault/category_editor.dart';
 import '../generator/generator_screen.dart';
@@ -74,7 +76,10 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: strings.settingsVaultServicesBody,
                 open: () => pushNevKeyPage<void>(
                   context,
-                  _ServicesPage(preferences: preferences),
+                  _ServicesPage(
+                    preferences: preferences,
+                    controller: session.controller!,
+                  ),
                 ),
               ),
               const Divider(height: NevSize.outline),
@@ -547,8 +552,9 @@ class _AmbientPickerState extends State<_AmbientPicker> {
 }
 
 class _ServicesPage extends StatelessWidget {
-  const _ServicesPage({required this.preferences});
+  const _ServicesPage({required this.preferences, required this.controller});
   final AppearancePreferences preferences;
+  final VaultController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -567,6 +573,18 @@ class _ServicesPage extends StatelessWidget {
               onChanged: lookup?.discovery == null
                   ? null
                   : preferences.setOnlineLogos,
+            ),
+          ),
+          const SizedBox(height: NevSpace.section),
+          Panel(
+            padding: const EdgeInsets.symmetric(horizontal: NevSpace.sm),
+            child: _SettingsLink(
+              icon: NevIcons.layers,
+              title: strings.savedServicesTitle,
+              open: () => pushNevKeyPage<void>(
+                context,
+                SavedServicesPage(controller: controller),
+              ),
             ),
           ),
           const SizedBox(height: NevSpace.section),

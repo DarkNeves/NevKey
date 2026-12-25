@@ -1,5 +1,7 @@
 # Arquitetura
 
+O catálogo personalizado é armazenado no payload cifrado v7, com leitura dos formatos v1 a v6. A gravação de uma conta junto de um novo modelo passa pelo mesmo commit. Contas guardam sua própria imagem e modelo, além do vínculo com o serviço. O formato do SQLite permanece igual.
+
 O NevKey executa localmente em Flutter/Dart e usa APIs Android para SQLite, Keystore, área de transferência e seleção de documentos. A composição vincula a navegação à sessão e aplica o design system compartilhado.
 
 | Área | Responsabilidade |
@@ -20,7 +22,7 @@ Os modais pertencem à pilha da sessão e compartilham o progresso entre superf�
 
 ## Persistência e migrações
 
-O leitor aceita os payloads de contas v1 a v6. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. O v3 acrescenta propriedades personalizadas. O v4 acrescenta o domínio público informado, a preferência de logotipo e uma tabela de imagens compartilhada. O v5 acrescenta cor sólida ou degradê e ID Lucide opcionais por conta. O v6 acrescenta tintas independentes, uma lista ordenada de categorias e referências de contas. O controlador grava categorias e contas juntas. Isso mantém exclusão e transferência atômicas, inclusive se o armazenamento falhar. Cada gravação usa a menor versão capaz de representar seus dados e inclui apenas imagens referenciadas. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
+O leitor aceita os payloads de contas v1 a v7. O v2 adiciona os campos de acesso, o método e as opções de identificação ao registro cifrado. O v3 acrescenta propriedades personalizadas. O v4 acrescenta o domínio público informado, a preferência de logotipo e uma tabela de imagens compartilhada. O v5 acrescenta cor sólida ou degradê e ID Lucide opcionais por conta. O v6 acrescenta tintas independentes, uma lista ordenada de categorias e referências de contas. O v7 acrescenta serviços personalizados, modelos e vínculos. O controlador grava categorias, serviços e contas juntos. Isso mantém exclusão e transferência atômicas, inclusive se o armazenamento falhar. Cada gravação usa a menor versão capaz de representar seus dados e inclui apenas imagens referenciadas. O esquema SQLite e as versões dos envelopes autenticados são independentes do payload.
 
 
 `nevkey.db` fica no diretório privado de bancos de dados. A tabela `vault` guarda uma única linha com identificador constante, cabeçalho, conjunto cifrado das contas e envelope biométrico opcional. Todo o catálogo de contas, inclusive IDs, categorias, favoritos e datas, é serializado antes da cifra. O cabeçalho e o instantâneo inicial são gravados no mesmo INSERT. Atualizar o conteúdo, trocar o envelope da senha ou trocar o envelope biométrico são operações SQLite atômicas. Uma restauração válida substitui o instantâneo em uma instrução. Leituras grandes usam blocos dentro de uma transação para evitar os limites do CursorWindow.

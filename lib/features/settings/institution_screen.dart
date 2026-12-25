@@ -152,6 +152,7 @@ class InstitutionAbout extends StatefulWidget {
 class _InstitutionAboutState extends State<InstitutionAbout> {
   late final Future<String?> _version = AppIdentityPlatform.version();
   static final _streak = Uri.https('github.com', '/InlitX/streak');
+  static final _author = Uri.https('github.com', '/DarkNeves');
 
   static Uri? get _nevkeyGithub {
     const configured = String.fromEnvironment(
@@ -223,7 +224,12 @@ class _InstitutionAboutState extends State<InstitutionAbout> {
                               style: context.type.labelLarge,
                             ),
                     ),
-                    Text(strings.institutionAuthor),
+                    NevAction(
+                      label: strings.institutionAuthor,
+                      icon: NevIcons.globe,
+                      inline: true,
+                      onTap: () => _open(_author),
+                    ),
                     Text(strings.institutionDescription),
                   ],
                 ),
