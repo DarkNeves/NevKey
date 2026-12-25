@@ -1,5 +1,12 @@
 # Validação
 
+## Conferência técnica final de 1.1.2, build 20
+
+- Verificados novamente assinatura definitiva, ABI ARM64, pacote `br.com.nevkey`, manifesto sem depuração, backup automático desabilitado, HTTPS sem tráfego em claro e alinhamento de 16 KiB. O SHA-256 permanece `7a8e9d1c02ee15bfba8d23da10d424271b5b4fcd9e2a317ce051181124b064a8`.
+- A validação anterior atualizou o emulador isolado do build 19 para o 20. Nesta rodada, a substituição pelo mesmo build 20 preservou dados sintéticos, UID, data de instalação e ícone Preto. O APK instalado conferiu com o candidato. A janela apresentou `FLAG_SECURE` e o Android recusou `run-as`. A conta fictícia anterior abriu novamente.
+- `flutter analyze` sem apontamentos. A suíte Flutter aprovou 68 testes, com a consulta de favicon real validada em execução separada. O protótipo isolado com ícones Lucide executou 14 testes e sua galeria usou os widgets reais. A consulta OSV das 151 entradas não retornou avisos.
+- A verificação do Samsung depende de autorização separada. A primeira publicação depende da decisão sobre as marcas e o histórico, da revisão jurídica e da aprovação do proprietário. [Segurança](SECURITY-AUDIT.md) · [Publicação](PUBLICATION.md)
+
 ## Preparação do GitHub 1.1.2, build 20
 
 - `flutter analyze` passou sem apontamentos. A suíte registrou 68 testes aprovados, incluindo a abertura explícita do GitHub oficial na seção Sobre. O teste opcional de favicon real foi pulado.

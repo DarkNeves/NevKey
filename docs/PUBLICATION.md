@@ -19,9 +19,11 @@ O build 20 inclui o endereço oficial. Use a tag local de versão prevista, as [
 
 A revisão verificou os nomes e o conteúdo dos arquivos da preparação, os blobs Git alcançáveis por refs ou reflogs e as mensagens de commits e tags. Procurou bancos, backups, configurações privadas, chaves, keystores, credenciais em URLs e padrões de tokens. As ocorrências de senhas se referem a máscaras de exibição e dados fictícios de testes. A amostra de galeria passou por revisão visual e contém exclusivamente dados de demonstração. O APK release foi verificado com o certificado definitivo e passou pela inspeção de manifesto e arquivos incorporados.
 
-O histórico contém um endereço de autor ou committer fora do domínio de anonimização do GitHub. Publique o histórico integral somente se o proprietário autorizar expor esse metadado. Conserve os commits locais e os pontos de restauração. [Privacidade de endereços de commit](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
+O histórico candidato contém 13 commits com o endereço pessoal nos metadados. O `noreply` associado à conta oficial está configurado localmente para os próximos commits. Uma cópia protegida e verificada dos refs está arquivada fora do repositório. Qualquer reescrita exige autorização. O original e suas tags devem ficar guardados. [Privacidade de endereços de commit](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
 
-O inventário registra 998 serviços e 818 arquivos de marca com origem registrada. A origem registrada não documenta, por si só, autorização de redistribuição. Manrope e Lucide mantêm seus avisos empacotados. O SBOM tem 160 componentes e a revisão encontrou 47 dependências sem licença identificada, além de duas entradas que representam APIs da plataforma Android. As capturas que exibem marcas integram a revisão de publicação. [Avisos de terceiros](THIRD-PARTY.md)
+A revisão final identificou as 47 licenças pendentes em fontes oficiais e distinguiu as duas APIs de plataforma. Manrope e Lucide mantêm seus avisos empacotados. O [SBOM](SBOM.cdx.json) registra a versão e a fonte de cada dependência. O pacote de avisos deve acompanhar o APK na release. [Licenças](DEPENDENCY-LICENSES.md)
+
+O inventário registra 998 serviços e 818 imagens de marca. A origem de cada arquivo está documentada. A licença do arquivo e os direitos de marca precisam ser avaliados separadamente. As capturas que exibem marcas exigem a mesma revisão. Uma alternativa com ícones Lucide foi testada em uma cópia de laboratório. [Impacto das marcas](BRAND-DISTRIBUTION.md)
 
 ## Atualizar a apresentação local
 
@@ -29,9 +31,16 @@ As imagens de `docs/branding` usam os PNGs oficiais de `src/Identidade` e a font
 
 Para repetir as capturas com o renderizador Flutter, defina `NEVKEY_PUBLICATION_EVIDENCE=1` e `NEVKEY_VISUAL_EVIDENCE` com um diretório de saída local e execute `flutter test test/visual_evidence_test.dart`. O teste monta o app com dados em memória e uma sessão fictícia.
 
+## Linha local de distribuição
+
+A tag `v1.1.2` identifica o código do APK existente. A branch local `codex/validacao-publicacao` prolonga o candidato com os relatórios desta revisão. O APK pode ser reavaliado separadamente no aparelho do proprietário com autorização. A presença de ativos em revisão impede publicar o candidato como distribuição definitiva sem resolver as permissões.
+
+Para reduzir exposição, preserve a branch original e a cópia protegida. Após autorização, gere em outro repositório local uma linha com os metadados de autoria usando o `noreply` e os ativos sem liberação fora de todos os commits públicos. Verifique os refs alcançáveis e publique só a linha aprovada. Um snapshot inicial de fonte liberada também é viável se o proprietário preferir manter a evolução completa exclusivamente no histórico privado. Nenhuma opção exige force push num destino vazio.
+
 ## Revisão antes de publicar
 
 - Resolva a autorização de redistribuição das marcas que permanecerem no código, no histórico público, no APK e nas capturas. Se uma permissão ficar pendente, a alternativa é usar símbolos genéricos e definir com o proprietário como preservar o histórico local e distribuir apenas material elegível.
-- Complete os avisos e a cobertura de licenças das dependências no [inventário](SBOM.cdx.json).
-- Submeta os [Termos de Uso](TERMS.md) e o [Aviso de Privacidade](PRIVACY.md) à revisão jurídica.
+- Anexe o pacote de avisos correspondente à versão junto com o APK e os checksums.
+- Defina, com autorização do proprietário, a linha pública que elimina metadados pessoais e ativos sem liberação do conjunto de commits acessível no GitHub.
+- Submeta os [Termos de Uso](TERMS.md) e o [Aviso de Privacidade](PRIVACY.md) à [revisão jurídica](LEGAL-REVIEW.md).
 - Envie ao GitHub somente após a aprovação final do proprietário. Separe os arquivos públicos do material local de validação, das chaves privadas e de qualquer dado real.

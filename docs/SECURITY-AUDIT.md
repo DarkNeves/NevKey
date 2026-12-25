@@ -77,6 +77,20 @@ Na amostra de bibliotecas Android, as versões resolvidas e as versões estávei
 
 As bibliotecas de interface sustentam os componentes atuais e a de SVG decodifica os recursos de marca. `shared_preferences_android` integra o armazenamento de preferências e mantém a compatibilidade adotada nas etapas anteriores. SQLite e Keystore são fornecidos pelo Android. Foram preservadas as versões por compatibilidade e pela ausência de correção urgente identificada. [Pacotes Dart](https://pub.dev/) · [Inventário](SBOM.cdx.json)
 
+## Validação técnica para publicação do build 20
+
+A revisão final comparou as dependências e os comportamentos do APK release existente com a documentação. A busca OSV cobriu 151 entradas (64 Pub, 86 Maven e a revisão Flutter) e retornou zero avisos. O APK manteve a assinatura definitiva do NevKey, as permissões documentadas, a janela segura e a separação dos dados privados. Os 68 testes Flutter da suíte passaram, com a consulta real de favicon validada separadamente. A ausência de avisos vale para as versões e a cobertura dos índices consultados. [Dependências](DEPENDENCY-LICENSES.md) · [Validação](VALIDATION.md)
+
+| Controle | Resultado e limite |
+| --- | --- |
+| MASVS-STORAGE e MASVS-CRYPTO | Mantidos o SQLite privado, a cifragem autenticada com AES-256-GCM e o perfil Argon2id. A revisão conferiu o uso das bibliotecas e os testes existentes. O rollback sob controle da área privada, a retenção em memória e o arquivo parcial em provedor externo permanecem riscos residuais A-04, A-05 e A-06. |
+| MASVS-AUTH | A configuração nativa usa autenticação biométrica forte por operação. Mantidos o bloqueio, os limites em processo, o vínculo Keystore e as regressões de sessão e buffer biométrico. O sensor físico e recadastro da biometria ficam fora do ensaio desta etapa. |
+| MASVS-PLATFORM e MASVS-PRIVACY | Área de transferência sensível, revogação condicional quando identificada como própria e proteção de captura. O emulador confirmou `FLAG_SECURE` no build 20. O manifesto desativa backup automático e HTTP em claro. Permissões observadas são Internet, biometria e o receiver interno do AndroidX. Limitações de foco, tempo e versão do Android continuam no risco A-03. |
+| MASVS-NETWORK | O cofre opera offline. A busca de favicon é opcional, escolhe um domínio público, usa HTTPS com validação TLS e limites de origem e tamanho. Metadados da conexão ficam visíveis à infraestrutura e ao serviço consultado. |
+| MASVS-CODE e distribuição | Revisadas a assinatura, a ABI ARM64, a ausência de depuração, as regras de backup e o conteúdo do APK. A-01 permanece tratado para instalações já migradas. A-02 e A-07 a A-09 mantêm suas correções. Chaves, senha de assinatura e dados reais não foram usados nesta revisão. |
+
+A revisão não confirmou achados altos ou críticos abertos no escopo exercitado. Trata-se de uma revisão técnica interna, com as limitações registradas. [MASVS](https://mas.owasp.org/MASVS/) · [MASTG](https://mas.owasp.org/MASTG/)
+
 ## Critérios de liberação
 
 A promoção depende de encerrar achados altos e críticos e validar a identidade de atualização. Os resultados de estabilidade e desempenho são detalhados em [Validação](VALIDATION.md), inclusive lacunas para biometria física, armazenamento sob falha real, captura completa de tráfego e 120 Hz. O APK de transição `1.0.0+17` foi verificado e atualizado no Samsung. O proprietário confirmou o funcionamento após a atualização. A versão 1.0.0 foi concluída e o projeto entrou em manutenção. [Validação da transição](VALIDATION.md#transição-para-100-build-17) A revisão de portabilidade preservou a configuração anterior e usou um certificado temporário no teste. A revisão seguinte criou a chave de distribuição exclusiva e preparou a transição em laboratório. [Assinatura e migração](SIGNING.md)
