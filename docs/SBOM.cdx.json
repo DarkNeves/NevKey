@@ -2,13 +2,13 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "version": 5,
+  "version": 6,
   "metadata": {
     "component": {
       "type": "application",
-      "bom-ref": "pkg:pub/nevkey@1.1.6+24",
+      "bom-ref": "pkg:pub/nevkey@1.2.0+25",
       "name": "nevkey",
-      "version": "1.1.6+24",
+      "version": "1.2.0+25",
       "scope": "required",
       "licenses": [
         {
@@ -23,7 +23,7 @@
           "value": "pubspec.lock e Gradle"
         }
       ],
-      "purl": "pkg:pub/nevkey@1.1.6+24"
+      "purl": "pkg:pub/nevkey@1.2.0+25"
     },
     "properties": [
       {
@@ -4208,7 +4208,7 @@
       "type": "data",
       "bom-ref": "urn:nevkey:assets:catalog",
       "name": "Catálogo offline de serviços e glifos Lucide",
-      "version": "1.1.6+24",
+      "version": "1.2.0+25",
       "scope": "required",
       "licenses": [
         {
@@ -5337,7 +5337,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/nevkey@1.1.6+24",
+      "ref": "pkg:pub/nevkey@1.2.0+25",
       "dependsOn": [
         "pkg:maven/io.flutter/arm64_v8a_release@1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419",
         "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.20",

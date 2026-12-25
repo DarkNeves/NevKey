@@ -282,74 +282,82 @@ class _OverlayFrameState extends State<_OverlayFrame>
           double.infinity,
         );
         final threshold = (available * .15).clamp(60.0, 135.0);
-        return AnimatedBuilder(
-          animation: Listenable.merge([widget.progress, widget.covered, _drag]),
-          child: RepaintBoundary(
-            child: _SheetSurface(
-              key: _sheetKey,
-              height: widget.sheetFraction == null
-                  ? null
-                  : available * (insets.bottom > 0 ? 1 : widget.sheetFraction!),
-              onDragDown: (_) {
-                if (!_committed) {
-                  _dragExtent = _sheetKey.currentContext?.size?.height;
-                  _drag.stop();
-                }
-              },
-              onDragUpdate: (event) {
-                if (!_committed) {
-                  _drag.value = (_drag.value + event.delta.dy).clamp(
-                    0.0,
-                    available,
-                  );
-                }
-              },
-              onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
-              onDragCancel: () => _end(0, double.infinity),
-              child: child,
-            ),
-          ),
-          builder: (context, sheet) {
-            final p = widget.progress.value;
-            final drag = _drag.value.clamp(0.0, available);
-            final sheetHeight = _dragExtent ?? available;
-            final backdrop =
-                p *
-                (1 - drag / sheetHeight.clamp(1.0, double.infinity)).clamp(
+        final sheet = RepaintBoundary(
+          child: _SheetSurface(
+            key: _sheetKey,
+            height: widget.sheetFraction == null
+                ? null
+                : available * (insets.bottom > 0 ? 1 : widget.sheetFraction!),
+            onDragDown: (_) {
+              if (!_committed) {
+                _dragExtent = _sheetKey.currentContext?.size?.height;
+                _drag.stop();
+              }
+            },
+            onDragUpdate: (event) {
+              if (!_committed) {
+                _drag.value = (_drag.value + event.delta.dy).clamp(
                   0.0,
-                  1.0,
+                  available,
                 );
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: _NevScrim(
+              }
+            },
+            onDragEnd: (event) => _end(event.primaryVelocity ?? 0, threshold),
+            onDragCancel: () => _end(0, double.infinity),
+            child: child,
+          ),
+        );
+        final motion = Listenable.merge([widget.progress, _drag]);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: Listenable.merge([motion, widget.covered]),
+                builder: (context, _) {
+                  final extent = (_dragExtent ?? available).clamp(
+                    1.0,
+                    double.infinity,
+                  );
+                  final drag = _drag.value.clamp(0.0, available);
+                  final backdrop =
+                      widget.progress.value *
+                      (1 - drag / extent).clamp(0.0, 1.0);
+                  return _NevScrim(
                     progress: backdrop,
                     blur: !widget.covered.value,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(bottom: insets.bottom),
-                  child: SafeArea(
-                    bottom: false,
-                    left: false,
-                    right: false,
-                    minimum: const EdgeInsets.only(top: NevSpace.lg),
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FractionalTranslation(
-                        translation: Offset(0, 1 - p),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(bottom: insets.bottom),
+              child: SafeArea(
+                bottom: false,
+                left: false,
+                right: false,
+                minimum: const EdgeInsets.only(top: NevSpace.lg),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: AnimatedBuilder(
+                    animation: motion,
+                    child: sheet,
+                    builder: (context, sheet) {
+                      final progress = widget.progress.value;
+                      final drag = _drag.value.clamp(0.0, available);
+                      return FractionalTranslation(
+                        translation: Offset(0, 1 - progress),
                         child: Transform.translate(
-                          offset: Offset(0, drag * p),
+                          offset: Offset(0, drag * progress),
                           child: sheet,
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         );
       },
     );

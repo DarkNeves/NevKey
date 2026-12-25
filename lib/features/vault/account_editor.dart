@@ -15,6 +15,7 @@ import '../generator/password_generator.dart';
 import 'account_selection.dart';
 import 'card_color_picker.dart';
 import 'custom_field_editor.dart';
+import 'credential_presentation.dart';
 import 'service_appearance.dart';
 import 'service_brand_editor.dart';
 import 'service_catalog.dart';
@@ -85,7 +86,10 @@ class _AccountEditorState extends State<AccountEditor> {
       (widget.initial!.profile?.keepLegacyLabel ?? true);
   late final _fields = {
     for (final field in VaultField.values)
-      field: TextEditingController(text: _initialValue(field)),
+      field: CredentialTextController(
+        _initialValue(field),
+        credentialFormatOf(field),
+      ),
   };
   late var _method = widget.initial?.profile?.method ?? _template.initialMethod;
   late var _category =
@@ -174,12 +178,10 @@ class _AccountEditorState extends State<AccountEditor> {
         _ => widget.initial?.profile?.extra[field] ?? '',
       };
     }
-    final raw = _fields[field]!.text;
-    if (field.secret) return raw;
-    if (field == VaultField.cpf && RegExp(r'^\d{11}$').hasMatch(raw.trim())) {
-      final digits = raw.trim();
-      return '${digits.substring(0, 3)}.${digits.substring(3, 6)}.'
-          '${digits.substring(6, 9)}-${digits.substring(9)}';
+    final raw = _fields[field]!.storedText;
+    if (field.secret ||
+        credentialFormatOf(field) != CredentialFormat.unchanged) {
+      return raw;
     }
     return raw.trim();
   }
@@ -281,7 +283,12 @@ class _AccountEditorState extends State<AccountEditor> {
     final title = await chooseCustomFieldName(context, initial: field?.name);
     if (!mounted || title == null) return;
     if (field != null) {
-      setState(() => field.name = title);
+      setState(() {
+        final raw = field.value.storedText;
+        field.name = title;
+        field.value.format = customCredentialFormat(title);
+        field.value.text = field.value.format.editorText(raw);
+      });
       return;
     }
     final added = _CustomDraft((name: title, value: '', confidential: true));
@@ -367,6 +374,8 @@ class _AccountEditorState extends State<AccountEditor> {
         key: ObjectKey(draft),
         controller: draft.value,
         focusNode: draft.focus,
+        keyboardType: draft.value.format.keyboard,
+        inputFormatters: draft.value.format.inputFormatters,
         maxLength: CustomFieldLimits.value,
         textInputAction: TextInputAction.next,
         autocorrect: false,
@@ -645,6 +654,7 @@ class _AccountEditorState extends State<AccountEditor> {
       contextMenuBuilder: field.secret ? nevSensitiveTextMenu : _selection.menu,
       key: ValueKey('account-${field.name}'),
       controller: _fields[field],
+      inputFormatters: credentialFormatOf(field).inputFormatters,
       keyboardType: switch (field) {
         VaultField.email ||
         VaultField.recoveryEmail => TextInputType.emailAddress,
@@ -700,17 +710,20 @@ enum _CustomAction { rename, confidential, delete }
 class _CustomDraft {
   _CustomDraft(CustomField initial)
     : name = initial.name,
-      value = TextEditingController(text: initial.value),
+      value = CredentialTextController(
+        initial.value,
+        customCredentialFormat(initial.name),
+      ),
       confidential = initial.confidential;
 
   String name;
-  final TextEditingController value;
+  final CredentialTextController value;
   final focus = FocusNode();
   bool confidential;
   bool revealed = false;
 
   CustomField get snapshot =>
-      (name: name, value: value.text, confidential: confidential);
+      (name: name, value: value.storedText, confidential: confidential);
 
   void dispose() {
     value.dispose();

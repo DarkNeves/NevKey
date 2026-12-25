@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import 'logo_image.dart';
@@ -49,6 +50,10 @@ class LogoCancellation {
   }
 }
 
+enum LogoSource { official, commons }
+
+typedef LogoCandidate = ({LogoImage image, LogoSource source});
+
 class LogoDiscovery {
   const LogoDiscovery(this._transport);
   const LogoDiscovery.direct() : _transport = null;
@@ -58,19 +63,71 @@ class LogoDiscovery {
   Future<LogoImage?> find(
     String input, {
     LogoCancellation? cancellation,
+  }) async => (await _findOfficial(
+    input,
+    limit: 1,
+    cancellation: cancellation,
+  )).firstOrNull;
+
+  /// Alternate sources are only used by the explicit, confirmed search.
+  Future<List<LogoCandidate>> findCandidates(
+    String input, {
+    String? catalogName,
+    LogoCancellation? cancellation,
   }) async {
     final host = publicServiceHost(input);
-    if (host == null) return null;
-    final token = cancellation ?? LogoCancellation();
+    if (host == null) return const [];
+    final official = await _findOfficial(
+      host,
+      limit: 2,
+      cancellation: cancellation,
+    );
+    if (cancellation?.cancelled == true) return const [];
+    final commons = await _findCommons(host, catalogName, cancellation);
+    if (cancellation?.cancelled == true) return const [];
+    final results = <LogoCandidate>[];
+    for (final (source, images) in [
+      (LogoSource.official, official),
+      (LogoSource.commons, commons),
+    ]) {
+      for (final image in images) {
+        if (!results.any(
+          (prior) => listEquals(prior.image.bytes, image.bytes),
+        )) {
+          results.add((image: image, source: source));
+        }
+      }
+    }
+    return results;
+  }
+
+  Future<List<LogoImage>> _findOfficial(
+    String input, {
+    required int limit,
+    LogoCancellation? cancellation,
+  }) async {
+    final host = publicServiceHost(input);
+    if (host == null) return const [];
+    final results = <LogoImage>[];
+    bool add(LogoImage? candidate) {
+      if (candidate != null &&
+          !results.any((image) => listEquals(image.bytes, candidate.bytes))) {
+        results.add(candidate);
+      }
+      return results.length >= limit;
+    }
+
+    final token = LogoCancellation();
+    final detach = cancellation?.onCancel(token.cancel);
     final transport = _transport ?? PinnedLogoTransport(token);
     final live = _transport == null;
     final elapsed = Stopwatch()..start();
     const timeout = Duration(seconds: 7);
     try {
-      if (token.cancelled) return null;
+      if (token.cancelled) return results;
       final addresses = await transport.resolve(host).timeout(timeout);
       if (token.cancelled || addresses.isEmpty || !addresses.every(_isPublic)) {
-        return null;
+        return results;
       }
       final address = addresses.firstWhere(
         (candidate) => candidate.type == InternetAddressType.IPv4,
@@ -148,14 +205,14 @@ class LogoDiscovery {
           : ['/favicon.png', '/apple-touch-icon.png', '/favicon.ico'];
       for (final endpoint in endpoints) {
         final icon = await image(Uri.https(host, endpoint));
-        if (icon != null) return icon;
+        if (add(icon)) return results;
       }
-      if (!live || token.cancelled) return null;
+      if (!live || token.cancelled) return results;
       final origin = Uri.https(host, '/');
       final home = await load(origin);
       if (home == null ||
           !(home.contentType?.startsWith('text/html') ?? false)) {
-        return null;
+        return results;
       }
       final markup = utf8.decode(
         home.bytes.take(64 * 1024).toList(),
@@ -166,7 +223,7 @@ class LogoDiscovery {
         final uri = checked(origin, link.href);
         if (uri == null) continue;
         final icon = await image(uri);
-        if (icon != null) return icon;
+        if (add(icon)) return results;
       }
       final manifest = links.where((link) => link.manifest).firstOrNull;
       final manifestUri = checked(origin, manifest?.href);
@@ -182,7 +239,7 @@ class LogoDiscovery {
               final uri = checked(manifestUri, item['src'] as String);
               if (uri == null) continue;
               final icon = await image(uri);
-              if (icon != null) return icon;
+              if (add(icon)) return results;
             }
           }
         }
@@ -190,10 +247,130 @@ class LogoDiscovery {
     } catch (_) {
       // Provider failures are deliberately generic and carry no account data.
     } finally {
-      if (live) token.cancel();
+      detach?.call();
+      token.cancel();
     }
-    return null;
+    return results;
   }
+
+  Future<List<LogoImage>> _findCommons(
+    String host,
+    String? catalogName,
+    LogoCancellation? cancellation,
+  ) async {
+    final token = LogoCancellation();
+    final detach = cancellation?.onCancel(token.cancel);
+    final transport = _transport ?? PinnedLogoTransport(token, commons: true);
+    final collected = <LogoImage>[];
+    final elapsed = Stopwatch()..start();
+    const budget = Duration(seconds: 6);
+    final name =
+        catalogName != null &&
+            RegExp(r'^[A-Za-z0-9À-ÿ .&_-]{1,64}$').hasMatch(catalogName)
+        ? catalogName
+        : host;
+
+    Future<LogoReply?> fetch(Uri uri) async {
+      final remaining = budget - elapsed.elapsed;
+      if (token.cancelled || remaining <= Duration.zero) return null;
+      final addresses = await transport.resolve(uri.host).timeout(remaining);
+      if (token.cancelled || addresses.isEmpty || !addresses.every(_isPublic)) {
+        return null;
+      }
+      final available = budget - elapsed.elapsed;
+      if (available <= Duration.zero) return null;
+      final address = addresses.firstWhere(
+        (candidate) => candidate.type == InternetAddressType.IPv4,
+        orElse: () => addresses.first,
+      );
+      final answer = await transport.get(uri, address).timeout(available);
+      return token.cancelled || answer.status != 200 ? null : answer;
+    }
+
+    try {
+      final api = Uri.https('commons.wikimedia.org', '/w/api.php', {
+        'action': 'query',
+        'format': 'json',
+        'formatversion': '2',
+        'generator': 'search',
+        'gsrnamespace': '6',
+        'gsrlimit': '6',
+        'gsrsearch': 'intitle:"$name" logo',
+        'prop': 'imageinfo',
+        'iiprop': 'url|extmetadata',
+        'iiurlwidth': '128',
+        'iiextmetadatafilter': 'LicenseShortName',
+      });
+      final response = await fetch(api);
+      if (response == null ||
+          !(response.contentType?.startsWith('application/json') ?? false)) {
+        return collected;
+      }
+      final decoded = jsonDecode(utf8.decode(response.bytes));
+      if (decoded is! Map<String, dynamic>) return collected;
+      final query = decoded['query'];
+      if (query is! Map<String, dynamic> || query['pages'] is! List) {
+        return collected;
+      }
+      final candidates = query['pages'] as List;
+      final needle = _matchableTitle(name);
+      for (final page in candidates.take(6)) {
+        if (token.cancelled || collected.length == 3) break;
+        if (page is! Map<String, dynamic> || page['title'] is! String) continue;
+        final title = _matchableTitle(page['title'] as String);
+        if (!title.contains(needle) || !title.contains('logo')) continue;
+        final info = page['imageinfo'];
+        if (info is! List || info.firstOrNull is! Map<String, dynamic>) {
+          continue;
+        }
+        final fields = info.first as Map<String, dynamic>;
+        final metadata = fields['extmetadata'];
+        if (metadata is! Map<String, dynamic>) continue;
+        final license = metadata['LicenseShortName'];
+        if (license is! Map<String, dynamic> ||
+            !const {
+              'public domain',
+              'cc0',
+              'cc0 1.0',
+            }.contains(license['value']?.toString().trim().toLowerCase())) {
+          continue;
+        }
+        final raw = fields['thumburl'];
+        final uri = raw is String && raw.length <= 700
+            ? Uri.tryParse(raw)
+            : null;
+        if (uri == null ||
+            uri.scheme != 'https' ||
+            uri.authority != 'upload.wikimedia.org' ||
+            !uri.path.startsWith('/wikipedia/commons/') ||
+            uri.hasQuery ||
+            uri.hasFragment) {
+          continue;
+        }
+        final image = await fetch(uri);
+        if (image == null || token.cancelled) continue;
+        final type = image.contentType?.split(';').first.trim().toLowerCase();
+        if (!const {'image/png', 'image/jpeg', 'image/webp'}.contains(type)) {
+          continue;
+        }
+        try {
+          final normalized = await normalizePublicLogo(image.bytes);
+          if (!token.cancelled) collected.add(normalized);
+        } on Exception {
+          continue;
+        }
+      }
+    } on Exception {
+      // Optional provider failures leave any eligible results already collected.
+    } finally {
+      detach?.call();
+      token.cancel();
+    }
+    return collected;
+  }
+
+  String _matchableTitle(String input) =>
+      input.toLowerCase().replaceAll(RegExp(r'[^a-z0-9à-ÿ]'), '');
 
   Iterable<({bool manifest, String href})> _logoLinks(String html) sync* {
     final elements = RegExp(r'<link\b[^>]{0,768}>', caseSensitive: false);

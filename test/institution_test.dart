@@ -100,8 +100,8 @@ void main() {
       unlocked: true,
       settings: {
         AppearancePreferences.acceptanceKey:
-            '{"version":"1.0","acceptedAt":"2026-01-01T00:00:00Z"}',
-        AppearancePreferences.noticeKey: '1.0',
+            '{"version":"1.1","acceptedAt":"2026-01-01T00:00:00Z"}',
+        AppearancePreferences.noticeKey: '1.1',
         AppearancePreferences.themeKey: 'amoled',
         AppearancePreferences.accentKey: 'emerald',
       },

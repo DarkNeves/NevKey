@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 1.2.0 · build 25 · Edição de distribuição
+
+- Formata CPF, telefones brasileiros e e-mails na apresentação, preservando credenciais armazenadas.
+- Harmoniza a tinta monocromática dos cartões e recorta imagens de contas de ponta a ponta.
+- Oferece escolha de logotipos em pesquisa opcional no site oficial e no Wikimedia Commons.
+- Isola a movimentação e o desfoque dos painéis, virtualiza a grade de ícones por grupo e adiciona um atalho biométrico ilustrado.
+
 ## 1.1.6 · build 24 · Edição de distribuição local
 
 - Atualiza os Termos de Uso e o Aviso de Privacidade para a versão 1.1, com data, direitos, contato, exclusão e limites da recuperação.

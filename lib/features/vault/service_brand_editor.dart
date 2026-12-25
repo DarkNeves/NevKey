@@ -13,6 +13,7 @@ import '../../core/platform/logo_gallery.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'logo_discovery.dart';
 import 'logo_pickers.dart';
+import 'logo_results.dart';
 import 'logo_image.dart';
 import 'service_appearance.dart';
 import 'service_catalog.dart';
@@ -220,37 +221,95 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
     widget.onLogo(logo);
   }
 
-  Future<void> _online({required bool manual}) async {
+  Future<void> _manualOnline() async {
     final lookup = LogoLookupScope.of(context);
-    final strings = AppLocalizations.of(context);
     if (lookup?.enabled != true) return;
+    final official = ServiceCatalog.publicSite(
+      id: widget.serviceId,
+      name: widget.service.text,
+    );
+    final host = await _askForDomain(_host ?? official);
+    if (!mounted ||
+        host == null ||
+        LogoLookupScope.of(context)?.enabled != true) {
+      return;
+    }
+    final known = ServiceCatalog.identify(website: host, approximate: false);
+    final cached = widget.cachedLogo(host);
+    final existing = widget.logo.image != null ? widget.logo : null;
+    final local = <LogoResult>[
+      if (existing != null) (logo: existing, origin: LogoResultOrigin.current),
+      if (known != null)
+        (logo: AccountLogo.catalog(known.id), origin: LogoResultOrigin.catalog),
+      if (cached != null && !identical(cached.image, existing?.image))
+        (logo: cached, origin: LogoResultOrigin.cached),
+    ];
+    final request = LogoCancellation();
+    _request?.cancel();
+    _request = request;
+    final remote = lookup!.discovery!.findCandidates(
+      host,
+      catalogName: known?.name,
+      cancellation: request,
+    );
+    try {
+      final choice = await showNevOverlay<LogoResult>(
+        context,
+        sheet: true,
+        sheetFraction: .62,
+        waitForExit: true,
+        builder: (_) => LogoResultsSheet(
+          local: local,
+          remote: remote,
+          cancellation: request,
+          category: widget.category,
+          host: host,
+        ),
+      );
+      if (!mounted ||
+          choice == null ||
+          _request != request ||
+          LogoLookupScope.of(context)?.enabled != true) {
+        return;
+      }
+      switch (choice.origin) {
+        case LogoResultOrigin.current:
+          return;
+        case LogoResultOrigin.catalog:
+          widget.onLogo(choice.logo);
+        case LogoResultOrigin.cached ||
+            LogoResultOrigin.official ||
+            LogoResultOrigin.commons:
+          _applyOnline(choice.logo, host);
+      }
+    } finally {
+      request.cancel();
+      if (_request == request) _request = null;
+    }
+  }
+
+  Future<void> _online({required bool manual}) async {
+    if (manual) return _manualOnline();
+    final lookup = LogoLookupScope.of(context);
+    if (lookup?.enabled != true ||
+        widget.logo.source != AccountLogoSource.automatic) {
+      return;
+    }
     final known = ServiceCatalog.identify(
       id: widget.serviceId,
       name: widget.service.text,
       website: _host,
     );
-    if (!manual &&
-        (ServiceCatalog.mark(known?.id)?.requiresExplicitLogoLookup == true ||
-            _siteConflicts ||
-            widget.logo.source != AccountLogoSource.automatic)) {
+    if (ServiceCatalog.mark(known?.id)?.requiresExplicitLogoLookup == true ||
+        _siteConflicts) {
       return;
     }
-
     final official = ServiceCatalog.publicSite(
       id: widget.serviceId,
       name: widget.service.text,
     );
-    var host = _host == null ? official : _confirmedHost;
-    if (manual) {
-      host = await _askForDomain(_host ?? official);
-      if (!mounted ||
-          host == null ||
-          LogoLookupScope.of(context)?.enabled != true) {
-        return;
-      }
-    }
-    if (host == null || (!manual && _attemptedHost == host)) return;
-
+    final host = _host == null ? official : _confirmedHost;
+    if (host == null || _attemptedHost == host) return;
     _request?.cancel();
     _attemptedHost = host;
     final cached = widget.cachedLogo(host);
@@ -266,14 +325,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
     _request = null;
     setState(() => _fetching = false);
     if (LogoLookupScope.of(context)?.enabled != true) return;
-    if (logo == null) {
-      if (manual) {
-        showNevNotice(
-          context,
-          strings.serviceLogoUnavailable,
-          kind: NevNoticeKind.info,
-        );
-      }
+    if (logo == null || widget.logo.source != AccountLogoSource.automatic) {
       return;
     }
     _applyOnline(AccountLogo.downloaded(logo), host);

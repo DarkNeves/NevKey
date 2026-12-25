@@ -1061,6 +1061,9 @@ void main() {
       expect(session.prompts, 2);
       await _tap(tester, find.text('Desbloquear com biometria'));
       expect(session.prompts, 3);
+      await tester.tap(find.byKey(const ValueKey('unlock-mascot')));
+      await tester.pumpAndSettle();
+      expect(session.prompts, 4);
     },
   );
 

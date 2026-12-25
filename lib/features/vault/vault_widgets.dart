@@ -63,6 +63,7 @@ class ServiceBadge extends StatelessWidget {
     this.size = 44,
     this.listSurface = false,
     this.iconSurface,
+    this.credentialInk,
   });
 
   final AccountCategory category;
@@ -72,6 +73,7 @@ class ServiceBadge extends StatelessWidget {
   final double size;
   final bool listSurface;
   final Color? iconSurface;
+  final Color? credentialInk;
 
   static ImageProvider imageProvider(LogoImage image) =>
       ResizeImage(MemoryImage(image.bytes), width: LogoImage.maxEdge);
@@ -95,26 +97,10 @@ class ServiceBadge extends StatelessWidget {
         ? null
         : Color(0xff000000 | appearance.iconColor!);
     if (image == null) return _serviceIcon(context, customInk, markId);
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: customInk ?? const Color(0xfffbfcff),
-            borderRadius: BorderRadius.circular(size * .27),
-            border: Border.all(color: context.tokens.line),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(size * .22),
-            child: Image(
-              image: imageProvider(image),
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) =>
-                  _serviceIcon(context, customInk, markId),
-            ),
-          ),
-        ),
-      ),
+    return ServiceLogoPreview(
+      dimension: size,
+      image: image,
+      fallback: () => _serviceIcon(context, customInk, markId),
     );
   }
 
@@ -153,6 +139,7 @@ class ServiceBadge extends StatelessWidget {
     final dark = context.palette.brightness == Brightness.dark;
     final ink =
         customInk ??
+        credentialInk ??
         (dark
             ? Color.lerp(base, Colors.white, .45)!
             : Color.lerp(base, Colors.black, .19)!);
@@ -166,6 +153,37 @@ class ServiceBadge extends StatelessWidget {
     }
     return IconTile(icon, tint: ink, fill: fill, size: size);
   }
+}
+
+/// Shared edge-to-edge presentation for saved and previewed bitmap logos.
+class ServiceLogoPreview extends StatelessWidget {
+  const ServiceLogoPreview({
+    super.key,
+    required this.dimension,
+    required this.image,
+    this.fallback,
+  });
+
+  final double dimension;
+  final LogoImage image;
+  final Widget Function()? fallback;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(
+      dimension: dimension,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(dimension * .27),
+        child: Image(
+          image: ServiceBadge.imageProvider(image),
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          errorBuilder: (_, _, _) =>
+              fallback?.call() ?? const SizedBox.shrink(),
+        ),
+      ),
+    ),
+  );
 }
 
 double _contrast(Color a, Color b) {

@@ -35,64 +35,71 @@ class _GenericIconPickerState extends State<GenericIconPicker> {
         .$2;
     return NevSheetPage(
       title: strings.chooseGenericIcon,
-      body: ListView(
+      body: ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: NevSpace.sm),
-        children: [
-          Panel(
-            child: Row(
-              spacing: NevSpace.md,
-              children: [
-                IconTile.fromAsset(_selected, size: 54),
-                Expanded(child: Text(label, style: context.type.titleMedium)),
-              ],
-            ),
-          ),
-          for (final (group, items) in groups) ...[
-            const SizedBox(height: NevSpace.lg),
-            SectionTitle(group),
-            const SizedBox(height: NevSpace.sm),
-            Wrap(
-              spacing: NevSpace.xs,
-              runSpacing: NevSpace.xs,
-              children: [
-                for (final (id, label) in items)
-                  Tooltip(
-                    message: label,
-                    excludeFromSemantics: true,
-                    child: NevPressable(
-                      selected: id == _selected,
-                      semanticLabel: label,
-                      borderRadius: BorderRadius.circular(
-                        context.tokens.controlRadius,
-                      ),
-                      onTap: () => setState(() => _selected = id),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: id == _selected
-                              ? context.solidAccent
-                              : context.tokens.panel,
-                          borderRadius: BorderRadius.circular(
-                            context.tokens.controlRadius,
-                          ),
-                          border: Border.all(color: context.tokens.line),
+        itemCount: groups.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Panel(
+              child: Row(
+                spacing: NevSpace.md,
+                children: [
+                  IconTile.fromAsset(_selected, size: 54),
+                  Expanded(child: Text(label, style: context.type.titleMedium)),
+                ],
+              ),
+            );
+          }
+          final (group, items) = groups[index - 1];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: NevSpace.lg),
+              SectionTitle(group),
+              const SizedBox(height: NevSpace.sm),
+              Wrap(
+                spacing: NevSpace.xs,
+                runSpacing: NevSpace.xs,
+                children: [
+                  for (final (id, label) in items)
+                    Tooltip(
+                      message: label,
+                      excludeFromSemantics: true,
+                      child: NevPressable(
+                        selected: id == _selected,
+                        semanticLabel: label,
+                        borderRadius: BorderRadius.circular(
+                          context.tokens.controlRadius,
                         ),
-                        child: SizedBox.square(
-                          dimension: NevSize.touch,
-                          child: NevIcon.fromAsset(
-                            id,
-                            size: NevSize.icon,
+                        onTap: () => setState(() => _selected = id),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
                             color: id == _selected
-                                ? context.onSolidAccent
-                                : context.palette.onSurface,
+                                ? context.solidAccent
+                                : context.tokens.panel,
+                            borderRadius: BorderRadius.circular(
+                              context.tokens.controlRadius,
+                            ),
+                            border: Border.all(color: context.tokens.line),
+                          ),
+                          child: SizedBox.square(
+                            dimension: NevSize.touch,
+                            child: NevIcon.fromAsset(
+                              id,
+                              size: NevSize.icon,
+                              color: id == _selected
+                                  ? context.onSolidAccent
+                                  : context.palette.onSurface,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ],
-        ],
+                ],
+              ),
+            ],
+          );
+        },
       ),
       actions: NevActionStrip(
         actions: [

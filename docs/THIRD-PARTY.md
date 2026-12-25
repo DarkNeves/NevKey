@@ -25,3 +25,11 @@ O Invertocat é uma marca do GitHub, Inc. O NevKey usa as variantes oficiais em 
 ## Referência de design
 
 Streak, desenvolvido por InlitX, é creditado como inspiração de design, personalização e fluidez. A revisão de procedência não identificou código, fontes, ícones ou imagens do Streak integrados ao NevKey.
+
+## Pesquisa opcional de logotipos
+
+A pesquisa manual consulta o site oficial e pode consultar a API do Wikimedia Commons. A galeria aceita prévias com metadados de domínio público ou CC0 e identifica a origem. Direitos sobre marcas e outros direitos podem continuar aplicáveis. As imagens escolhidas são gravadas no cofre por ação do usuário. Os arquivos obtidos em rede não integram o APK. [Orientações de reutilização do Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/en)
+
+## Mascote no desbloqueio
+
+Ilustração original criada para o NevKey com a ferramenta de imagem integrada do ChatGPT, com fundo transparente. A arte foi reduzida e empacotada em WebP. A direção solicitou um personagem escultórico arredondado e azul-cobalto, com indicador voltado para a pessoa e impressão digital integrada, iluminação discreta, sem texto e sem referências a personagens de terceiros.

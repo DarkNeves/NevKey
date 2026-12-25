@@ -14,6 +14,7 @@ import '../../core/platform/vault_clipboard.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_editor.dart';
 import 'credential_brand.dart';
+import 'credential_presentation.dart';
 import 'service_appearance.dart';
 import 'service_templates.dart';
 import 'vault_account.dart';
@@ -188,6 +189,7 @@ class _AccountDetailState extends State<AccountDetail> {
             serviceName: fields.service,
             appearance: account.appearance,
             iconSurface: palette.top,
+            credentialInk: palette.text,
             size: 56,
           ),
           const SizedBox(width: NevSpace.md),
@@ -206,7 +208,9 @@ class _AccountDetailState extends State<AccountDetail> {
                 ),
                 Text(
                   account.identifier.isNotEmpty
-                      ? account.identifier
+                      ? CredentialFormat.emailIfPresent.display(
+                          account.identifier,
+                        )
                       : fields.name,
                   style: context.type.bodySmall?.copyWith(
                     color: palette.supporting,
@@ -248,6 +252,7 @@ class _AccountDetailState extends State<AccountDetail> {
               id: index,
               label: custom.name,
               value: custom.value,
+              format: customCredentialFormat(custom.name),
               secret: custom.confidential,
               copyLabel: strings.copyField(custom.name),
               notice: strings.copied,
@@ -344,6 +349,7 @@ class _AccountDetailState extends State<AccountDetail> {
       id: field,
       label: label,
       value: value,
+      format: credentialFormatOf(field),
       secret: field.secret,
       copyLabel: switch (field) {
         VaultField.username => strings.copyUsername,
@@ -390,6 +396,7 @@ class _AccountDetailState extends State<AccountDetail> {
     required Object id,
     required String label,
     required String value,
+    required CredentialFormat format,
     required bool secret,
     required String copyLabel,
     required String notice,
@@ -425,7 +432,9 @@ class _AccountDetailState extends State<AccountDetail> {
                       ),
                     ),
                     Text(
-                      !secret || revealed ? value : '••••••••••',
+                      !secret || revealed
+                          ? format.display(value)
+                          : '••••••••••',
                       style: context.type.bodyMedium?.copyWith(
                         color: palette.foreground,
                       ),

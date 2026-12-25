@@ -156,6 +156,7 @@ class _CardColorPickerState extends State<CardColorPicker> {
                             serviceName: widget.service,
                             appearance: preview,
                             iconSurface: tones.top,
+                            credentialInk: tones.text,
                             size: NevSize.action,
                           ),
                           Expanded(

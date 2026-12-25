@@ -1,6 +1,6 @@
 # Termos de Uso
 
-Versão dos documentos 1.1 · Revisão de 25 de dezembro de 2026 · Edição de distribuição 1.1.6.
+Versão dos documentos 1.2 · Revisão da edição 1.2.0.
 
 ## Uso do NevKey
 
@@ -20,7 +20,7 @@ Faça backups criptografados regularmente, verifique se você consegue restaurá
 
 ## Uso opcional da internet
 
-A busca online de logotipos vem desligada. Se você ativá-la, o editor pode consultar domínios públicos para encontrar ícones, como descrito no Aviso de Privacidade. A preferência é independente do aceite destes termos e pode ser desativada. Os links institucionais abrem o navegador quando você os aciona.
+A busca online de logotipos vem desligada. Se você ativá-la, o editor pode consultar domínios públicos para encontrar ícones. Quando você confirmar uma pesquisa manual, ela também poderá consultar o Wikimedia Commons. O Aviso de Privacidade descreve esses fluxos. A preferência é independente do aceite destes termos e pode ser desativada. Os links institucionais abrem o navegador quando você os aciona.
 
 ## Atualizações e aceite
 

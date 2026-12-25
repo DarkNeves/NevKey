@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="https://github.com/DarkNeves/NevKey/releases"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
-  <br>Local review edition 1.1.6 (build 24) · <a href="README.md" lang="pt-BR">Português</a>
+  <br>Distribution edition 1.2.0 (build 25) · <a href="README.md" lang="pt-BR">Português</a>
 </p>
 
-> The distribution edition uses Lucide icons in its catalog. The personal edition 1.1.4 (build 22), with 818 local logos, is kept separate. The download button opens the releases page. The gallery shows build 23. Build 24 updates the documents and privacy notices.
+> The distribution edition uses Lucide icons in its catalog. The personal edition 1.1.4 (build 22), with 818 local logos, is kept separate. The download button opens the releases page. The gallery shows build 23. Version 1.2.0 updates the app and keeps these reference images.
 
 ## See NevKey
 

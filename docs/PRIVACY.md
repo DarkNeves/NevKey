@@ -1,6 +1,6 @@
 # Aviso de Privacidade
 
-Versão dos documentos 1.1 · Revisão de 25 de dezembro de 2026 · Edição de distribuição 1.1.6.
+Versão dos documentos 1.2 · Revisão da edição 1.2.0.
 
 ## O cofre funciona no seu aparelho
 
@@ -16,9 +16,15 @@ Nesta edição, o NevKey não envia o conteúdo do cofre a Israel Moreno, desenv
 
 A busca pela internet vem desligada. Você pode ativá-la e desativá-la em Configurações, na seção Cofre e serviços. Quando ativada, o editor pode consultar automaticamente um domínio que ele identificou no catálogo ou que você indicou e confirmou ao sair do campo de site. A opção manual mostra uma confirmação do domínio. Use apenas o domínio público oficial do serviço, sem identificadores pessoais. Aceitar os Termos de Uso não liga esse recurso.
 
-Numa consulta, o resolvedor DNS da sua rede recebe o domínio. O site consultado recebe pedidos HTTPS na mesma origem para localizar o ícone. Dependendo do caminho, os pedidos podem incluir a página inicial ou o arquivo que o site usa para indicar o ícone. O resolvedor, o site e a infraestrutura de rede podem registrar dados como o domínio, o IP, o horário, os cabeçalhos técnicos e o caminho do recurso, conforme seu papel. Esses serviços são escolhidos pela configuração da rede ou pelo domínio consultado e podem operar fora do Brasil. O NevKey não usa um serviço central de busca de logotipos.
+Numa consulta, o resolvedor DNS da sua rede recebe o domínio. O site consultado recebe pedidos HTTPS na mesma origem para localizar o ícone. Dependendo do caminho, os pedidos podem incluir a página inicial ou o arquivo que o site usa para indicar o ícone. O resolvedor, o site e a infraestrutura de rede podem registrar dados como o domínio, o IP, o horário, os cabeçalhos técnicos e o caminho do recurso, conforme seu papel. Esses serviços são escolhidos pela configuração da rede ou pelo domínio consultado e podem operar fora do Brasil. A consulta automática é direcionada apenas ao domínio do serviço.
 
 A consulta não lê nem envia os valores de senha, CPF, e-mail, usuário, notas ou campos personalizados guardados no cofre. O app usa o domínio, sem incluir o caminho, os parâmetros ou o fragmento do endereço que você digitou. O domínio deve ser público. Desativar a consulta interrompe novas buscas do app. Os ícones do catálogo, as imagens já salvas e as funções do cofre continuam disponíveis offline. Desativar a opção não apaga registros que outro serviço já tenha feito.
+
+## Pesquisa manual com fontes alternativas
+
+Se você confirmar uma pesquisa manual, o NevKey também consulta a API do Wikimedia Commons e pode baixar prévias no servidor de imagens da Wikimedia. A consulta envia o nome público do serviço reconhecido no catálogo ou o domínio público confirmado e o termo usado para localizar logotipos. A Wikimedia recebe os metadados da conexão, como IP, data e cabeçalhos técnicos, e aplica sua própria política de privacidade, disponível em https://foundation.wikimedia.org/wiki/Policy:Privacy_policy.
+
+A consulta alternativa não recebe conteúdo dos campos do cofre. As prévias aprovadas são validadas antes de aparecer. A origem e a indicação de licença ficam visíveis na escolha. A imagem que você salvar fica no payload criptografado e pode ser usada offline. Você pode cancelar a busca ou importar uma imagem da galeria. O NevKey preserva uma imagem personalizada até que você escolha outra.
 
 ## Biometria e preferências do Android
 

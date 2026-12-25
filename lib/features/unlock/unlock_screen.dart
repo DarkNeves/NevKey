@@ -12,6 +12,7 @@ import '../../core/design_system/nev_interaction.dart';
 import '../../core/design_system/nevkey_theme.dart';
 import '../../core/security/vault_session.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'unlock_mascot.dart';
 
 String vaultError(AppLocalizations strings, Object error) => switch (error) {
   VaultException(problem: VaultProblem.incorrectPassword) =>
@@ -261,6 +262,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                                           busy: busy,
                                           setup: setup,
                                           missing: missing,
+                                          compact: compact,
                                         ),
                                       ),
                                     ],
@@ -284,6 +286,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     required bool busy,
     required bool setup,
     required bool missing,
+    required bool compact,
   }) {
     final session = widget.session;
     final showForm = setup || _passwordRequested;
@@ -371,13 +374,24 @@ class _UnlockScreenState extends State<UnlockScreen> {
             future: _available,
             builder: (_, state) => state.data != true
                 ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: NevSpace.sm),
-                    child: NevAction(
-                      onTap: busy ? null : () => _submit(biometric: true),
-                      icon: NevIcons.fingerprint,
-                      label: strings.biometricUnlock,
-                    ),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: NevSpace.sm),
+                      NevAction(
+                        onTap: busy ? null : () => _submit(biometric: true),
+                        icon: NevIcons.fingerprint,
+                        label: strings.biometricUnlock,
+                      ),
+                      if (!compact) ...[
+                        const SizedBox(height: NevSpace.md),
+                        UnlockMascot(
+                          key: const ValueKey('unlock-mascot'),
+                          label: strings.biometricMascot,
+                          onTap: busy ? null : () => _submit(biometric: true),
+                        ),
+                      ],
+                    ],
                   ),
           ),
       ],

@@ -100,7 +100,7 @@ class AppearancePreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  static const institutionVersion = '1.1';
+  static const institutionVersion = '1.2';
   static const acceptanceKey = 'legal.acceptance';
   static const noticeKey = 'legal.noticeVersion';
 

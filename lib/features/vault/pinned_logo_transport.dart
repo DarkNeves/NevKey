@@ -5,10 +5,11 @@ import 'logo_discovery.dart';
 
 /// All sockets connect to the checked IP while TLS still verifies uri.host.
 class PinnedLogoTransport implements LogoTransport {
-  PinnedLogoTransport(this._cancellation);
+  PinnedLogoTransport(this._cancellation, {this.commons = false});
 
   static const maxResponseBytes = 256 * 1024;
   final LogoCancellation _cancellation;
+  final bool commons;
 
   @override
   Future<List<InternetAddress>> resolve(String host) =>
@@ -20,13 +21,24 @@ class PinnedLogoTransport implements LogoTransport {
         uri.scheme != 'https' ||
         uri.port != 443 ||
         uri.userInfo.isNotEmpty ||
-        uri.hasQuery ||
+        (uri.hasQuery &&
+            !(commons &&
+                uri.authority == 'commons.wikimedia.org' &&
+                uri.path == '/w/api.php')) ||
+        (commons &&
+            !const {
+              'commons.wikimedia.org',
+              'upload.wikimedia.org',
+            }.contains(uri.authority)) ||
         uri.hasFragment) {
       throw StateError('Logo request outside the approved origin');
     }
     final client = HttpClient()
       ..autoUncompress = false
       ..connectionTimeout = const Duration(seconds: 4);
+    if (commons) {
+      client.userAgent = 'NevKey/1.2 (https://github.com/DarkNeves/NevKey)';
+    }
     client.findProxy = (_) => 'DIRECT';
     client.connectionFactory = (destination, proxyHost, proxyPort) async {
       if (_cancellation.cancelled ||

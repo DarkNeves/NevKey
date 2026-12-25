@@ -73,8 +73,8 @@ class NevCredentialPalette {
   Color get foreground => text ?? _automaticInk;
   Color get supporting =>
       text ?? (custom ? foreground : NevCredentialSurface.mutedInk);
-  Color get details => detail ?? _automaticInk;
-  Color get rim => _automaticInk.withValues(alpha: .19);
+  Color get details => detail ?? foreground;
+  Color get rim => foreground.withValues(alpha: .19);
   Color get field => !custom
       ? NevCredentialSurface.fieldFill
       : _automaticInk == Colors.black
@@ -208,7 +208,10 @@ class NevCredentialAction extends StatelessWidget {
         : palette?.field ?? NevCredentialSurface.fieldFill;
     final ink = onPressed == null
         ? foreground.withValues(alpha: .50)
-        : destructive && palette?.custom != true && palette?.detail == null
+        : destructive &&
+              palette?.custom != true &&
+              palette?.detail == null &&
+              palette?.text == null
         ? const Color(0xffffd8d7)
         : foreground;
     return Semantics(

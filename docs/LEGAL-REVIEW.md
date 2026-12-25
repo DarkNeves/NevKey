@@ -32,3 +32,9 @@ Os [Termos](TERMS.md) e o [Aviso de Privacidade](PRIVACY.md) preservam direitos 
 Para liberar o APK, o parecer deve confirmar os papéis e as bases legais acima, as condições da consulta opcional e do eventual tratamento internacional, a redação dos documentos e a capacidade de atender pedidos no canal indicado. Confirme também o uso nominativo de terceiros no material de distribuição e os direitos sobre qualquer novo recurso a ser divulgado. A revisão técnica interna não equivale a certificação, auditoria independente ou parecer jurídico.
 
 Na consulta de 25 de dezembro de 2026, o GitHub já estava público e a release 1.1.5 permanecia em rascunho. Por orientação do proprietário, esta etapa fica local. A mudança de visibilidade e o download público do APK dependem de decisão separada do proprietário.
+
+## Revisão para 1.2.0
+
+Na pesquisa manual de logotipos, o Wikimedia Commons passa a ser um destino opcional depois da confirmação do domínio. O provedor recebe o nome do catálogo ou domínio confirmado, o termo de busca e os metadados usuais da conexão. O servidor de imagens recebe o pedido da prévia selecionada pela pesquisa. A preferência começa desligada e a confirmação menciona DNS, o site e o Wikimedia Commons. A consulta automática continua restrita à origem oficial.
+
+Antes da liberação do APK, inclua a Wikimedia no exame de agentes, obrigações de informação e mecanismo de transferência internacional quando aplicável. Revise a suficiência do canal de atendimento e dos metadados de origem. A rastreabilidade de marcas e licenças é por arquivo e jurisdição, inclusive para itens rotulados como domínio público ou CC0. Os logotipos pessoais ficam separados da distribuição. [Política de privacidade da Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) · [Transferência internacional de dados na ANPD](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados)
