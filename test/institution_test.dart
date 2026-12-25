@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/app/nevkey_app.dart';
@@ -170,23 +171,51 @@ void main() {
     final opened = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_identity, (call) async {
-      if (call.method == 'version') return '1.1.3+21';
+      if (call.method == 'version') return '9.8.7+65';
       if (call.method == 'openBrowser') opened.add(call.arguments as String);
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_identity, null));
-    await _launch(
+    final (preferences, _) = await _launch(
       tester,
       configured: true,
       unlocked: true,
       settings: {
+        AppearancePreferences.hapticsKey: false,
         AppearancePreferences.noticeKey:
             AppearancePreferences.institutionVersion,
       },
     );
     await _tap(tester, 'Configurações');
     await _tap(tester, 'Sobre o NevKey');
-    expect(find.text('Versão 1.1.3+21'), findsOneWidget);
+    expect(find.byType(NevBrandMark), findsOneWidget);
+    expect(find.text('NevKey'), findsOneWidget);
+    expect(find.text('Versão 9.8.7+65'), findsOneWidget);
+    expect(find.text('Desenvolvido por Israel Moreno.'), findsOneWidget);
+    expect(find.textContaining('Desenvolvido por InlitX.'), findsOneWidget);
+    expect(find.text('Termos de Uso'), findsOneWidget);
+    expect(find.text('Aviso de Privacidade'), findsOneWidget);
+    expect(find.text('Créditos e licenças de terceiros'), findsOneWidget);
+    for (final (theme, variant) in [
+      (AppearanceTheme.light, 'black'),
+      (AppearanceTheme.dark, 'white'),
+      (AppearanceTheme.amoled, 'white'),
+    ]) {
+      await preferences.setTheme(theme);
+      await tester.pumpAndSettle();
+      final artwork = find.byWidgetPredicate(
+        (widget) =>
+            widget is SvgPicture &&
+            widget.bytesLoader is SvgAssetLoader &&
+            (widget.bytesLoader as SvgAssetLoader).assetName ==
+                'assets/identity/github-invertocat-$variant.svg' &&
+            widget.colorFilter == null,
+      );
+      expect(artwork, findsOneWidget);
+      final size = tester.getSize(artwork);
+      expect(size.height, NevSize.iconLarge);
+      expect(size.aspectRatio, closeTo(98 / 96, .01));
+    }
     expect(find.text('Streak no GitHub'), findsOneWidget);
     expect(find.text('Licença MIT'), findsOneWidget);
     expect(opened, isEmpty);

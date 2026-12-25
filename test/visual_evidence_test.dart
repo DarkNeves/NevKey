@@ -104,7 +104,7 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         bridge,
         (call) async => switch (call.method) {
-          'version' => publication ? '1.1.3+21' : '1.1.0+18',
+          'version' => publication ? '1.1.5+23' : '1.1.0+18',
           'getIcon' => 'original',
           _ => null,
         },
@@ -278,6 +278,9 @@ void main() {
       await capture('gerador');
       await tap(find.byKey(const ValueKey('dock-destination-2')));
       await capture('configuracoes');
+      await tap(find.text('Sobre o NevKey'));
+      await capture('sobre-nevkey');
+      await tap(findNevTooltip('Voltar'));
       await tap(find.text('Personalização'));
       await capture('personalizacao');
       await tap(find.text('Ícone do aplicativo'));

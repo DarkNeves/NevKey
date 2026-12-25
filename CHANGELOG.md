@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 1.1.5 · build 23 · Edição de distribuição
+
+- O link NevKey no GitHub mostra o símbolo oficial do destino na seção Sobre.
+- A documentação da distribuição distingue este APK da edição pessoal 1.1.4+22 e inclui a seção Sobre na galeria.
+
 ## 1.1.3 · build 21
 
 - O catálogo passou a usar símbolos Lucide de serviço e categoria. Os 1.000 registros do app conservaram seus IDs, nomes, aliases, domínios e formulários.

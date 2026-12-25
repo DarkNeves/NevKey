@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Relato privado de segurança
-    url: https://github.com/DarkNeves/NevKey/security/advisories/new
-    about: Use para vulnerabilidades e preserve seus dados pessoais.
+    url: https://github.com/DarkNeves/NevKey/security/policy
+    about: Consulte o canal de relato privado indicado na política de segurança.

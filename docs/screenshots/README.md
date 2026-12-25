@@ -1,6 +1,6 @@
 # Galeria do NevKey
 
-As capturas foram renderizadas pelos widgets reais do NevKey 1.1.3 em um cofre de laboratório em memória. Contas, endereços e senhas pertencem à demonstração.
+As capturas foram renderizadas pelos widgets reais do NevKey 1.1.5 (build 23) em um cofre de laboratório em memória. Contas, endereços e senhas pertencem à demonstração.
 
 ## Acesso e cofre
 
@@ -29,5 +29,9 @@ As capturas foram renderizadas pelos widgets reais do NevKey 1.1.3 em um cofre d
   <img src="configuracoes.webp" alt="Tela de Configurações, com acesso a personalização, segurança e Sobre" width="248">
   <img src="personalizacao.webp" alt="Tela de personalização no tema claro, com opções de temas e estilos" width="248">
 </p>
+
+## Sobre o NevKey
+
+<img src="sobre-nevkey.webp" alt="Seção Sobre com a versão, os créditos e o botão NevKey no GitHub" width="248">
 
 [Apresentação do cofre](../media/cofre.png) · [Apresentação da personalização](../media/personalizacao.png) · [Voltar ao README](../../README.md)

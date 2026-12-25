@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system/components.dart';
@@ -232,7 +233,7 @@ class _InstitutionAboutState extends State<InstitutionAbout> {
                 child: Column(
                   children: [
                     _InstitutionLink(
-                      icon: NevIcons.globe,
+                      leading: const IconTile(NevIcons.globe),
                       label: strings.institutionStreakLink,
                       subtitle: strings.institutionStreakCredit,
                       onTap: () => _open(_streak),
@@ -240,7 +241,18 @@ class _InstitutionAboutState extends State<InstitutionAbout> {
                     if (_nevkeyGithub case final github?) ...[
                       const Divider(height: NevSize.outline),
                       _InstitutionLink(
-                        icon: NevIcons.codeXml,
+                        leading: IconTile.withGraphic(
+                          Center(
+                            child: SvgPicture.asset(
+                              context.palette.brightness == Brightness.dark
+                                  ? 'assets/identity/github-invertocat-white.svg'
+                                  : 'assets/identity/github-invertocat-black.svg',
+                              width: NevSize.iconLarge,
+                              height: NevSize.iconLarge,
+                            ),
+                          ),
+                          fill: context.palette.surfaceContainerHighest,
+                        ),
                         label: strings.institutionGithubLink,
                         onTap: () => _open(github),
                       ),
@@ -260,7 +272,7 @@ class _InstitutionAboutState extends State<InstitutionAbout> {
                       children: [
                         const Divider(height: NevSize.outline),
                         _InstitutionLink(
-                          icon: NevIcons.circleCheck,
+                          leading: const IconTile(NevIcons.circleCheck),
                           label: strings.institutionReview,
                           onTap: () => pushNevKeyPage<void>(
                             context,
@@ -286,19 +298,19 @@ class _InstitutionAboutState extends State<InstitutionAbout> {
 
 class _InstitutionLink extends StatelessWidget {
   const _InstitutionLink({
-    required this.icon,
+    required this.leading,
     required this.label,
     required this.onTap,
     this.subtitle,
   });
-  final NevIcons icon;
+  final Widget leading;
   final String label;
   final String? subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => NevListRow(
-    leading: IconTile(icon),
+    leading: leading,
     title: label,
     subtitle: subtitle,
     trailing: const NevIcon(NevIcons.chevronRight, size: NevSize.iconSmall),
@@ -319,26 +331,26 @@ class _DocumentLinks extends StatelessWidget {
       child: Column(
         children: [
           _InstitutionLink(
-            icon: NevIcons.info,
+            leading: const IconTile(NevIcons.info),
             label: strings.institutionTerms,
             onTap: () => _openDocument(context, _Document.terms),
           ),
           const Divider(height: NevSize.outline),
           _InstitutionLink(
-            icon: NevIcons.shield,
+            leading: const IconTile(NevIcons.shield),
             label: strings.institutionPrivacy,
             onTap: () => _openDocument(context, _Document.privacy),
           ),
           if (all) ...[
             const Divider(height: NevSize.outline),
             _InstitutionLink(
-              icon: NevIcons.codeXml,
+              leading: const IconTile(NevIcons.codeXml),
               label: strings.institutionLicense,
               onTap: () => _openDocument(context, _Document.mit),
             ),
             const Divider(height: NevSize.outline),
             _InstitutionLink(
-              icon: NevIcons.layers,
+              leading: const IconTile(NevIcons.layers),
               label: strings.institutionThirdParty,
               onTap: () => _openDocument(context, _Document.thirdParty),
             ),
@@ -417,7 +429,7 @@ class _DocumentPageState extends State<_DocumentPage> {
                 child: Column(
                   children: [
                     _InstitutionLink(
-                      icon: NevIcons.layers,
+                      leading: const IconTile(NevIcons.layers),
                       label: strings.institutionLibraryLicenses,
                       onTap: () => pushNevKeyPage<void>(
                         context,
@@ -430,14 +442,14 @@ class _DocumentPageState extends State<_DocumentPage> {
                     ]) ...[
                       const Divider(height: NevSize.outline),
                       _InstitutionLink(
-                        icon: NevIcons.info,
+                        leading: const IconTile(NevIcons.info),
                         label: item.title(strings),
                         onTap: () => _openDocument(context, item),
                       ),
                     ],
                     const Divider(height: NevSize.outline),
                     _InstitutionLink(
-                      icon: NevIcons.globe,
+                      leading: const IconTile(NevIcons.globe),
                       label: strings.institutionBrandSources,
                       onTap: () => pushNevKeyPage<void>(
                         context,
@@ -496,7 +508,7 @@ class _LibraryLicensesState extends State<_LibraryLicenses> {
               final entry = entries[index];
               final packages = entry.packages.join(', ');
               return _InstitutionLink(
-                icon: NevIcons.codeXml,
+                leading: const IconTile(NevIcons.codeXml),
                 label: packages,
                 onTap: () => pushNevKeyPage<void>(
                   context,

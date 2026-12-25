@@ -1,5 +1,11 @@
 # Validação
 
+## Edição de distribuição 1.1.5, build 23
+
+- A análise estática passou sem apontamentos. A suíte final aprovou 70 testes, incluindo a galeria com dados fictícios. Na linha pessoal, os seis testes de integração institucional passaram com os ativos de serviço preservados. O teste opcional que acessa o favicon real permaneceu reservado a uma execução específica.
+- O teste da seção Sobre conferiu a logo, o nome, o build retornado pelo canal de identidade, a autoria, os créditos ao Streak e os documentos. Verificou o Invertocat oficial nos temas claro, escuro e AMOLED, a proporção do SVG e uma única abertura do navegador após acionar o botão.
+- A galeria tem 13 capturas da versão de distribuição. O HIG orientou o reconhecimento, o contraste e as proporções do símbolo. O Apple Design orientou a manutenção da hierarquia e da interação do componente reaproveitado. O diff conservou o catálogo, o transporte opcional de favicons, as animações e as integrações Android da base de distribuição.
+
 ## Distribuição 1.1.3, build 21
 
 - A análise estática Flutter terminou sem apontamentos. A suíte aprovou 69 testes, com a consulta real de favicon aprovada em execução separada. A evidência de interface renderizou 12 imagens dos widgets do build 21 em ambiente isolado, com dados fictícios e domínios reservados.

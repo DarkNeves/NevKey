@@ -13,3 +13,9 @@ Os [Termos de Uso](TERMS.md) e o [Aviso de Privacidade](PRIVACY.md) atuais passa
 | Código e marcas | MIT se aplica ao código original. Ativos de terceiros conservam suas licenças, avisos e direitos de marca. |
 
 O parecer deve tratar a identificação e o contato adequados do responsável pela distribuição, o enquadramento e a transparência do fluxo opcional de favicons, os direitos aplicáveis do usuário, a retenção sob controle do aparelho e dos provedores escolhidos e a redação para distribuição pública. A versão pública usa símbolos Lucide, sem distribuir os logotipos de terceiros que integravam o catálogo privado. O parecer deve revisar o uso nominativo de serviços, o fluxo opcional de favicons e os materiais promocionais atualizados. [ANPD](https://www.gov.br/anpd/pt-br/acesso-a-informacao/perguntas-frequentes)
+
+## Abertura do repositório e da release
+
+O candidato 1.1.5+23 distribui símbolos Lucide para os serviços. O acervo de 818 logotipos da edição pessoal fica fora do repositório e do APK de distribuição, com os direitos de redistribuição ainda por confirmar. O único Invertocat institucional usa as variantes do próprio GitHub, no botão que leva ao projeto, conforme o uso indicado no Brand Toolkit. A licença MIT do código e os avisos dos ativos têm escopos próprios. [Marca do GitHub](https://brand.github.com/foundations/logo) · [Licenciamento de repositórios](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+
+A passagem para acesso público depende do parecer sobre os Termos de Uso, o Aviso de Privacidade, os dados de conexão na consulta opcional de favicons, os nomes de serviços e o contato responsável por atender solicitações. A aprovação do proprietário para publicar a release e abrir o repositório é uma etapa separada do envio privado. [ANPD](https://www.gov.br/anpd/pt-br/acesso-a-informacao/perguntas-frequentes)

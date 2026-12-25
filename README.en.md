@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.3"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
-  <br>Prepared version 1.1.3 (build 21) · <a href="README.md" lang="pt-BR">Português</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.5"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
+  <br>Distribution edition 1.1.5 (build 23) · <a href="README.md" lang="pt-BR">Português</a>
 </p>
 
-> Publication is in preparation. The download button will open the official release once it is available.
+> The distribution edition uses Lucide icons in its catalog. The personal edition 1.1.4 (build 22), with 818 local logos, is kept separate. The download button points to the distribution release once it is published.
 
 ## See NevKey
 
@@ -41,7 +41,7 @@ The release APK is for **ARM64** (`arm64-v8a`) devices running **Android 7.0 or 
 
 1. When the release is available, download the ARM64 APK and compare its SHA-256 with the release notes.
 2. Open the APK on Android and allow installation from that source if prompted.
-3. When updating an installation already using NevKey's permanent signing certificate, install over the existing version to preserve its data.
+3. When updating a distribution-edition installation already using NevKey's permanent signing certificate, install over the existing version to preserve its data.
 
 For installations that predate signing rotation, follow the [signing and recovery procedure](docs/SIGNING.md).
 

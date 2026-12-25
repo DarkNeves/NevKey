@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.3"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
-  <br>Versão preparada 1.1.3 (build 21) · <a href="README.en.md" lang="en">English</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.5"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
+  <br>Edição de distribuição 1.1.5 (build 23) · <a href="README.en.md" lang="en">English</a>
 </p>
 
-> A publicação está em preparação. O botão abrirá a release oficial assim que ela estiver disponível.
+> A edição de distribuição usa ícones Lucide no catálogo. A edição pessoal 1.1.4 (build 22), com 818 logotipos locais, permanece separada. O botão de download aponta para a release de distribuição após a publicação.
 
 ## Veja o NevKey
 
@@ -41,7 +41,7 @@ O APK release é destinado a aparelhos **ARM64** (`arm64-v8a`) com **Android 7.0
 
 1. Quando a release estiver disponível, baixe o APK ARM64 e confira o SHA-256 nas notas da versão.
 2. Abra o APK pelo Android e autorize a instalação por essa origem se o sistema solicitar.
-3. Para atualizar uma instalação que já usa o certificado definitivo do NevKey, instale sobre a versão atual para preservar os dados.
+3. Para atualizar uma instalação da edição de distribuição que já usa o certificado definitivo do NevKey, instale sobre a versão atual para preservar os dados.
 
 Instalações anteriores à rotação de assinatura devem seguir o [procedimento de assinatura e recuperação](docs/SIGNING.md).
 

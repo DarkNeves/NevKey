@@ -18,6 +18,10 @@ O catálogo usa nomes e domínios públicos para identificar serviços. O APK di
 
 A identidade visual oficial do NevKey é reproduzida a partir dos três arquivos aprovados. A licença MIT do código não concede direitos sobre a marca ou seu material visual.
 
+## Link institucional para o GitHub
+
+O Invertocat é uma marca do GitHub, Inc. O NevKey usa as variantes oficiais em preto e branco para identificar o link do repositório. As artes foram obtidas no Brand Toolkit do GitHub e conservam suas cores e proporções. O uso identifica o destino do botão. A licença MIT do NevKey cobre o código original. [Diretrizes de marca do GitHub](https://brand.github.com/foundations/logo)
+
 ## Referência de design
 
 Streak, desenvolvido por InlitX, é creditado como inspiração de design, personalização e fluidez. A revisão de procedência não identificou código, fontes, ícones ou imagens do Streak integrados ao NevKey.
