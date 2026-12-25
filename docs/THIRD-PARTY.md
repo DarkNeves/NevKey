@@ -14,7 +14,7 @@ As bibliotecas Flutter e Dart mantêm seus avisos individuais. A lista de biblio
 
 ## Marcas e materiais gráficos
 
-O catálogo referencia marcas de terceiros para ajudar a identificar serviços. O inventário de fontes registra origens, diretrizes conhecidas e lacunas. O fato de um SVG estar em um conjunto público ou uma imagem estar disponível na internet não estabelece autorização para redistribuir o logotipo ou usar a marca. Antes de publicar, verifique cada marca sem permissão clara. Para qualquer caso não resolvido, use o ícone genérico do catálogo. Logotipos guardados pelo usuário continuam sujeitos às suas condições de origem.
+O catálogo usa nomes e domínios públicos para identificar serviços. O APK distribui ícones de serviço e categoria da coleção Lucide, com seu aviso correspondente. Imagens importadas ou obtidas pela consulta opcional ficam no cofre do usuário e permanecem sujeitas às condições de origem. Os nomes dos serviços pertencem aos titulares respectivos e servem para identificação.
 
 A identidade visual oficial do NevKey é reproduzida a partir dos três arquivos aprovados. A licença MIT do código não concede direitos sobre a marca ou seu material visual.
 

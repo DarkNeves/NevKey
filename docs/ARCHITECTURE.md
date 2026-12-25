@@ -33,7 +33,7 @@ Ao bloquear, a chave e o controller são descartados e o MaterialApp monta uma p
 
 ## Identificação visual de serviços
 
-`ServiceCatalog` resolve identificadores explícitos, nomes, aliases e domínios por igualdade e sufixo DNS delimitado. A expansão usa metadados declarativos separados e índice de texto em memória. Sinais conflitantes deixam o ícone genérico disponível. `ServiceBadge` aplica o logotipo permitido, a imagem associada ou o ID Lucide escolhido. As listas carregam marcas sob demanda. As origens públicas e condições de uso ficam em `assets/brands/SOURCES.json`.
+`ServiceCatalog` resolve identificadores explícitos, nomes, aliases e domínios por igualdade e sufixo DNS delimitado. A expansão usa metadados declarativos separados e índice de texto em memória. Sinais conflitantes mantêm disponível o símbolo da categoria. `ServiceBadge` apresenta a imagem particular guardada no cofre, o ícone Lucide escolhido ou o símbolo de serviço e categoria do catálogo. A pesquisa e a resolução dos IDs rodam offline. [Distribuição dos símbolos](BRAND-DISTRIBUTION.md)
 
 O editor oferece associação automática, escolha de marca do catálogo, imagem da galeria e ícone genérico. O seletor Android devolve apenas PNG de tamanho controlado ao editor da sessão atual. Uma ação explícita confirma o uso da imagem antes da gravação. O payload v4 cifra as associações e deduplica imagens de bytes iguais em cada instantâneo e backup. Imagens deixadas sem referência saem da próxima gravação. O reaproveitamento automático de resultados de descoberta é restrito ao mesmo domínio público.
 

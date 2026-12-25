@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nevkey/app/floating_dock.dart';
 import 'package:nevkey/app/nevkey_app.dart';
 import 'package:nevkey/core/design_system/nev_brand.dart';
+import 'package:nevkey/core/design_system/components.dart';
 import 'package:nevkey/core/design_system/nevkey_theme.dart';
 import 'package:nevkey/core/design_system/nev_vault_backdrop.dart';
 import 'package:nevkey/features/vault/vault_widgets.dart';
@@ -195,6 +196,35 @@ void main() {
     },
   );
 
+  testWidgets('ícone do catálogo mantém contraste no cartão colorido', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await _tap(tester, find.text('sala.estelar'));
+    final badge = tester.widget<ServiceBadge>(
+      _inActive(find.byType(ServiceBadge)),
+    );
+    final icon = tester.widget<IconTile>(
+      _inActive(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is IconTile && widget.icon == NevIcons.clapperboard,
+        ),
+      ),
+    );
+    final surface =
+        icon.fill ??
+        Color.alphaBlend(icon.tint!.withValues(alpha: .11), badge.iconSurface!);
+    final luminances = [
+      icon.tint!.computeLuminance(),
+      surface.computeLuminance(),
+    ]..sort();
+    expect(
+      (luminances.last + .05) / (luminances.first + .05),
+      greaterThanOrEqualTo(3),
+    );
+  });
+
   testWidgets('mantém o campo e a conexão de pesquisa ao digitar e limpar', (
     tester,
   ) async {
@@ -331,7 +361,7 @@ void main() {
       await _tap(tester, _inActive(find.byKey(const ValueKey('detail-edit'))));
       final logo = find.byKey(const ValueKey('account-logo'));
       await _tap(tester, logo);
-      await _tap(tester, find.text('Escolher do catálogo'));
+      await _tap(tester, find.text('Escolher ícone do catálogo'));
       await _tap(tester, find.text('Gmail').last);
       expect(
         find.descendant(of: logo, matching: find.text('Gmail')),

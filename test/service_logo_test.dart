@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -60,39 +59,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'todos os logotipos associados decodificam a partir do pacote',
+    'distribui apenas ícones Lucide e valida o manifesto de ativos',
     () async {
-      final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final bundled = assetManifest
-          .listAssets()
-          .where(
-            (path) =>
-                RegExp(r'^assets/brands/[^/]+\.(svg|png)$').hasMatch(path),
-          )
-          .toSet();
-      final associated = ServiceCatalog.withLogos
-          .map((service) => ServiceCatalog.assetFor(service.id)!)
-          .toSet();
-      expect(bundled, associated);
-      expect(associated, hasLength(ServiceCatalog.withLogos.length));
-      for (final asset in associated) {
-        if (asset.endsWith('.svg')) {
-          final decoded = await vg.loadPicture(SvgAssetLoader(asset), null);
-          expect(decoded.size.isEmpty, isFalse, reason: asset);
-          decoded.picture.dispose();
-        } else {
-          final data = await rootBundle.load(asset);
-          final codec = await ui.instantiateImageCodec(
-            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          );
-          try {
-            final frame = await codec.getNextFrame();
-            expect(frame.image.width, greaterThan(0), reason: asset);
-            frame.image.dispose();
-          } finally {
-            codec.dispose();
-          }
-        }
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final assets = manifest.listAssets();
+      expect(
+        assets.where((path) => path.startsWith('assets/brands/')),
+        isEmpty,
+      );
+      expect(
+        await rootBundle.loadString('assets/icons/LICENSE'),
+        contains('ISC'),
+      );
+      final icons = assets.where(
+        (path) => path.startsWith('assets/icons/') && path.endsWith('.svg'),
+      );
+      expect(icons.length, greaterThan(80));
+      for (final asset in icons) {
+        final decoded = await vg.loadPicture(SvgAssetLoader(asset), null);
+        expect(decoded.size.isEmpty, isFalse, reason: asset);
+        decoded.picture.dispose();
       }
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -122,7 +108,6 @@ void main() {
       isNull,
     );
     expect(ServiceCatalog.mark('amazon'), isNotNull);
-    expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(120));
   });
 
   test(
@@ -133,8 +118,11 @@ void main() {
         ServiceCatalog.all.map((service) => service.id).toSet(),
         hasLength(ServiceCatalog.all.length),
       );
-      expect(ServiceCatalog.withLogos.length, greaterThan(809));
-      expect(ServiceCatalog.mark('govbr')?.assetExtension, 'png');
+      expect(ServiceCatalog.mark('govbr')?.requiresExplicitLogoLookup, isTrue);
+      expect(
+        ServiceCatalog.mark('linkedin')?.requiresExplicitLogoLookup,
+        isFalse,
+      );
       expect(
         ServiceCatalog.identify(website: 'https://sso.acesso.gov.br')?.id,
         'govbr',
@@ -223,7 +211,6 @@ void main() {
       );
       expect(ServiceCatalog.identify(name: 'Google'), isNull);
       expect(ServiceCatalog.identify(name: 'BB'), isNull);
-      expect(ServiceCatalog.withLogos.length, greaterThanOrEqualTo(25));
     },
   );
 

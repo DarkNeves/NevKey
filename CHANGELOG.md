@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 1.1.3 · build 21
+
+- O catálogo passou a usar símbolos Lucide de serviço e categoria. Os 1.000 registros do app conservaram seus IDs, nomes, aliases, domínios e formulários.
+- A personalização manual e as imagens já salvas continuam disponíveis. A consulta opcional de favicons mantém as condições anteriores.
+- Atualiza a galeria e os avisos de distribuição. A cópia local de publicação recebeu o histórico sanitizado.
+- Mantém o formato do cofre, a assinatura definitiva e as proteções Android.
+
 ## 1.1.2 · build 20
 
 - Adiciona o link do repositório oficial do NevKey à seção Sobre. O navegador abre somente quando o usuário aciona o link.

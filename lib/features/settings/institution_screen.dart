@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +13,7 @@ import '../../core/design_system/surfaces.dart';
 import '../../core/platform/app_identity_platform.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'appearance_preferences.dart';
+import '../vault/service_catalog.dart';
 
 enum _Document {
   terms('docs/TERMS.md'),
@@ -440,8 +439,10 @@ class _DocumentPageState extends State<_DocumentPage> {
                     _InstitutionLink(
                       icon: NevIcons.globe,
                       label: strings.institutionBrandSources,
-                      onTap: () =>
-                          pushNevKeyPage<void>(context, const _BrandSources()),
+                      onTap: () => pushNevKeyPage<void>(
+                        context,
+                        const _CatalogSources(),
+                      ),
                     ),
                   ],
                 ),
@@ -522,60 +523,22 @@ class _LibraryLicensesState extends State<_LibraryLicenses> {
   }
 }
 
-class _BrandSources extends StatefulWidget {
-  const _BrandSources();
-
-  @override
-  State<_BrandSources> createState() => _BrandSourcesState();
-}
-
-class _BrandSourcesState extends State<_BrandSources> {
-  late final Future<List<Map<String, dynamic>>> _sources = _load();
-
-  Future<List<Map<String, dynamic>>> _load() async {
-    final json = jsonDecode(
-      await rootBundle.loadString('assets/brands/SOURCES.json'),
-    );
-    return (json as List).cast<Map<String, dynamic>>();
-  }
+class _CatalogSources extends StatelessWidget {
+  const _CatalogSources();
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final title = strings.institutionBrandSources;
+    final services = ServiceCatalog.all;
     return FeaturePage(
-      title: title,
-      child: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _sources,
-        builder: (context, snapshot) {
-          final sources = snapshot.data;
-          if (sources == null) {
-            return ScreenBody(
-              children: [
-                NevStatus(
-                  title: snapshot.hasError
-                      ? strings.institutionReadError
-                      : title,
-                  busy: !snapshot.hasError,
-                  error: snapshot.hasError,
-                ),
-              ],
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.all(NevSpace.lg),
-            itemCount: sources.length,
-            itemBuilder: (context, index) {
-              final item = sources[index];
-              final references = {
-                for (final key in ['source', 'assetSource', 'guidelines'])
-                  if (item[key] case final String url) url,
-              };
-              return NevListRow(
-                title: item['title'] as String,
-                subtitle: references.join('\n'),
-              );
-            },
+      title: AppLocalizations.of(context).institutionBrandSources,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(NevSpace.lg),
+        itemCount: services.length,
+        itemBuilder: (context, index) {
+          final service = services[index];
+          return NevListRow(
+            title: service.name,
+            subtitle: ServiceCatalog.publicSite(id: service.id),
           );
         },
       ),

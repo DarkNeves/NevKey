@@ -59,7 +59,7 @@ A evidência cobre a importação do arquivo em uma instalação separada. A atu
 
 ## Dependências, versões e licenças
 
-O [SBOM CycloneDX 1.6](SBOM.cdx.json) contém 160 componentes além da aplicação. O grafo cobre Dart em execução e desenvolvimento, dependências resolvidas do runtime Android ARM64, SDKs, SQLite e Keystore do sistema e o catálogo empacotado. Identificações de licença do cache local foram registradas em 110 componentes. Dependências sem licença identificada no arquivo local desta revisão e direitos de marca ficam como itens de rastreabilidade, sem inferir permissão de redistribuição. O catálogo usa seu inventário próprio. As dependências nativas de outras ABIs ficam fora do artefato auditado. [Fontes de marcas](../assets/brands/SOURCES.json)
+O [SBOM CycloneDX 1.6](SBOM.cdx.json) contém 160 componentes além da aplicação. O grafo cobre Dart em execução e desenvolvimento, dependências resolvidas do runtime Android ARM64, SDKs, SQLite e Keystore do sistema e o catálogo empacotado. Identificações de licença do cache local foram registradas em 110 componentes. Dependências sem licença identificada no arquivo local desta revisão e direitos de marca ficam como itens de rastreabilidade, sem inferir permissão de redistribuição. O catálogo usa seu inventário próprio. As dependências nativas de outras ABIs ficam fora do artefato auditado. [Distribuição do catálogo](BRAND-DISTRIBUTION.md)
 
 A busca OSV de 24/12/2026 examinou 151 entradas, sendo 64 pacotes Pub, 86 coordenadas Maven e a revisão do Flutter. A revisão repetiu a busca nas mesmas 151 entradas. As consultas foram aceitas e não retornaram avisos. Confira a cobertura e o comportamento do índice para ecossistemas menos abrangentes. O inventário é do grafo de execução do app ARM64 e da suíte Dart. Gradle, AGP, JDK e ferramentas de desenvolvimento Android são analisados como ambiente de build, fora do grafo empacotado. Há avisos de depreciação da configuração Kotlin/AGP atual. [Consulta em lote OSV](https://google.github.io/osv.dev/post-v1-querybatch/)
 
@@ -90,6 +90,10 @@ A revisão final comparou as dependências e os comportamentos do APK release ex
 | MASVS-CODE e distribuição | Revisadas a assinatura, a ABI ARM64, a ausência de depuração, as regras de backup e o conteúdo do APK. A-01 permanece tratado para instalações já migradas. A-02 e A-07 a A-09 mantêm suas correções. Chaves, senha de assinatura e dados reais não foram usados nesta revisão. |
 
 A revisão não confirmou achados altos ou críticos abertos no escopo exercitado. Trata-se de uma revisão técnica interna, com as limitações registradas. [MASVS](https://mas.owasp.org/MASVS/) · [MASTG](https://mas.owasp.org/MASTG/)
+
+## Conferência para distribuição do build 21
+
+A distribuição conferiu as alterações de catálogo e interface, manteve as dependências travadas e revisou o pacote, a assinatura e o manifesto. A atualização com dados fictícios confirmou a mesma instalação, a leitura offline de conta preexistente e a janela segura. A consulta OSV de 151 entradas retornou zero avisos. A revisão interna não identificou achados altos ou críticos abertos no escopo exercitado. Permanecem os riscos residuais de área de transferência, rollback sob controle do armazenamento, arquivo parcial em provedor externo e retenção em memória. [Validação](VALIDATION.md#distribuição-113-build-21) · [Dependências](DEPENDENCY-LICENSES.md)
 
 ## Critérios de liberação
 

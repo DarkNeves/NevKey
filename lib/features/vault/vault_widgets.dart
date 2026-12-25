@@ -1,6 +1,5 @@
 import 'package:nevkey/core/design_system/nev_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/design_system/components.dart';
 import '../../core/design_system/nevkey_theme.dart';
@@ -63,6 +62,7 @@ class ServiceBadge extends StatelessWidget {
     this.appearance = const ServiceAppearance(),
     this.size = 44,
     this.listSurface = false,
+    this.iconSurface,
   });
 
   final AccountCategory category;
@@ -71,6 +71,7 @@ class ServiceBadge extends StatelessWidget {
   final ServiceAppearance appearance;
   final double size;
   final bool listSurface;
+  final Color? iconSurface;
 
   static ImageProvider imageProvider(LogoImage image) =>
       ResizeImage(MemoryImage(image.bytes), width: LogoImage.maxEdge);
@@ -89,67 +90,35 @@ class ServiceBadge extends StatelessWidget {
       AccountLogoSource.catalog => appearance.logo.catalogId,
       _ => null,
     };
-    final mark = ServiceCatalog.mark(markId);
-    final asset = ServiceCatalog.assetFor(markId);
     final image = appearance.logo.image;
     final customInk = appearance.iconColor == null
         ? null
         : Color(0xff000000 | appearance.iconColor!);
-    if (image != null || asset != null) {
-      final color = mark?.argb == null ? null : Color(mark!.argb!);
-      const light = Color(0xfffbfcff);
-      const dark = Color(0xff203044);
-      final brandSurface =
-          markId == 'govbr' ||
-              color == null ||
-              _contrast(color, light) >= _contrast(color, dark)
-          ? light
-          : dark;
-      Widget fallback() => _fallback(context, customInk, markId);
-      return ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: customInk ?? brandSurface,
-              borderRadius: BorderRadius.circular(size * .27),
-              border: Border.all(color: context.tokens.line),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(size * (markId == 'govbr' ? .09 : .22)),
-              child: image != null
-                  ? Image(
-                      image: imageProvider(image),
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => fallback(),
-                    )
-                  : mark?.assetExtension == 'png'
-                  ? Image.asset(
-                      asset!,
-                      fit: BoxFit.contain,
-                      cacheWidth: 128,
-                      frameBuilder: (_, child, frame, synchronous) =>
-                          frame != null || synchronous ? child : fallback(),
-                      errorBuilder: (_, _, _) => fallback(),
-                    )
-                  : SvgPicture.asset(
-                      asset!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => fallback(),
-                      placeholderBuilder: (_) => fallback(),
-                      colorFilter: color == null
-                          ? null
-                          : ColorFilter.mode(color, BlendMode.srcIn),
-                    ),
+    if (image == null) return _serviceIcon(context, customInk, markId);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: customInk ?? const Color(0xfffbfcff),
+            borderRadius: BorderRadius.circular(size * .27),
+            border: Border.all(color: context.tokens.line),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(size * .22),
+            child: Image(
+              image: imageProvider(image),
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  _serviceIcon(context, customInk, markId),
             ),
           ),
         ),
-      );
-    }
-    return _fallback(context, customInk, markId);
+      ),
+    );
   }
 
-  Widget _fallback(BuildContext context, Color? customInk, String? markId) {
+  Widget _serviceIcon(BuildContext context, Color? customInk, String? markId) {
     final fallbackCategory = ServiceCatalog.categoryForId(markId) ?? category;
     final icon = switch (appearance.logo.source == AccountLogoSource.generic
         ? null
@@ -158,14 +127,20 @@ class ServiceBadge extends StatelessWidget {
       'facebook' => NevIcons.usersRound,
       'gmail' || 'outlook' => NevIcons.mail,
       'nubank' || 'bb' => NevIcons.creditCard,
-      'netflix' => NevIcons.clapperboard,
+      'netflix' ||
+      'youtube' ||
+      'disneyplus' ||
+      'primevideo' => NevIcons.clapperboard,
       'spotify' => NevIcons.music2,
       'govbr' => NevIcons.landmark,
       'wifi' => NevIcons.wifi,
       'work' => NevIcons.briefcase,
-      'github' => NevIcons.codeXml,
+      'github' || 'gitlab' || 'bitbucket' => NevIcons.codeXml,
       'tiktok' => NevIcons.music2,
-      'telegram' || 'whatsapp' || 'discord' => NevIcons.messageCircle,
+      'telegram' ||
+      'whatsapp' ||
+      'discord' ||
+      'signal' => NevIcons.messageCircle,
       'steam' || 'playstation' || 'roblox' => NevIcons.gamepad2,
       'amazon' => NevIcons.shoppingBag,
       _ =>
@@ -181,9 +156,10 @@ class ServiceBadge extends StatelessWidget {
         (dark
             ? Color.lerp(base, Colors.white, .45)!
             : Color.lerp(base, Colors.black, .19)!);
-    final fill = listSurface && customInk != null
-        ? contrastIconPlate(ink, context.tokens.panel)
-        : null;
+    final surface =
+        iconSurface ??
+        (listSurface && customInk != null ? context.tokens.panel : null);
+    final fill = surface == null ? null : contrastIconPlate(ink, surface);
     final generic = appearance.logo.genericIcon;
     if (generic != null && genericAccountIconIds.contains(generic)) {
       return IconTile.fromAsset(generic, tint: ink, fill: fill, size: size);

@@ -132,11 +132,7 @@ class _LogoCatalogPickerState extends State<LogoCatalogPicker> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final results = ServiceCatalog.search(_search.text)
-        .where(
-          (service) => ServiceCatalog.mark(service.id)?.assetExtension != null,
-        )
-        .toList(growable: false);
+    final results = ServiceCatalog.search(_search.text);
     return NevSheetPage(
       title: strings.serviceLogoCatalog,
       body: CustomScrollView(

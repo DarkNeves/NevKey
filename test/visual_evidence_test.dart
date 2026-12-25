@@ -104,7 +104,7 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         bridge,
         (call) async => switch (call.method) {
-          'version' => publication ? '1.1.2+20' : '1.1.0+18',
+          'version' => publication ? '1.1.3+21' : '1.1.0+18',
           'getIcon' => 'original',
           _ => null,
         },

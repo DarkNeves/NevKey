@@ -170,7 +170,7 @@ void main() {
     final opened = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_identity, (call) async {
-      if (call.method == 'version') return '1.1.2+20';
+      if (call.method == 'version') return '1.1.3+21';
       if (call.method == 'openBrowser') opened.add(call.arguments as String);
       return null;
     });
@@ -186,7 +186,7 @@ void main() {
     );
     await _tap(tester, 'Configurações');
     await _tap(tester, 'Sobre o NevKey');
-    expect(find.text('Versão 1.1.2+20'), findsOneWidget);
+    expect(find.text('Versão 1.1.3+21'), findsOneWidget);
     expect(find.text('Streak no GitHub'), findsOneWidget);
     expect(find.text('Licença MIT'), findsOneWidget);
     expect(opened, isEmpty);

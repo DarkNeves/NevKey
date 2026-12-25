@@ -187,6 +187,7 @@ class _AccountDetailState extends State<AccountDetail> {
             serviceId: fields.serviceId,
             serviceName: fields.service,
             appearance: account.appearance,
+            iconSurface: palette.top,
             size: 56,
           ),
           const SizedBox(width: NevSpace.md),

@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.2"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
-  <br>Versão preparada 1.1.2 (build 20) · <a href="README.en.md" lang="en">English</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.3"><img src="docs/branding/download-pt.png" alt="Baixar NevKey" width="168"></a>
+  <br>Versão preparada 1.1.3 (build 21) · <a href="README.en.md" lang="en">English</a>
 </p>
 
 > A publicação está em preparação. O botão abrirá a release oficial assim que ela estiver disponível.
@@ -24,7 +24,7 @@
 
 ## O que você pode fazer
 
-- Organize contas por serviço, categoria ou favorito. Encontre credenciais com busca local, lista ou carrossel.
+- Organize contas por serviço, categoria ou favorito. Encontre credenciais com busca local, lista ou carrossel. O catálogo usa ícones Lucide e funciona offline.
 - Cadastre contas com modelos de serviço ou campos personalizados. Consulte os detalhes e copie campos sob demanda.
 - Gere senhas, configure bloqueio automático e use biometria forte quando disponível.
 - Exporte e restaure backups criptografados. Defina seu tema, escolha um acento por HEX e personalize o ícone do Android.

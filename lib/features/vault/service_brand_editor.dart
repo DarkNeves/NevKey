@@ -230,7 +230,7 @@ class _ServiceBrandEditorState extends State<ServiceBrandEditor> {
       website: _host,
     );
     if (!manual &&
-        (ServiceCatalog.mark(known?.id)?.assetExtension != null ||
+        (ServiceCatalog.mark(known?.id)?.requiresExplicitLogoLookup == true ||
             _siteConflicts ||
             widget.logo.source != AccountLogoSource.automatic)) {
       return;

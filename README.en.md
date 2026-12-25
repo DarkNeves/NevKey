@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.2"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
-  <br>Prepared version 1.1.2 (build 20) · <a href="README.md" lang="pt-BR">Português</a>
+  <a href="https://github.com/DarkNeves/NevKey/releases/tag/v1.1.3"><img src="docs/branding/download-en.png" alt="Download NevKey" width="168"></a>
+  <br>Prepared version 1.1.3 (build 21) · <a href="README.md" lang="pt-BR">Português</a>
 </p>
 
 > Publication is in preparation. The download button will open the official release once it is available.
@@ -24,7 +24,7 @@
 
 ## Features
 
-- Organize accounts by service, category or favorite. Find credentials with local search, a list or a card carousel.
+- Organize accounts by service, category or favorite. Find credentials with local search, a list or a card carousel. The service catalog uses Lucide icons and works offline.
 - Add accounts using service templates or custom fields. Read details and copy individual fields on demand.
 - Generate passwords, control auto-lock and use strong biometrics when available.
 - Export and restore encrypted backups. Choose a theme, set a custom HEX accent and personalize the Android launcher icon.

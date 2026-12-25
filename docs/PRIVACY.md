@@ -26,7 +26,7 @@ A exportação cria um arquivo de backup criptografado no destino que você sele
 
 A consulta vem desligada e pode ser alterada nas configurações. Quando habilitada, o editor pode pesquisar o domínio público selecionado no catálogo ou informado e confirmado. O resolvedor DNS recebe o domínio público. O servidor do serviço recebe uma conexão HTTPS e o caminho usado para localizar ou buscar o ícone na mesma origem. O resolvedor ou o servidor podem observar endereço IP de origem ou da rede intermediária, horário, dados da conexão e cabeçalhos padrão do cliente, conforme o ambiente de rede.
 
-A consulta do NevKey não envia nome de usuário, e-mail, senha, anotações ou campos personalizados. A busca do cofre, caminhos privados e parâmetros de URLs informadas também ficam fora da consulta. O adaptador restringe destinos, portas, redirecionamentos, conteúdo e tamanho e mantém a verificação TLS. As marcas empacotadas, os ícones importados e os salvos no cofre continuam disponíveis offline. Aceitar os termos não ativa essa consulta.
+A consulta do NevKey não envia nome de usuário, e-mail, senha, anotações ou campos personalizados. A busca do cofre, caminhos privados e parâmetros de URLs informadas também ficam fora da consulta. O adaptador restringe destinos, portas, redirecionamentos, conteúdo e tamanho e mantém a verificação TLS. Os símbolos do catálogo, as imagens importadas e os ícones salvos no cofre continuam disponíveis offline. Aceitar os termos não ativa essa consulta.
 
 ## Links e controles
 

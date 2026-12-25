@@ -169,11 +169,6 @@ abstract final class ServiceCatalog {
 
   static AccountCategory? categoryForId(String? id) => _byId[id]?.category;
 
-  static String? assetFor(String? id) {
-    final extension = _logos[id]?.assetExtension;
-    return extension == null ? null : 'assets/brands/$id.$extension';
-  }
-
   static final _expansionById = {
     for (final service in [..._expandedServices, ..._additionalServices])
       service.id: service,
@@ -195,7 +190,7 @@ abstract final class ServiceCatalog {
         'live.com',
       ],
       ['Microsoft Outlook', 'Hotmail', 'Outlook Web', 'Windows Live Mail'],
-      assetExtension: null,
+      requiresExplicitLogoLookup: false,
     ),
     'instagram': BrandMark(
       0xffff0069,
@@ -403,7 +398,6 @@ abstract final class ServiceCatalog {
       0xff1351b4,
       ["www.gov.br", "gov.br", "acesso.gov.br", "sso.acesso.gov.br"],
       ["gov br", "portal gov br", "governo digital", "conta gov br", "govbr"],
-      assetExtension: 'png',
     ),
   };
 
@@ -424,9 +418,6 @@ abstract final class ServiceCatalog {
     'bradesco' => (0xffa52b48, 0xff641d38, 0xff331a30),
     _ => null,
   };
-
-  static Iterable<CatalogService> get withLogos =>
-      _all.where((service) => _logos[service.id]?.assetExtension != null);
 
   static final _nonAlphanumeric = RegExp(r'[^a-z0-9]');
 
@@ -632,10 +623,11 @@ class BrandMark {
     this.argb,
     this.domains,
     this.aliases, {
-    this.assetExtension = "svg",
+    this.requiresExplicitLogoLookup = true,
   });
   final int? argb;
   final List<String> domains;
   final List<String> aliases;
-  final String? assetExtension;
+  // Preserve whether this service can request a favicon automatically when opted in.
+  final bool requiresExplicitLogoLookup;
 }
